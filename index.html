@@ -533,7 +533,7 @@
             <p class="eyebrow">03 <span>/</span> Notes</p>
             <h2 class="section-title">Notes from<br><span class="muted">the workshop.</span></h2>
           </div>
-          <p class="section-aside mono">Adapted from the<br>Tower of Color README.</p>
+          <p class="section-aside mono">Adapted from three<br>project READMEs.</p>
         </header>
 
         <div class="log-list reveal">
@@ -624,6 +624,140 @@
               </p>
             </div>
           </details>
+
+          <details class="log" name="devlog">
+            <summary>
+              <span class="log-date mono">NOTE 04</span>
+              <span class="log-title">The green band that forgives a shot</span>
+              <span class="log-tag mono">Game feel</span>
+              <span class="log-time mono">BBall Shootout</span>
+              <span class="log-icon" aria-hidden="true"></span>
+            </summary>
+            <div class="log-body">
+              <p>
+                The first version of BBall's shot was timing-based: hold the ball,
+                release, hope. Power came from a hidden clock, so two gestures that
+                looked identical could produce very different arcs. The rewrite made
+                power visible instead: drag length sets the speed, drag angle sets
+                the aim.
+              </p>
+              <p>
+                The speed itself is solved from the release point, not tuned per
+                court. Drag length is normalised between a minimum and maximum
+                swipe — by screen height, so a phone and a desktop browser feel the
+                same — and the middle 55% uses the solved speed exactly. Outside
+                that band the multiplier eases smoothly to ±12%, so a weak swipe
+                falls short and a strong one flies long without turning the shot
+                into a coin flip.
+              </p>
+              <p>
+                The width of the band is the design decision. It is forgiving enough
+                to feel like a skill game rather than a precision test, but the
+                edges still produce readable misses. Aim stays separate: the swipe
+                angle becomes a clamped yaw, with a small assist near the centre.
+                The same control model works for free throws, threes and corner
+                threes because the solver already knows the distance.
+              </p>
+            </div>
+          </details>
+
+          <details class="log" name="devlog">
+            <summary>
+              <span class="log-date mono">NOTE 05</span>
+              <span class="log-title">Two triggers, one honest basket</span>
+              <span class="log-tag mono">Scoring</span>
+              <span class="log-time mono">BBall Shootout</span>
+              <span class="log-icon" aria-hidden="true"></span>
+            </summary>
+            <div class="log-body">
+              <p>
+                A trigger under the rim is easy to cross by accident. A ball dragged
+                through the hoop while still in the player's hand, a ball bouncing
+                up from below, or a rim rattle can all hit the same collider as a
+                clean basket. BBall uses two triggers to make the sequence
+                unambiguous.
+              </p>
+              <p>
+                The upper trigger sits at rim height and arms the lower one only
+                when the ball is not held or kinematic and is no longer moving
+                upward. The lower trigger counts only while the upper one is armed.
+                A basket increments the score and the on-a-roll counter, then clears
+                the arm. Anything that arrives out of order marks the sequence
+                invalid.
+              </p>
+              <p>
+                <code>SceneController.SpawnBall</code> clears the invalid flag, so
+                one bad sequence does not poison the next shot. It is a small state
+                machine rather than a physics trick, and it is the difference
+                between “the ball touched the hoop” and “the ball went through it”.
+              </p>
+            </div>
+          </details>
+
+          <details class="log" name="devlog">
+            <summary>
+              <span class="log-date mono">NOTE 06</span>
+              <span class="log-title">Enemy swarms that push apart</span>
+              <span class="log-tag mono">Enemy AI</span>
+              <span class="log-time mono">Clumsy Spaceships</span>
+              <span class="log-icon" aria-hidden="true"></span>
+            </summary>
+            <div class="log-body">
+              <p>
+                Straight chase steering makes every enemy take the same line to the
+                player, which reads as a conga line rather than a swarm. Clumsy
+                Spaceships adds a boids-style separation pass before the chase: each
+                enemy scans a short radius for other enemies and asteroids.
+              </p>
+              <p>
+                Neighbours contribute a push vector scaled by inverse distance, so a
+                close ship pushes harder than a distant one. The average push becomes
+                the movement for that frame. When the scan finds nothing, the enemy
+                falls back to moving toward the player.
+              </p>
+              <p>
+                Separation and chase are mutually exclusive in this version, so a
+                crowded enemy can stop pursuing for a moment. That is the trade-off
+                that keeps the movement loose and readable, and it is easy to tune
+                with one radius and one speed. The A* controller in the same
+                repository takes the more expensive route; the spawned prefab uses
+                this one.
+              </p>
+            </div>
+          </details>
+
+          <details class="log" name="devlog">
+            <summary>
+              <span class="log-date mono">NOTE 07</span>
+              <span class="log-title">Why the A* prototype stayed a prototype</span>
+              <span class="log-tag mono">Navigation</span>
+              <span class="log-time mono">Clumsy Spaceships</span>
+              <span class="log-icon" aria-hidden="true"></span>
+            </summary>
+            <div class="log-body">
+              <p>
+                The Clumsy Spaceships repository still contains an A* enemy
+                controller. It builds a 2D grid graph in the gameplay scene, requests
+                a path only when the seeker is idle, and pushes the rigidbody toward
+                one waypoint at a time. The search itself comes from the A*
+                Pathfinding Project; the project code is the integration around it.
+              </p>
+              <p>
+                It was a useful experiment, but it was not the controller the
+                playable build needed. The spawned enemy prefab uses
+                <code>EnemyMove</code>: direct chase plus separation. That is
+                cheaper to run for a swarm, simpler to tune, and it gives the loose,
+                clumsy flight path the game is named after.
+              </p>
+              <p>
+                The prototype is still worth keeping because it documents the
+                alternative: grid setup, repath throttling and waypoint steering are
+                all there. The lesson was not that A* is wrong, but that the
+                simplest steering model that produces the right feel is usually the
+                one that ships.
+              </p>
+            </div>
+          </details>
         </div>
       </div>
     </section>
@@ -643,11 +777,11 @@
             </p>
 
             <div class="contact-actions">
-              <a class="btn btn--primary btn--lg" href="mailto:adrianoamato23@gmail.com?subject=Let%27s%20talk%20games">
-                adrianoamato23@gmail.com
+              <a class="btn btn--primary btn--lg" href="mailto:adrianoamato23@proton.me?subject=Let%27s%20talk%20games">
+                adrianoamato23@proton.me
                 <svg class="icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 12 12 4M6 4h6v6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </a>
-              <button class="btn btn--ghost btn--lg" type="button" data-copy-email="adrianoamato23@gmail.com">
+              <button class="btn btn--ghost btn--lg" type="button" data-copy-email="adrianoamato23@proton.me">
                 <span data-copy-label aria-live="polite">Copy email</span>
                 <svg class="icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="5" y="5" width="8" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3 10.5V3.5A1.5 1.5 0 0 1 4.5 2h7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
               </button>
@@ -725,7 +859,7 @@
           <a class="btn btn--primary" href="https://adrianolvd.itch.io/clumbsy-spaceships" data-case-build target="_blank" rel="noopener noreferrer" hidden><span data-case-build-label>Open build</span> <span aria-hidden="true">↗</span></a>
           <a class="btn btn--ghost" href="https://github.com/Adriano-Amato" data-case-repo target="_blank" rel="noopener noreferrer" hidden>View repository <span aria-hidden="true">↗</span></a>
           <a class="btn btn--ghost" href="#devlog" data-close-dialog data-case-devlog>Read the notes</a>
-          <a class="btn btn--ghost" href="mailto:adrianoamato23@gmail.com" data-case-ask>Ask me about it</a>
+          <a class="btn btn--ghost" href="mailto:adrianoamato23@proton.me" data-case-ask>Ask me about it</a>
         </div>
       </div>
     </div>

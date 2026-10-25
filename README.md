@@ -35,7 +35,7 @@ There is no install, compile, or watch step. Edit a file, refresh the browser.
 | Hero | Headline, short bio, three stats, and a player card with current role and primary engines. |
 | Work | Nine entries with covers, tags, dates, and a type filter. |
 | About | Bio, player-sigil portrait card, short timeline, and grouped skills. |
-| Notes | Three technical notes adapted from the Tower of Color README. |
+| Notes | Seven technical notes adapted from the Tower of Color, BBall Shootout and Clumsy Spaceships READMEs. |
 | Contact | Email, copy-email button, location/availability, GitHub and LinkedIn. |
 
 ### Work entries
@@ -86,7 +86,7 @@ Detailed content for the four case-study projects lives in the `projects` object
 1. A summary card in `index.html` (title, description, tags, cover).
 2. An entry in the `projects` object (long description, facts, highlights, tools, links, optional code notes, `devlog` flag).
 
-Keep the `data-project` values and the object keys in sync. A project with `devlog: true` shows the “Read the notes” button; `url` adds “View repository”, while `build` adds a store or itch.io button. The four case-study cards use a `<button data-open-project>` hit area instead of a whole-card link. The two playable personal projects also carry a direct `.project-ext` link in the card meta row, layered above that hit area (`z-index: 4` vs `3`) so the store page is one click away without opening the dialog.
+Keep the `data-project` values and the object keys in sync. A project with `devlog: true` shows the “Read the notes” button; Tower of Color, BBall Shootout and Clumsy Spaceships set it. `url` adds “View repository”, while `build` adds a store or itch.io button. The four case-study cards use a `<button data-open-project>` hit area instead of a whole-card link. The two playable personal projects also carry a direct `.project-ext` link in the card meta row, layered above that hit area (`z-index: 4` vs `3`) so the store page is one click away without opening the dialog.
 
 ### Code notes
 
@@ -133,7 +133,7 @@ Covers are cropped with `object-fit: cover`, so keep focal details near the cent
 
 ### Devlog → Notes
 
-The notes are technical write-ups adapted from the [Tower of Color README](https://github.com/Adriano-Amato/ToC). They intentionally carry `NOTE 01–03` labels instead of publication dates, because no dated devlog exists. If a real devlog is started, replace the labels with dates and update the section aside.
+The notes are technical write-ups adapted from the project READMEs for [Tower of Color](https://github.com/Adriano-Amato/ToC), BBall Shootout and Clumsy Spaceships. They intentionally carry `NOTE 01–07` labels instead of publication dates, because no dated devlog exists; the right-hand label names the source project. If a real devlog is started, replace the labels with dates and update the section aside. The BBall and Clumsy Spaceships repositories are not linked because they may go private; only the published excerpts stay on the page.
 
 ---
 
@@ -225,7 +225,7 @@ These are the open items that still need input from Adriano. Nothing below is si
 - [ ] **Education dates** — the University of Salerno degree is mentioned without dates. The 2014–2018 technical diploma is listed only as “2018, 95/100”.
 - [ ] **Personal socials** — only GitHub and LinkedIn are confirmed. No itch.io, Bluesky, X, or personal site is linked.
 - [ ] **Domain** — GitHub Pages URL is the assumed canonical. Update metadata and `og-card.png` if a custom domain is added.
-- [ ] **Notes dates** — the three notes are undated adaptations, not a historical devlog.
+- [ ] **Notes dates** — the seven notes are undated adaptations, not a historical devlog.
 - [ ] **Contact form** — the site uses `mailto:` and clipboard copy only. Add a form service if an in-page form is wanted.
 - [ ] **Analytics/privacy** — none included.
 

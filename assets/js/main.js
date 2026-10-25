@@ -323,6 +323,7 @@
         "Turned rewarded ads into a streak rollback that restores the previous on-a-roll value.",
       ],
       tags: ["Unity", "C#", "Android", "Physics", "Google Play"],
+      devlog: true,
       build: {
         url: "https://play.google.com/store/apps/details?id=com.AdrLVD.BBallShootout",
         label: "Open on Google Play",
@@ -465,6 +466,7 @@ void Update()
         "Bundled an A* Pathfinding Project prototype with a 2D grid graph, throttled repathing and waypoint steering.",
       ],
       tags: ["Unity", "C#", "2D", "Gameplay systems", "A* Pathfinding Project", "Rigidbody2D"],
+      devlog: true,
       build: {
         url: "https://adrianolvd.itch.io/clumbsy-spaceships",
         label: "Play on itch.io",
