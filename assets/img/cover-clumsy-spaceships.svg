@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750" role="img" aria-labelledby="clumsyCoverTitle">
+  <title id="clumsyCoverTitle">Clumsy Spaceships cover art: a small spaceship following a dotted A-star path through asteroids</title>
+  <defs>
+    <linearGradient id="csBg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0a0c14"/>
+      <stop offset="0.62" stop-color="#07080c"/>
+      <stop offset="1" stop-color="#050403"/>
+    </linearGradient>
+    <radialGradient id="csGlow" cx="0.42" cy="0.46" r="0.58">
+      <stop offset="0" stop-color="#5eead4" stop-opacity="0.1"/>
+      <stop offset="0.55" stop-color="#ff8a3d" stop-opacity="0.05"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="csRock" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2b2620"/>
+      <stop offset="1" stop-color="#15110d"/>
+    </linearGradient>
+    <radialGradient id="csVignette" cx="0.5" cy="0.48" r="0.74">
+      <stop offset="0.55" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0.68"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1200" height="750" fill="url(#csBg)"/>
+  <rect width="1200" height="750" fill="url(#csGlow)"/>
+
+  <!-- starfield -->
+  <g fill="#f6f0e9">
+    <circle cx="180" cy="170" r="2" opacity="0.5"/>
+    <circle cx="252" cy="286" r="1.6" opacity="0.4"/>
+    <circle cx="360" cy="140" r="2.4" opacity="0.55"/>
+    <circle cx="436" cy="218" r="1.4" opacity="0.4"/>
+    <circle cx="520" cy="126" r="1.8" opacity="0.45"/>
+    <circle cx="642" cy="182" r="1.4" opacity="0.35"/>
+    <circle cx="744" cy="140" r="2" opacity="0.5"/>
+    <circle cx="868" cy="188" r="1.6" opacity="0.4"/>
+    <circle cx="1004" cy="148" r="2.2" opacity="0.5"/>
+    <circle cx="1072" cy="292" r="1.8" opacity="0.4"/>
+    <circle cx="150" cy="522" r="1.8" opacity="0.4"/>
+    <circle cx="320" cy="626" r="2.2" opacity="0.45"/>
+    <circle cx="520" cy="662" r="1.6" opacity="0.35"/>
+    <circle cx="742" cy="628" r="2" opacity="0.45"/>
+    <circle cx="986" cy="610" r="1.6" opacity="0.35"/>
+  </g>
+
+  <!-- asteroids -->
+  <g stroke="#ffffff" stroke-opacity="0.12" stroke-width="2">
+    <path d="M512 286l46-42 62 8 38 52-16 66-68 22-58-38Z" fill="url(#csRock)"/>
+    <path d="M752 470l38-34 58 12 28 46-20 52-60 12-46-34Z" fill="url(#csRock)"/>
+    <path d="M884 206l30-26 42 8 20 34-14 38-44 8-34-26Z" fill="url(#csRock)"/>
+    <path d="M286 600l26-24 38 6 18 30-12 36-38 6-30-24Z" fill="url(#csRock)"/>
+  </g>
+  <g fill="#0b0806" fill-opacity="0.35">
+    <circle cx="548" cy="306" r="12"/>
+    <circle cx="602" cy="344" r="8"/>
+    <circle cx="786" cy="492" r="10"/>
+    <circle cx="906" cy="228" r="7"/>
+  </g>
+
+  <!-- A* path -->
+  <path d="M330 472C400 356 462 420 520 372s96-116 176-92 108 78 150 48" fill="none" stroke="#5eead4" stroke-opacity="0.55" stroke-width="3" stroke-linecap="round" stroke-dasharray="6 12"/>
+  <g fill="#0b0806" stroke="#5eead4" stroke-width="3">
+    <circle cx="408" cy="420" r="6"/>
+    <circle cx="520" cy="372" r="6"/>
+    <circle cx="642" cy="302" r="6"/>
+    <circle cx="744" cy="316" r="6"/>
+    <circle cx="846" cy="328" r="6"/>
+  </g>
+
+  <!-- target -->
+  <g transform="translate(936 338)">
+    <circle r="52" fill="none" stroke="#ff8a3d" stroke-opacity="0.35" stroke-width="2" stroke-dasharray="4 10"/>
+    <circle r="28" fill="none" stroke="#ff8a3d" stroke-opacity="0.65" stroke-width="3"/>
+    <path d="M-38 0h18M20 0h18M0-38v18M0 20v18" stroke="#ff8a3d" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+
+  <!-- ship -->
+  <g transform="translate(300 470)">
+    <path d="M-58 0 18-40 2 0 18 40Z" fill="#f6f0e9"/>
+    <path d="M-12 0 18-40 2 0Z" fill="#ff8a3d" fill-opacity="0.8"/>
+    <circle cx="2" cy="0" r="11" fill="#5eead4"/>
+    <path d="M-58-10h-24M-58 10h-24M-58 0h-36" stroke="#ff8a3d" stroke-width="4" stroke-linecap="round" opacity="0.7"/>
+  </g>
+
+  <text x="600" y="664" text-anchor="middle" font-family="Consolas, 'Courier New', monospace" font-size="14" letter-spacing="5" fill="#ff8a3d">A* NAVIGATION</text>
+  <text x="600" y="692" text-anchor="middle" font-family="Consolas, 'Courier New', monospace" font-size="12" letter-spacing="3" fill="#a99f96">UNITY / HTML5 / PROTOTYPE</text>
+
+  <rect width="1200" height="750" fill="url(#csVignette)"/>
+</svg>

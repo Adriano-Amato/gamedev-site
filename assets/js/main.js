@@ -1,0 +1,879 @@
+/* ==========================================================================
+   Adriano Amato — portfolio interactions
+   Vanilla JS. No dependencies.
+   ========================================================================== */
+(() => {
+  "use strict";
+
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const contactEmail =
+    $("[data-copy-email]")?.dataset.copyEmail || "adrianoamato23@gmail.com";
+
+  /* ----------------------------- Footer year ----------------------------- */
+  const yearEl = $("[data-year]");
+  if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+
+  /* ------------------------------- Header -------------------------------- */
+  const header = $("[data-header]");
+  const updateHeader = () => {
+    if (header) header.classList.toggle("is-scrolled", window.scrollY > 12);
+  };
+  updateHeader();
+  window.addEventListener("scroll", updateHeader, { passive: true });
+
+  /* ----------------------------- Mobile nav ------------------------------ */
+  const navToggle = $("[data-nav-toggle]");
+  const nav = $("#siteNav");
+
+  if (navToggle && nav) {
+    const setNavOpen = (open) => {
+      navToggle.setAttribute("aria-expanded", String(open));
+      navToggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+      nav.classList.toggle("is-open", open);
+      document.body.classList.toggle("is-locked", open);
+    };
+
+    navToggle.addEventListener("click", () => {
+      setNavOpen(navToggle.getAttribute("aria-expanded") !== "true");
+    });
+
+    nav.addEventListener("click", (event) => {
+      if (event.target.closest("a")) setNavOpen(false);
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && nav.classList.contains("is-open")) {
+        setNavOpen(false);
+        navToggle.focus();
+      }
+    });
+
+    const desktopQuery = window.matchMedia("(min-width: 901px)");
+    desktopQuery.addEventListener("change", (event) => {
+      if (event.matches) setNavOpen(false);
+    });
+  }
+
+  /* ----------------------------- Scroll spy ------------------------------ */
+  const navLinks = $$(".nav-link");
+  const spySections = navLinks
+    .map((link) => document.querySelector(link.getAttribute("href")))
+    .filter(Boolean);
+
+  if ("IntersectionObserver" in window && spySections.length > 0) {
+    const spy = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          navLinks.forEach((link) => link.removeAttribute("aria-current"));
+          const active = navLinks.find(
+            (link) => link.getAttribute("href") === `#${entry.target.id}`
+          );
+          if (active) active.setAttribute("aria-current", "true");
+        });
+      },
+      { rootMargin: "-42% 0px -52% 0px", threshold: 0 }
+    );
+    spySections.forEach((section) => spy.observe(section));
+  }
+
+  /* --------------------------- Scroll reveal ----------------------------- */
+  const revealItems = $$(".reveal");
+
+  if (reduceMotion.matches || !("IntersectionObserver" in window)) {
+    revealItems.forEach((item) => item.classList.add("is-visible"));
+  } else {
+    const revealObserver = new IntersectionObserver(
+      (entries, observer) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        });
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -6% 0px" }
+    );
+    revealItems.forEach((item) => revealObserver.observe(item));
+  }
+
+  /* ---------------------------- Hero canvas ------------------------------ */
+  const canvas = $("[data-hero-canvas]");
+
+  if (canvas) {
+    const ctx = canvas.getContext("2d");
+    const palette = [
+      "rgba(255,255,255,",
+      "rgba(94,234,212,",
+      "rgba(255,138,61,",
+      "rgba(255,205,160,",
+    ];
+    const random = (min, max) => Math.random() * (max - min) + min;
+
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+    let particles = [];
+    let frameId = null;
+    let lastTime = 0;
+    let visible = true;
+    let pointerX = 0;
+    let pointerY = 0;
+    let targetX = 0;
+    let targetY = 0;
+
+    const buildParticles = () => {
+      const count = Math.min(118, Math.max(26, Math.round((width * height) / 14000)));
+      particles = Array.from({ length: count }, () => {
+        const depth = random(0.3, 1);
+        return {
+          x: Math.random() * width,
+          y: Math.random() * height,
+          size: depth > 0.85 ? 3 : depth > 0.62 ? 2 : 1,
+          depth,
+          speed: random(4, 15) * depth,
+          drift: random(-4, 4),
+          alpha: random(0.22, 0.72) * depth,
+          twinkle: random(0.5, 2.1),
+          phase: Math.random() * Math.PI * 2,
+          color: palette[Math.floor(Math.random() * palette.length)],
+        };
+      });
+    };
+
+    const paintStatic = () => {
+      ctx.clearRect(0, 0, width, height);
+      particles.forEach((p) => {
+        ctx.fillStyle = `${p.color}${p.alpha.toFixed(3)})`;
+        ctx.fillRect(p.x, p.y, p.size, p.size);
+      });
+    };
+
+    const resize = () => {
+      const rect = canvas.getBoundingClientRect();
+      width = rect.width;
+      height = rect.height;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      buildParticles();
+      if (reduceMotion.matches) paintStatic();
+    };
+
+    const frame = (time) => {
+      const delta = Math.min((time - lastTime) / 1000, 0.05);
+      lastTime = time;
+
+      pointerX += (targetX - pointerX) * 0.045;
+      pointerY += (targetY - pointerY) * 0.045;
+
+      ctx.clearRect(0, 0, width, height);
+
+      particles.forEach((p) => {
+        p.y -= p.speed * delta;
+        p.x += Math.sin(time / 4200 + p.phase) * p.drift * delta;
+
+        if (p.y < -4) {
+          p.y = height + 4;
+          p.x = Math.random() * width;
+        }
+        if (p.x < -6) p.x = width + 6;
+        else if (p.x > width + 6) p.x = -6;
+
+        const twinkle = 0.68 + Math.sin(time / 950 * p.twinkle + p.phase) * 0.32;
+        ctx.fillStyle = `${p.color}${(p.alpha * twinkle).toFixed(3)})`;
+        ctx.fillRect(
+          p.x + pointerX * 14 * p.depth,
+          p.y + pointerY * 10 * p.depth,
+          p.size,
+          p.size
+        );
+      });
+
+      frameId = window.requestAnimationFrame(frame);
+    };
+
+    const start = () => {
+      if (frameId !== null || reduceMotion.matches) return;
+      lastTime = performance.now();
+      frameId = window.requestAnimationFrame(frame);
+    };
+
+    const stop = () => {
+      if (frameId === null) return;
+      window.cancelAnimationFrame(frameId);
+      frameId = null;
+    };
+
+    resize();
+    start();
+
+    const hero = canvas.closest(".hero");
+    if (hero && "IntersectionObserver" in window) {
+      new IntersectionObserver(
+        ([entry]) => {
+          visible = entry.isIntersecting;
+          if (visible && !document.hidden) start();
+          else stop();
+        },
+        { threshold: 0 }
+      ).observe(hero);
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) stop();
+      else if (visible) start();
+    });
+
+    window.addEventListener(
+      "pointermove",
+      (event) => {
+        if (event.pointerType === "touch") return;
+        targetX = (event.clientX / window.innerWidth - 0.5) * 2;
+        targetY = (event.clientY / window.innerHeight - 0.5) * 2;
+      },
+      { passive: true }
+    );
+
+    let resizeTimer;
+    window.addEventListener("resize", () => {
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(resize, 150);
+    });
+
+    reduceMotion.addEventListener("change", () => {
+      stop();
+      if (reduceMotion.matches) paintStatic();
+      else start();
+    });
+  }
+
+  /* --------------------------- Project filter ---------------------------- */
+  const filterButtons = $$("[data-filter]");
+  const projectCards = $$("[data-project]");
+  const filterStatus = $("[data-filter-status]");
+  const filterNames = {
+    all: "all work",
+    studio: "studio projects",
+    personal: "personal projects",
+    university: "university projects",
+  };
+
+  filterButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      const filter = button.dataset.filter;
+      let shown = 0;
+
+      filterButtons.forEach((other) => {
+        const active = other === button;
+        other.classList.toggle("is-active", active);
+        other.setAttribute("aria-pressed", String(active));
+      });
+
+      projectCards.forEach((card) => {
+        const matches = filter === "all" || card.dataset.status === filter;
+        card.hidden = !matches;
+        if (matches) {
+          shown += 1;
+          card.classList.add("is-visible");
+        }
+      });
+
+      if (filterStatus) {
+        const noun = shown === 1 ? "entry" : "entries";
+        filterStatus.textContent =
+          filter === "all"
+            ? `Showing all ${shown} ${noun}`
+            : `Showing ${shown} ${noun} — ${filterNames[filter]}`;
+      }
+    });
+  });
+
+  /* --------------------------- Case studies ------------------------------ */
+  const projects = {
+    "bball-shootout": {
+      title: "BBall Shootout",
+      eyebrow: "Personal / 01 — 2025",
+      status: "Personal project",
+      year: "2025",
+      image: "assets/img/cover-bball-shootout.svg",
+      imageAlt: "BBall Shootout cover art: a basketball arcing toward a hoop above a court line",
+      lead: "A one-thumb basketball game for Android: drag to shoot, sink shots, unlock skins and protect a streak with rewarded ads.",
+      facts: [
+        ["Role", "Solo developer"],
+        ["Platform", "Android"],
+        ["Engine", "Unity"],
+        ["Store", "Google Play"],
+      ],
+      body: [
+        "BBall Shootout is a small basketball game for Android. Drag the ball, release to shoot, and unlock skins by reaching score and “on a roll” thresholds. It was a deliberate excuse to get comfortable with Unity beyond tutorials: gameplay, UI, local saves, ads and the store build.",
+        "The shooting model keeps the gesture simple without making it automatic. Launch elevation is fixed; a ballistic solver computes the speed needed to reach the rim from wherever the ball was released, and drag length decides whether the shot lands in the exact band or fades short or long.",
+        "Around the shot, the project is a set of small single-owner systems: two triggers for scoring, one save owner for progress, table-driven unlock rules, runtime toasts and a rewarded-ad rollback for streaks. The result is a complete Play Store loop rather than a prototype scene.",
+      ],
+      highlights: [
+        "Built the complete Android loop: drag-to-shoot input, scoring, skin unlocks, local saves and rewarded ads.",
+        "Solved launch speed from the release point with a pure ballistic helper, so every court shares one control model instead of per-scene force constants.",
+        "Split power from aim: drag length sets the speed through a wide exact band, drag angle yaws the shot, and misses stay readable.",
+        "Made only descending balls through the rim count, with an upper trigger arming a lower one.",
+        "Kept progress in one save owner with a defensive, version-tolerant file format.",
+        "Moved unlock rules into per-mode tables, so a new skin milestone is one data row.",
+        "Replaced Android-only toasts with a runtime uGUI/TMP canvas that also works on iOS and WebGL.",
+        "Turned rewarded ads into a streak rollback that restores the previous on-a-roll value.",
+      ],
+      tags: ["Unity", "C#", "Android", "Physics", "Google Play"],
+      build: {
+        url: "https://play.google.com/store/apps/details?id=com.AdrLVD.BBallShootout",
+        label: "Open on Google Play",
+      },
+      codeIntro:
+        "Four excerpts: the ballistic solve, the drag-band power curve, the two-trigger score, and the per-mode unlock table. Each is a small piece with a single job, which is the shape the rest of the project follows.",
+      code: [
+        {
+          path: "Assets/Scripts/GameLogic/BallisticSolver.cs",
+          language: "C#",
+          label: "Ballistic solver",
+          note: "Given a start, a target and a fixed launch elevation, the helper solves the speed that makes the arc pass through the rim. Returning 0 for unreachable targets lets the shot code reject the attempt instead of launching something broken.",
+          snippet: `
+public static float SpeedToReach(Vector3 from, Vector3 to, float elevationDegrees)
+{
+    Vector3 delta = to - from;
+    float distance = new Vector2(delta.x, delta.z).magnitude;
+    float height = delta.y;
+
+    if (distance < 0.0001f || Physics.gravity.sqrMagnitude < 0.0001f)
+        return 0f;
+
+    float angle = elevationDegrees * Mathf.Deg2Rad;
+    float cos = Mathf.Cos(angle);
+    float denominator = 2f * cos * cos * (distance * Mathf.Tan(angle) - height);
+
+    if (denominator <= 0.0001f)
+        return 0f;
+
+    return Mathf.Sqrt(Physics.gravity.magnitude * distance * distance / denominator);
+}
+`,
+        },
+        {
+          path: "Assets/Scripts/GameLogic/SwipeScriptD.cs",
+          language: "C#",
+          label: "Green band",
+          note: "Drag length is normalised to 0–1 between a minimum and maximum swipe. The middle 55% uses the solved speed exactly; outside the band the multiplier eases to ±12%, so weak and strong shots miss short or long without feeling random.",
+          snippet: `
+float ComputeSpeedScale(float t)
+{
+    t = Mathf.Clamp01(t);
+
+    float halfGreen = Mathf.Clamp(greenWidth, 0.01f, 0.99f) * 0.5f;
+    float distanceFromCentre = Mathf.Abs(t - 0.5f);
+
+    if (distanceFromCentre <= halfGreen)
+        return 1f;
+
+    float u = Mathf.InverseLerp(halfGreen, 0.5f, distanceFromCentre);
+    u = Mathf.SmoothStep(0f, 1f, u);
+
+    float sign = t < 0.5f ? -1f : 1f;
+    return 1f + sign * Mathf.Max(0f, maxSpeedError) * u;
+}
+`,
+        },
+        {
+          path: "Assets/Scripts/GameLogic/Score.cs",
+          language: "C#",
+          label: "Two-gate score",
+          note: "The upper trigger arms the lower one only while the ball is falling and not held. A basket increments both counters and clears the arm; anything else marks the sequence invalid, so rim rattles and balls dragged through the hoop do not count.",
+          snippet: `
+Score above = scoreAbove != null ? scoreAbove.GetComponent<Score>() : null;
+
+if (above != null && above.getScoreActive() && !isInvalid)
+{
+    score++;
+    scoreOnARoll++;
+
+    if (scoreOnARoll > 5 && effectObject != null)
+        effectObject.Play();
+
+    above.setScoreActive(false);
+}
+else
+{
+    isInvalid = true;
+}
+`,
+        },
+        {
+          path: "Assets/Scripts/GameLogic/UnlockSkins.cs",
+          language: "C#",
+          label: "Unlock rules",
+          note: "Each mode owns a table of rules: a metric, a threshold and the skin to grant. The update loop reads the score or the on-a-roll counter and calls the same Unlock for every row, so adding a milestone is data rather than control flow.",
+          snippet: `
+static readonly UnlockRule[] FreeThrowRules =
+{
+    new UnlockRule(Metric.Score, 10, 1),
+    new UnlockRule(Metric.Score, 15, 2),
+    new UnlockRule(Metric.Score, 20, 3),
+    new UnlockRule(Metric.Score, 30, 4),
+    new UnlockRule(Metric.Roll,  5, 5),
+    new UnlockRule(Metric.Roll, 10, 6),
+};
+
+void Update()
+{
+    for (int i = 0; i < rules.Length; i++)
+    {
+        UnlockRule rule = rules[i];
+        int value = rule.metric == Metric.Score ? scoreB.score : scoreB.scoreOnARoll;
+
+        if (value >= rule.threshold)
+            CarryOver.Unlock(rule.skinIndex);
+    }
+}
+`,
+        },
+      ],
+    },
+    "clumsy-spaceships": {
+      title: "Clumsy Spaceships",
+      eyebrow: "Personal / 02 — Prototype",
+      status: "Personal project",
+      year: "Prototype",
+      image: "assets/img/cover-clumsy-spaceships.svg",
+      imageAlt: "Clumsy Spaceships cover art: a small spaceship following a dotted A-star path through asteroids",
+      lead: "An endless 2D space scroller built as an interview prototype: pointer steering, escalating enemy waves and power-ups, plus an A* navigation experiment kept alongside the playable build.",
+      facts: [
+        ["Role", "Solo developer"],
+        ["Context", "Interview prototype"],
+        ["Engine", "Unity"],
+        ["Build", "HTML5"],
+      ],
+      body: [
+        "Clumsy Spaceships is an endless side-scrolling shooter: dodge asteroids, fight enemy waves, grab shield and shockwave pickups and keep the score climbing. I built it as an interview prototype and published the Unity WebGL build on itch.io.",
+        "The gameplay is deliberately compact. The ship follows the pointer inside camera bounds, one weapon controller covers primary fire, the permanent double shot and the one-use shockwave, and a single Death component branches on tag to handle shield hits, enemy kills and scoring.",
+        "Enemies combine direct chase with boids-style separation, so a swarm spreads around obstacles and each other instead of stacking into a line. The repository also keeps an A* Pathfinding Project experiment — a grid graph, throttled repathing and waypoint steering — but the spawned enemy prefab uses the simpler chase-and-separation controller.",
+      ],
+      highlights: [
+        "Implemented pointer-following movement with camera clamping and Rigidbody2D.MovePosition, so mouse and touch share one control path.",
+        "Built a single weapon controller for primary fire, the permanent double shot and the one-use shockwave.",
+        "Kept one Death component on both player and enemies, branching on tag so shield hits, kills and scoring share a trigger path.",
+        "Added boids-style separation steering so enemy swarms spread around obstacles and each other instead of stacking into a line.",
+        "Ran obstacles, enemies and both pickups from four inspector-configured spawners on one GameManager object.",
+        "Drove score, HUD state, difficulty and the 100-point double-shot unlock from one UIManager loop.",
+        "Kept music position across the Menu and HowToPlay scenes through a small static audio holder.",
+        "Bundled an A* Pathfinding Project prototype with a 2D grid graph, throttled repathing and waypoint steering.",
+      ],
+      tags: ["Unity", "C#", "2D", "Gameplay systems", "A* Pathfinding Project", "Rigidbody2D"],
+      build: {
+        url: "https://adrianolvd.itch.io/clumbsy-spaceships",
+        label: "Play on itch.io",
+      },
+      codeIntro:
+        "The excerpts cover the systems the playable build actually runs: pointer movement, enemy separation and tag-driven damage. The last note is the A* prototype kept in the repository — a 2D grid graph with throttled repathing and waypoint steering — which the spawned enemy prefab does not use.",
+      code: [
+        {
+          path: "Assets/Scripts/Player/Movement.cs",
+          language: "C#",
+          label: "Pointer movement",
+          note: "Every frame the pointer is projected into world space and blended toward; FixedUpdate clamps the target inside the camera bounds and hands it to Rigidbody2D.MovePosition. The same script also stores the shield, shockwave and double-shot flags that the HUD and weapon read.",
+          snippet: `
+void Update(){
+    UpdateShield();
+    Input.simulateMouseWithTouches = true;
+
+    touchPosition = Input.mousePosition;
+    touchPosition = Camera.main.ScreenToWorldPoint(touchPosition);
+    direction = Vector2.Lerp(transform.position, touchPosition, moveSpeed); // moveSpeed = 0.2
+}
+
+private void FixedUpdate(){
+    direction.x = Mathf.Clamp(direction.x, screenBounds.x * -1 + objectWidth, screenBounds.x - objectWidth);
+    direction.y = Mathf.Clamp(direction.y, screenBounds.y * -1 + objectHeight, screenBounds.y - objectHeight);
+    rb.MovePosition(direction);
+}
+`,
+        },
+        {
+          path: "Assets/Scripts/Enemy/EnemyMove.cs",
+          language: "C#",
+          label: "Separation steering",
+          note: "Each enemy scans a short radius for other enemies and obstacles. Closer neighbours contribute a stronger inverse-distance push; when none are nearby it falls back to chasing the player. The result is a loose swarm rather than a single-file line.",
+          snippet: `
+var hits = Physics2D.OverlapCircleAll(transform.position, separateRadius);
+foreach (var hit in hits){
+    if ((hit.GetComponent<EnemyMove>() != null || hit.GetComponent<MoveObstacle>() != null) && hit.transform != transform){
+        Vector2 difference = transform.position - hit.transform.position;
+        difference = difference.normalized / Mathf.Abs(difference.magnitude); // closer = stronger
+        sum += difference;
+        count++;
+    }
+}
+
+if (count > 0){
+    sum /= count;
+    sum = sum.normalized * separateSpeed;
+    transform.position = Vector2.MoveTowards(transform.position, transform.position + (Vector3)sum, separateSpeed * Time.deltaTime);
+} else if (target != null){
+    transform.position = Vector2.MoveTowards(transform.position, target.position, speed * Time.deltaTime);
+}
+`,
+        },
+        {
+          path: "Assets/Scripts/Player/Death.cs",
+          language: "C#",
+          label: "Tag-driven damage",
+          note: "The same component is attached to the player and to enemies. The player's branch spends a shield or deactivates the ship; the enemy branch ignores power-ups, awards score for bullets and shockwaves, then explodes.",
+          snippet: `
+void OnTriggerEnter2D(Collider2D collider2D){
+    if (tag.Equals("Player")){
+        if (collider2D.tag.Equals("Enemy") || collider2D.tag.Equals("Obstacle") || collider2D.tag.Equals("Bullet")){
+            if (GetComponent<Movement>().getShield()){
+                Instantiate(explosion, transform.position, transform.rotation);
+                GetComponent<Movement>().setShield(false);      // shield absorbs one hit
+            } else {
+                Instantiate(bigExplosion, transform.position, transform.rotation);
+                gameObject.SetActive(false);                    // deactivation = game over
+            }
+        }
+    } else if (!collider2D.tag.Equals("Powerup")) {
+        if (collider2D.tag.Equals("ShockWave") || collider2D.tag.Equals("Bullet"))
+            gameManager.GetComponent<UIManager>().EnemyKilled(); // +5 score
+
+        Instantiate(bigExplosion, transform.position, transform.rotation);
+        Destroy(gameObject);
+    }
+}
+`,
+        },
+        {
+          path: "Assets/Scripts/Enemy/EnemyAI.cs",
+          language: "C#",
+          label: "A* prototype",
+          note: "This alternative controller requests a new path only when the seeker is idle, then pushes the rigidbody toward one waypoint at a time. It remains in the repository as the A* experiment; the spawned Enemy prefab uses EnemyMove.",
+          snippet: `
+void UpdatePath()
+{
+    if (seeker.IsDone())
+        seeker.StartPath(rb.position, target.position, OnPathComplete);
+}
+
+void OnPathComplete(Path p)
+{
+    if (!p.error) {
+        path = p;
+        currentWaypoint = 0;
+    }
+}
+`,
+        },
+      ],
+    },
+    "tower-of-color": {
+      title: "Tower of Color",
+      eyebrow: "Personal / 03 — 2023",
+      status: "Personal project",
+      year: "2023",
+      image: "assets/img/cover-tower-of-color.svg",
+      imageAlt: "Tower of Color cover art: a stack of glowing isometric blocks in orange, teal and cream",
+      lead: "A Unity tower-builder built for a HOMA technical test, with pooled tile spawning, a data-driven mission system and rewards designed to stay cheap to add.",
+      facts: [
+        ["Role", "Solo developer"],
+        ["Type", "Technical test"],
+        ["Engine", "Unity"],
+        ["Year", "2023"],
+      ],
+      body: [
+        "Tower of Color is a small Unity project built for a HOMA Games technical test. The brief was a tower builder, but the interesting part was everything around the core loop: keeping tile spawning cheap, making missions data-driven, and making new rewards almost free to add.",
+        "Tiles are pulled from a pooled TileSpawner singleton with configurable minimum and maximum sizes, then returned when destroyed. Barrel materials use GPU instancing, and non-interactive UI images no longer block raycasts — small changes that keep the frame budget for things players can actually see.",
+        "The mission layer uses ScriptableObjects for static data and a runtime Mission class for state, with an EventManager broadcasting mission events. Progress is serialized to PlayerPrefs as JSON. If I revisited it, I would replace that with a dedicated, encrypted save system.",
+      ],
+      highlights: [
+        "Built a pooled tile-spawning system with configurable minimum and maximum pool sizes.",
+        "Designed a data-driven mission system using ScriptableObjects, events and step-based state.",
+        "Removed UI raycast overhead and enabled GPU instancing for barrel materials.",
+      ],
+      tags: ["Unity", "C#", "ScriptableObjects", "Object pooling", "PlayerPrefs"],
+      url: "https://github.com/Adriano-Amato/ToC",
+      devlog: true,
+    },
+    "medqueue": {
+      title: "MedQueue",
+      eyebrow: "University / 01 — 2020–21",
+      status: "University project",
+      year: "2020–21",
+      image: "assets/img/cover-medqueue.svg",
+      imageAlt: "MedQueue cover art: an appointment card and a queue of dots resolving into check marks",
+      lead: "A software engineering project for a healthcare booking and queue-management system: patients reserve a slot online, staff manage the queue.",
+      facts: [
+        ["Role", "Team project"],
+        ["Context", "Software engineering"],
+        ["Stack", "Java"],
+        ["Year", "2020–21"],
+      ],
+      body: [
+        "MedQueue was built for the Software Engineering course at the University of Salerno. The goal was to reduce crowding in healthcare offices by letting patients book an available slot online, while giving staff a queue-management application.",
+        "It was a team project. The repository holds the project documentation, Java source, JavaDoc, SQL and the desktop application, so the analysis and design material sits next to the implementation.",
+      ],
+      highlights: [
+        "Contributed to a Java booking and queue-management application.",
+        "Built the project as part of a university team.",
+        "Repository includes design documents, JavaDoc, SQL and the desktop app.",
+      ],
+      tags: ["Java", "Software engineering", "Object-oriented design", "Documentation"],
+      url: "https://github.com/Adriano-Amato/FRAA",
+      devlog: false,
+    },
+  };
+
+  const dialog = $("#projectDialog");
+
+  if (dialog && typeof dialog.showModal === "function") {
+    const caseImage = $("[data-case-image]", dialog);
+    const caseStatus = $("[data-case-status]", dialog);
+    const caseYear = $("[data-case-year]", dialog);
+    const caseEyebrow = $("[data-case-eyebrow]", dialog);
+    const caseTitle = $("[data-case-title]", dialog);
+    const caseLead = $("[data-case-lead]", dialog);
+    const caseFacts = $("[data-case-facts]", dialog);
+    const caseBody = $("[data-case-body]", dialog);
+    const caseHighlights = $("[data-case-highlights]", dialog);
+    const caseTags = $("[data-case-tags]", dialog);
+    const caseAsk = $("[data-case-ask]", dialog);
+    const caseBuild = $("[data-case-build]", dialog);
+    const caseBuildLabel = $("[data-case-build-label]", dialog);
+    const caseRepo = $("[data-case-repo]", dialog);
+    const caseDevlog = $("[data-case-devlog]", dialog);
+    const caseCode = $("[data-case-code]", dialog);
+    const caseCodeIntro = $("[data-case-code-intro]", dialog);
+    const caseCodeList = $("[data-case-code-list]", dialog);
+    const closeButtons = $$("[data-close-dialog]", dialog);
+    let lastTrigger = null;
+    let pendingHashTarget = null;
+
+    const fillCode = (project) => {
+      if (!caseCode || !caseCodeList) return;
+
+      const notes = project.code || [];
+      caseCodeList.replaceChildren();
+
+      if (caseCodeIntro) {
+        caseCodeIntro.textContent = project.codeIntro || "";
+        caseCodeIntro.hidden = !project.codeIntro;
+      }
+
+      notes.forEach((note) => {
+        const figure = document.createElement("figure");
+        figure.className = "code-note";
+
+        const caption = document.createElement("figcaption");
+        caption.className = "code-note-head";
+
+        const path = document.createElement("span");
+        path.className = "code-path mono";
+        path.textContent = note.path;
+
+        const language = document.createElement("span");
+        language.className = "code-lang mono";
+        language.textContent = note.label || note.language || "Code";
+
+        caption.append(path, language);
+
+        const description = document.createElement("p");
+        description.className = "code-note-text";
+        description.textContent = note.note;
+
+        const pre = document.createElement("pre");
+        pre.tabIndex = 0;
+        pre.setAttribute("role", "region");
+        pre.setAttribute("aria-label", `Code excerpt: ${note.path}`);
+
+        const code = document.createElement("code");
+        code.textContent = (note.snippet || "").trim();
+        pre.append(code);
+
+        figure.append(caption, description, pre);
+        caseCodeList.append(figure);
+      });
+
+      caseCode.hidden = notes.length === 0;
+    };
+
+    const fillDialog = (project) => {
+      if (caseImage) {
+        caseImage.src = project.image;
+        caseImage.alt = project.imageAlt;
+      }
+      if (caseStatus) caseStatus.textContent = project.status;
+      if (caseYear) caseYear.textContent = project.year;
+      if (caseEyebrow) caseEyebrow.textContent = project.eyebrow;
+      if (caseTitle) caseTitle.textContent = project.title;
+      if (caseLead) caseLead.textContent = project.lead;
+
+      if (caseFacts) {
+        caseFacts.innerHTML = project.facts
+          .map(([term, value]) => `<div><dt>${term}</dt><dd>${value}</dd></div>`)
+          .join("");
+      }
+      if (caseBody) {
+        caseBody.innerHTML = project.body.map((paragraph) => `<p>${paragraph}</p>`).join("");
+      }
+      if (caseHighlights) {
+        caseHighlights.innerHTML = project.highlights
+          .map((item) => `<li>${item}</li>`)
+          .join("");
+      }
+      if (caseTags) {
+        caseTags.innerHTML = project.tags.map((tag) => `<li>${tag}</li>`).join("");
+      }
+      if (caseAsk) {
+        caseAsk.href = `mailto:${contactEmail}?subject=${encodeURIComponent(
+          `Question about ${project.title}`
+        )}`;
+      }
+      if (caseRepo) {
+        if (project.url) {
+          caseRepo.href = project.url;
+          caseRepo.hidden = false;
+        } else {
+          caseRepo.removeAttribute("href");
+          caseRepo.hidden = true;
+        }
+      }
+      if (caseBuild) {
+        if (project.build && project.build.url) {
+          caseBuild.href = project.build.url;
+          if (caseBuildLabel) {
+            caseBuildLabel.textContent = project.build.label || "Open build";
+          }
+          caseBuild.hidden = false;
+        } else {
+          caseBuild.removeAttribute("href");
+          caseBuild.hidden = true;
+        }
+      }
+      if (caseDevlog) caseDevlog.hidden = !project.devlog;
+      fillCode(project);
+    };
+
+    const closeCase = () => {
+      document.body.classList.remove("is-modal-open");
+      if (dialog.open) dialog.close();
+    };
+
+    const openCase = (id, trigger) => {
+      const project = projects[id];
+      if (!project) return;
+
+      fillDialog(project);
+      lastTrigger = trigger || null;
+      dialog.showModal();
+      document.body.classList.add("is-modal-open");
+
+      const content = $(".case-content", dialog);
+      if (content) content.scrollTop = 0;
+
+      const closeButton = $(".case-close", dialog);
+      if (closeButton) closeButton.focus({ preventScroll: true });
+    };
+
+    $$("[data-open-project]").forEach((button) => {
+      button.addEventListener("click", () => {
+        openCase(button.dataset.openProject, button);
+      });
+    });
+
+    closeButtons.forEach((button) => {
+      button.addEventListener("click", (event) => {
+        const href = button.getAttribute("href");
+
+        if (href && href.startsWith("#") && href.length > 1) {
+          const target = document.querySelector(href);
+          if (target) {
+            event.preventDefault();
+            pendingHashTarget = target;
+          }
+        }
+
+        closeCase();
+      });
+    });
+
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog) closeCase();
+    });
+
+    dialog.addEventListener("close", () => {
+      document.body.classList.remove("is-modal-open");
+
+      const hashTarget = pendingHashTarget;
+      pendingHashTarget = null;
+
+      if (hashTarget) {
+        if (!hashTarget.hasAttribute("tabindex")) {
+          hashTarget.setAttribute("tabindex", "-1");
+        }
+        hashTarget.focus({ preventScroll: true });
+        hashTarget.scrollIntoView({
+          behavior: reduceMotion.matches ? "auto" : "smooth",
+          block: "start",
+        });
+        try {
+          window.history.pushState(null, "", `#${hashTarget.id}`);
+        } catch {
+          /* file:// and other opaque origins may disallow history updates. */
+        }
+        return;
+      }
+
+      if (lastTrigger) lastTrigger.focus({ preventScroll: true });
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && dialog.open) closeCase();
+    });
+  }
+
+  /* ----------------------------- Copy email ------------------------------ */
+  const copyButton = $("[data-copy-email]");
+
+  if (copyButton) {
+    const copyLabel = $("[data-copy-label]", copyButton);
+    const originalLabel = copyLabel ? copyLabel.textContent : "";
+    let resetTimer;
+
+    copyButton.addEventListener("click", async () => {
+      const email = copyButton.dataset.copyEmail || "";
+
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(email);
+        } else {
+          throw new Error("Clipboard API unavailable");
+        }
+      } catch {
+        const field = document.createElement("textarea");
+        field.value = email;
+        field.setAttribute("readonly", "");
+        field.style.position = "fixed";
+        field.style.top = "-1000px";
+        document.body.appendChild(field);
+        field.select();
+        try {
+          document.execCommand("copy");
+        } catch {
+          /* no-op */
+        }
+        field.remove();
+      }
+
+      if (copyLabel) copyLabel.textContent = "Copied!";
+      copyButton.classList.add("is-copied");
+      window.clearTimeout(resetTimer);
+      resetTimer = window.setTimeout(() => {
+        if (copyLabel) copyLabel.textContent = originalLabel;
+        copyButton.classList.remove("is-copied");
+      }, 2200);
+    });
+  }
+})();

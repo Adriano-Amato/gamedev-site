@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750" role="img" aria-labelledby="rivalsCoverTitle">
+  <title id="rivalsCoverTitle">Battle Rivals cover art: two clan banners facing off across a tactical map with orange and teal troop markers</title>
+  <defs>
+    <linearGradient id="rivalsBg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0d1114"/>
+      <stop offset="0.6" stop-color="#080a0c"/>
+      <stop offset="1" stop-color="#060504"/>
+    </linearGradient>
+    <radialGradient id="rivalsWarm" cx="0.22" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ff8a3d" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#ff8a3d" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="rivalsCool" cx="0.78" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#5eead4" stop-opacity="0.13"/>
+      <stop offset="1" stop-color="#5eead4" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="rivalsVignette" cx="0.5" cy="0.48" r="0.74">
+      <stop offset="0.55" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0.66"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1200" height="750" fill="url(#rivalsBg)"/>
+  <rect width="1200" height="750" fill="url(#rivalsWarm)"/>
+  <rect width="1200" height="750" fill="url(#rivalsCool)"/>
+
+  <g stroke="#ffffff" stroke-opacity="0.045" stroke-width="1">
+    <path d="M0 150h1200M0 300h1200M0 450h1200M0 600h1200"/>
+    <path d="M150 0v750M300 0v750M450 0v750M600 0v750M750 0v750M900 0v750M1050 0v750"/>
+  </g>
+
+  <!-- territories -->
+  <path d="M96 640V212l334-44 122 132-82 170 50 170Z" fill="#ff8a3d" fill-opacity="0.055" stroke="#ff8a3d" stroke-opacity="0.2" stroke-width="1.5" stroke-dasharray="6 10"/>
+  <path d="M1104 640V212L770 168 648 300l82 170-50 170Z" fill="#5eead4" fill-opacity="0.05" stroke="#5eead4" stroke-opacity="0.2" stroke-width="1.5" stroke-dasharray="6 10"/>
+
+  <!-- frontline -->
+  <path d="M600 164v472" stroke="#ffffff" stroke-opacity="0.14" stroke-width="1.5" stroke-dasharray="3 12" />
+
+  <!-- movement paths -->
+  <g fill="none" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 10">
+    <path d="M352 566c62-22 120-70 158-126" stroke="#ff8a3d" stroke-opacity="0.45"/>
+    <path d="M848 566c-62-22-120-70-158-126" stroke="#5eead4" stroke-opacity="0.45"/>
+    <path d="M300 486c74-14 136-40 190-78" stroke="#ff8a3d" stroke-opacity="0.24"/>
+    <path d="M900 486c-74-14-136-40-190-78" stroke="#5eead4" stroke-opacity="0.24"/>
+  </g>
+
+  <!-- clash star -->
+  <g>
+    <circle cx="600" cy="392" r="128" fill="none" stroke="#ff8a3d" stroke-opacity="0.18" stroke-width="2" stroke-dasharray="4 14"/>
+    <polygon points="676,392 629,403 654,444 613,419 600,466 587,419 546,444 571,403 524,392 571,381 546,340 587,365 600,318 613,365 654,340 629,381" fill="#ffd7a8" fill-opacity="0.9"/>
+  </g>
+
+  <!-- central shield -->
+  <g>
+    <path d="M600 244 706 284v104c0 74-46 122-106 148-60-26-106-74-106-148V284Z" fill="#151110" stroke="#ffd7a8" stroke-opacity="0.7" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M600 248v284c60-26 102-74 102-144V288Z" fill="#5eead4" fill-opacity="0.16"/>
+    <path d="M600 248 498 284v104c0 70 42 118 102 144Z" fill="#ff8a3d" fill-opacity="0.16"/>
+    <path d="M600 250v278" stroke="#ffd7a8" stroke-opacity="0.7" stroke-width="2"/>
+    <path d="M600 330l16 34 37 4-28 25 8 37-33-19-33 19 8-37-28-25 37-4Z" fill="#ffd7a8" fill-opacity="0.9"/>
+  </g>
+
+  <!-- banners -->
+  <g>
+    <path d="M258 236v278" stroke="#ff8a3d" stroke-width="5" stroke-linecap="round"/>
+    <path d="M258 240l118 26-118 44Z" fill="#ff8a3d"/>
+    <path d="M258 240l118 26-118 20Z" fill="#0b0806" fill-opacity="0.22"/>
+    <path d="M258 514l-16 22h32Z" fill="#ff8a3d"/>
+  </g>
+  <g>
+    <path d="M942 236v278" stroke="#5eead4" stroke-width="5" stroke-linecap="round"/>
+    <path d="M942 240l-118 26 118 44Z" fill="#5eead4"/>
+    <path d="M942 240l-118 26 118 20Z" fill="#0b0806" fill-opacity="0.22"/>
+    <path d="M942 514l-16 22h32Z" fill="#5eead4"/>
+  </g>
+
+  <!-- troop markers -->
+  <g fill="#ff8a3d">
+    <path d="M386 546l26 14-26 14Z"/>
+    <path d="M444 576l26 14-26 14Z" opacity="0.8"/>
+    <path d="M404 604l26 14-26 14Z" opacity="0.6"/>
+    <rect x="476" y="516" width="12" height="12" rx="2" opacity="0.75"/>
+    <rect x="500" y="496" width="9" height="9" rx="2" opacity="0.55"/>
+  </g>
+  <g fill="#5eead4">
+    <path d="M814 546l-26 14 26 14Z"/>
+    <path d="M756 576l-26 14 26 14Z" opacity="0.8"/>
+    <path d="M796 604l-26 14 26 14Z" opacity="0.6"/>
+    <rect x="712" y="516" width="12" height="12" rx="2" opacity="0.75"/>
+    <rect x="691" y="496" width="9" height="9" rx="2" opacity="0.55"/>
+  </g>
+
+  <g fill="#ff8a3d">
+    <circle cx="234" cy="180" r="3" opacity="0.6"/>
+    <circle cx="504" cy="330" r="2.6" opacity="0.5"/>
+  </g>
+  <g fill="#5eead4">
+    <circle cx="966" cy="180" r="3" opacity="0.6"/>
+    <circle cx="696" cy="330" r="2.6" opacity="0.5"/>
+  </g>
+
+  <text x="600" y="664" text-anchor="middle" font-family="Consolas, 'Courier New', monospace" font-size="14" letter-spacing="5" fill="#5eead4">CLAN STRATEGY</text>
+  <text x="600" y="692" text-anchor="middle" font-family="Consolas, 'Courier New', monospace" font-size="12" letter-spacing="3" fill="#a99f96">MINICLIP / MOBILE / 2023—24</text>
+
+  <rect width="1200" height="750" fill="url(#rivalsVignette)"/>
+</svg>

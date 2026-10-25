@@ -1,0 +1,736 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Adriano Amato — Game Developer · Unity &amp; XR</title>
+  <meta name="description" content="Portfolio of Adriano Amato, a game developer from Campania, Italy. Unity and C# gameplay programming, XR development, and technical projects.">
+  <meta name="theme-color" content="#0b0908">
+  <meta name="color-scheme" content="dark">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Adriano Amato — Game Developer">
+  <meta property="og:description" content="Unity and C# gameplay programming, XR development, and technical projects from Ascea, Italy.">
+  <meta property="og:site_name" content="Adriano Amato">
+  <meta property="og:url" content="https://adriano-amato.github.io/gamedev-site/">
+  <meta property="og:image" content="https://adriano-amato.github.io/gamedev-site/assets/img/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Adriano Amato — game developer, Unity and XR.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://adriano-amato.github.io/gamedev-site/assets/img/og-card.png">
+
+  <link rel="canonical" href="https://adriano-amato.github.io/gamedev-site/">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script>document.documentElement.classList.add('js');</script>
+
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Person",
+      "name": "Adriano Amato",
+      "jobTitle": "Game Developer",
+      "description": "Game developer specialising in Unity and C#, currently working on Unity XR at Youbiquo.",
+      "url": "https://adriano-amato.github.io/gamedev-site/",
+      "image": "https://adriano-amato.github.io/gamedev-site/assets/img/og-card.png",
+      "worksFor": { "@type": "Organization", "name": "Youbiquo" },
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Ascea",
+        "addressRegion": "Campania",
+        "addressCountry": "IT"
+      },
+      "sameAs": [
+        "https://github.com/Adriano-Amato",
+        "https://www.linkedin.com/in/adrianoloved"
+      ],
+      "knowsAbout": ["Unity", "C#", "Unreal Engine", "Godot", "XR development", "Gameplay programming"]
+    }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header" data-header>
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="Adriano Amato, back to top">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+          <rect x="1" y="1" width="30" height="30" rx="9" fill="currentColor"/>
+          <path d="M9.2 24 14.3 8.4h3.4L22.8 24h-4.3l-1.1-3.5h-3.2L13.1 24Zm5.2-6.6h2.9L15.8 12Z" fill="#0b0908"/>
+        </svg>
+        <span class="brand-text">
+          <span class="brand-name">Adriano Amato</span>
+          <span class="brand-role">game developer · unity &amp; xr</span>
+        </span>
+      </a>
+
+      <nav class="site-nav" id="siteNav" aria-label="Main">
+        <a class="nav-link" href="#work">Work</a>
+        <a class="nav-link" href="#about">About</a>
+        <a class="nav-link" href="#devlog">Notes</a>
+        <a class="nav-link" href="#contact">Contact</a>
+      </nav>
+
+      <div class="header-cta">
+        <a class="btn btn--primary btn--sm header-hire" href="#contact">Get in touch</a>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="siteNav" aria-label="Open menu" data-nav-toggle>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <!-- ============================ HERO ============================ -->
+    <section class="hero" id="top">
+      <canvas class="hero-canvas" data-hero-canvas aria-hidden="true"></canvas>
+      <div class="hero-glow" aria-hidden="true"></div>
+
+      <div class="container hero-inner">
+        <div class="hero-copy">
+          <p class="status-pill">
+            <span class="status-dot" aria-hidden="true"></span>
+            Unity XR Developer at Youbiquo
+          </p>
+
+          <h1 class="hero-title">Gameplay code.<br><span class="accent">XR systems.</span><br>Player first.</h1>
+
+          <p class="hero-lead">
+            I'm Adriano, a game developer based in Ascea, Italy. I've worked as a
+            game developer at Miniclip and Spicy Sparks, and I now build Unity XR
+            experiences at Youbiquo. C#, Unity, Unreal Engine, Godot — with a soft
+            spot for systems that make the next idea faster to test.
+          </p>
+
+          <div class="hero-actions">
+            <a class="btn btn--primary" href="#work">
+              View selected work
+              <svg class="icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8h9M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+            <a class="btn btn--ghost" href="#about">More about me</a>
+          </div>
+
+          <dl class="hero-stats">
+            <div>
+              <dt>Studio dev since</dt>
+              <dd>2022</dd>
+            </div>
+            <div>
+              <dt>Engines in the toolbox</dt>
+              <dd>03</dd>
+            </div>
+            <div>
+              <dt>Based in</dt>
+              <dd>Ascea</dd>
+            </div>
+          </dl>
+        </div>
+
+        <aside class="player-card" aria-label="Player profile">
+          <div class="player-bar">
+            <span class="player-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="mono player-bar-label">ADRIANO.EXE</span>
+            <span class="player-online"><i aria-hidden="true"></i> online</span>
+          </div>
+
+          <div class="player-body">
+            <div class="player-avatar">
+              <img src="assets/img/avatar.svg" alt="Adriano Amato's player sigil: a geometric letter A inside an orbit ring" width="128" height="128">
+            </div>
+            <div class="player-id">
+              <p class="player-name">Adriano Amato</p>
+              <p class="player-class mono">game developer / unity xr</p>
+              <p class="player-location mono">Ascea, IT · UTC+1 · since 2022</p>
+            </div>
+          </div>
+
+          <div class="player-skills">
+            <div class="skill">
+              <span class="skill-name mono">Unity / C#</span>
+              <span class="skill-track"><span class="skill-fill" style="--value: 92%"></span></span>
+              <span class="skill-value mono">primary</span>
+            </div>
+            <div class="skill">
+              <span class="skill-name mono">Unreal Engine</span>
+              <span class="skill-track"><span class="skill-fill" style="--value: 74%"></span></span>
+              <span class="skill-value mono">working</span>
+            </div>
+            <div class="skill">
+              <span class="skill-name mono">Godot</span>
+              <span class="skill-track"><span class="skill-fill" style="--value: 66%"></span></span>
+              <span class="skill-value mono">working</span>
+            </div>
+          </div>
+
+          <div class="player-quest">
+            <div class="quest-top">
+              <span class="mono quest-label">CURRENT ROLE</span>
+              <span class="mono quest-pct">NOW</span>
+            </div>
+            <p class="quest-name">Unity XR Developer <span>— Youbiquo</span></p>
+            <ul class="quest-tags mono" aria-label="Focus areas">
+              <li>Unity</li><li>XR</li><li>C#</li>
+            </ul>
+            <div class="quest-foot mono">
+              <span>APR 2026</span>
+              <span>PRESENT</span>
+            </div>
+          </div>
+
+          <div class="player-foot mono">
+            <span>C# · UNREAL · GODOT</span>
+            <span class="player-foot-accent">say hello</span>
+          </div>
+        </aside>
+      </div>
+
+      <a class="scroll-cue" href="#work">
+        <span class="mono">Scroll</span>
+        <span class="scroll-line" aria-hidden="true"></span>
+      </a>
+    </section>
+
+    <!-- ============================ TOOL MARQUEE ============================ -->
+    <div class="marquee" aria-label="Engines and tools I use">
+      <div class="marquee-track">
+        <div class="marquee-group">
+          <span>Unity</span><i aria-hidden="true">◆</i>
+          <span>C#</span><i aria-hidden="true">◆</i>
+          <span>Unreal Engine</span><i aria-hidden="true">◆</i>
+          <span>Godot</span><i aria-hidden="true">◆</i>
+          <span>XR</span><i aria-hidden="true">◆</i>
+          <span>C</span><i aria-hidden="true">◆</i>
+          <span>Git</span><i aria-hidden="true">◆</i>
+          <span>Gameplay systems</span><i aria-hidden="true">◆</i>
+        </div>
+        <div class="marquee-group" aria-hidden="true">
+          <span>Unity</span><i>◆</i>
+          <span>C#</span><i>◆</i>
+          <span>Unreal Engine</span><i>◆</i>
+          <span>Godot</span><i>◆</i>
+          <span>XR</span><i>◆</i>
+          <span>C</span><i>◆</i>
+          <span>Git</span><i>◆</i>
+          <span>Gameplay systems</span><i>◆</i>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================ WORK ============================ -->
+    <section class="section work" id="work">
+      <div class="container">
+        <header class="section-head reveal">
+          <div>
+            <p class="eyebrow">01 <span>/</span> Selected work</p>
+            <h2 class="section-title">Studio work.<br><span class="muted">Personal projects.</span></h2>
+          </div>
+          <p class="section-aside mono">09 entries<br>2020 — 2025</p>
+        </header>
+
+        <div class="work-toolbar reveal">
+          <div class="filters" role="group" aria-label="Filter work by type">
+            <button class="filter is-active" type="button" data-filter="all" aria-pressed="true">All <span>09</span></button>
+            <button class="filter" type="button" data-filter="studio" aria-pressed="false">Studio <span>05</span></button>
+            <button class="filter" type="button" data-filter="personal" aria-pressed="false">Personal <span>03</span></button>
+            <button class="filter" type="button" data-filter="university" aria-pressed="false">University <span>01</span></button>
+          </div>
+          <p class="filter-status mono" role="status" data-filter-status>Showing all 9 entries</p>
+        </div>
+
+        <div class="work-grid" data-work-grid>
+          <!-- Gladiator Imperium -->
+          <article class="project project--lg reveal" data-status="studio" data-project="gladiator-imperium" style="--delay: 0ms">
+            <div class="project-media">
+              <img src="assets/img/cover-gladiator-imperium.svg" alt="Gladiator Imperium cover art: a geometric gladiator helmet lit in orange and teal above arena arcs" width="1200" height="750" loading="lazy">
+              <span class="project-cta mono">App Store <span aria-hidden="true">↗</span></span>
+            </div>
+            <div class="project-body">
+              <div class="project-top">
+                <h3 class="project-title">Gladiator Imperium</h3>
+                <span class="project-year mono">2025</span>
+              </div>
+              <p class="project-desc">A battle-manager game for iOS: hire and train gladiators, equip power-ups and fight up the ranks to Rome, with an economy that pushes players to refresh the roster now and then.</p>
+              <ul class="tags" aria-label="Focus areas">
+                <li>Mobile</li><li>Game economy</li><li>Cosmetics</li>
+              </ul>
+              <p class="project-meta mono"><span>Spicy Sparks · iOS</span><span>Released May 2025</span></p>
+            </div>
+            <a class="project-hit" href="https://apps.apple.com/app/gladiator-imperium/id6745550481" target="_blank" rel="noopener noreferrer" aria-label="View Gladiator Imperium on the App Store"></a>
+          </article>
+
+          <!-- Battle Rivals -->
+          <article class="project project--sm reveal" data-status="studio" data-project="battle-rivals" style="--delay: 80ms">
+            <div class="project-media">
+              <img src="assets/img/cover-battle-rivals.svg" alt="Battle Rivals cover art: two clan banners facing off across a tactical map with orange and teal troop markers" width="1200" height="750" loading="lazy">
+              <span class="project-cta mono">LinkedIn <span aria-hidden="true">↗</span></span>
+            </div>
+            <div class="project-body">
+              <div class="project-top">
+                <h3 class="project-title">Battle Rivals</h3>
+                <span class="project-year mono">2023–24</span>
+              </div>
+              <p class="project-desc">A Miniclip clan-strategy game: build a clan with friends, position troops and fight real-time battles to climb the ranks.</p>
+              <ul class="tags" aria-label="Focus areas">
+                <li>Mobile</li><li>Strategy</li><li>Clans</li>
+              </ul>
+              <p class="project-meta mono"><span>Miniclip</span><span>Sep 2023 — Sep 2024</span></p>
+            </div>
+            <a class="project-hit" href="https://www.linkedin.com/in/adrianoloved" target="_blank" rel="noopener noreferrer" aria-label="View Adriano Amato's LinkedIn profile for the Battle Rivals project"></a>
+          </article>
+
+          <!-- Golf Strike -->
+          <article class="project project--sm reveal" data-status="studio" data-project="golf-strike" style="--delay: 0ms">
+            <div class="project-media">
+              <img src="assets/img/cover-golf-strike.svg" alt="Golf Strike cover art: a golf ball on a tee with a dotted shot arc toward a flag" width="1200" height="750" loading="lazy">
+              <span class="project-cta mono">Google Play <span aria-hidden="true">↗</span></span>
+            </div>
+            <div class="project-body">
+              <div class="project-top">
+                <h3 class="project-title">Golf Strike</h3>
+                <span class="project-year mono">2022–24</span>
+              </div>
+              <p class="project-desc">A Miniclip multiplayer golf game. I mainly worked on live-service implementation, with a bit of testing alongside it.</p>
+              <ul class="tags" aria-label="Focus areas">
+                <li>Live service</li><li>Testing</li><li>Mobile</li>
+              </ul>
+              <p class="project-meta mono"><span>Miniclip</span><span>6-player online golf</span></p>
+            </div>
+            <a class="project-hit" href="https://play.google.com/store/apps/details?id=games.onebutton.golfstrike" target="_blank" rel="noopener noreferrer" aria-label="View Golf Strike on Google Play"></a>
+          </article>
+
+          <!-- Baseball Home Run -->
+          <article class="project project--lg reveal" data-status="studio" data-project="baseball-home-run" style="--delay: 80ms">
+            <div class="project-media">
+              <img src="assets/img/cover-baseball-home-run.svg" alt="Baseball Home Run cover art: a baseball and bat under stadium lights with a home-run arc" width="1200" height="750" loading="lazy">
+              <span class="project-cta mono">Trailer <span aria-hidden="true">↗</span></span>
+            </div>
+            <div class="project-body">
+              <div class="project-top">
+                <h3 class="project-title">Baseball Home Run</h3>
+                <span class="project-year mono">2022–24</span>
+              </div>
+              <p class="project-desc">Main developer on a Miniclip baseball game: revamped the UI, built progression and metagame systems, and wrote an autonomous script for reproducing bugs.</p>
+              <ul class="tags" aria-label="Focus areas">
+                <li>Main developer</li><li>UI</li><li>Metagame</li><li>Tooling</li>
+              </ul>
+              <p class="project-meta mono"><span>Miniclip</span><span>Launch trailer</span></p>
+            </div>
+            <a class="project-hit" href="https://www.youtube.com/watch?v=YI7q1x0HCAM" target="_blank" rel="noopener noreferrer" aria-label="Watch the Baseball Home Run launch trailer on YouTube"></a>
+          </article>
+
+          <!-- Golf Battle -->
+          <article class="project project--lg reveal" data-status="studio" data-project="golf-battle" style="--delay: 0ms">
+            <div class="project-media">
+              <img src="assets/img/cover-golf-battle.svg" alt="Golf Battle cover art: a mini-golf ball rolling past a windmill toward a hole" width="1200" height="750" loading="lazy">
+              <span class="project-cta mono">Google Play <span aria-hidden="true">↗</span></span>
+            </div>
+            <div class="project-body">
+              <div class="project-top">
+                <h3 class="project-title">Golf Battle</h3>
+                <span class="project-year mono">2022–24</span>
+              </div>
+              <p class="project-desc">QA support for the main QA team on Miniclip's multiplayer mini-golf game.</p>
+              <ul class="tags" aria-label="Focus areas">
+                <li>QA</li><li>Testing</li><li>Mobile</li>
+              </ul>
+              <p class="project-meta mono"><span>Miniclip</span><span>QA support</span></p>
+            </div>
+            <a class="project-hit" href="https://play.google.com/store/apps/details?id=games.onebutton.golfbattle" target="_blank" rel="noopener noreferrer" aria-label="View Golf Battle on Google Play"></a>
+          </article>
+
+          <!-- BBall Shootout -->
+          <article class="project project--sm reveal" data-status="personal" data-project="bball-shootout" style="--delay: 80ms">
+            <div class="project-media">
+              <img src="assets/img/cover-bball-shootout.svg" alt="BBall Shootout cover art: a basketball arcing toward a hoop above a court line" width="1200" height="750" loading="lazy">
+              <span class="project-cta mono">Case study <span aria-hidden="true">↗</span></span>
+            </div>
+            <div class="project-body">
+              <div class="project-top">
+                <h3 class="project-title">BBall Shootout</h3>
+                <span class="project-year mono">2025</span>
+              </div>
+              <p class="project-desc">A small Unity Android game made to get my hands dirty with the engine, built around a sport I love: drag to shoot, sink shots, unlock skins and protect a streak with rewarded ads.</p>
+              <ul class="tags" aria-label="Focus areas">
+                <li>Unity</li><li>Android</li><li>Personal</li>
+              </ul>
+              <p class="project-meta mono"><span>Personal project</span><span>Android build</span><a class="project-ext" href="https://play.google.com/store/apps/details?id=com.AdrLVD.BBallShootout" target="_blank" rel="noopener noreferrer">Play on Google Play <span aria-hidden="true">↗</span></a></p>
+            </div>
+            <button class="project-hit" type="button" data-open-project="bball-shootout" aria-haspopup="dialog" aria-label="Open case study: BBall Shootout"></button>
+          </article>
+
+          <!-- Clumsy Spaceships -->
+          <article class="project project--sm reveal" data-status="personal" data-project="clumsy-spaceships" style="--delay: 0ms">
+            <div class="project-media">
+              <img src="assets/img/cover-clumsy-spaceships.svg" alt="Clumsy Spaceships cover art: a small spaceship following a dotted A-star path through asteroids" width="1200" height="750" loading="lazy">
+              <span class="project-cta mono">Case study <span aria-hidden="true">↗</span></span>
+            </div>
+            <div class="project-body">
+              <div class="project-top">
+                <h3 class="project-title">Clumsy Spaceships</h3>
+                <span class="project-year mono">Prototype</span>
+              </div>
+              <p class="project-desc">A Unity prototype built for an interview: an endless 2D space scroller with pointer steering, enemy waves and power-ups, plus an A* navigation experiment.</p>
+              <ul class="tags" aria-label="Focus areas">
+                <li>Unity</li><li>2D shooter</li><li>A* prototype</li>
+              </ul>
+              <p class="project-meta mono"><span>Personal project</span><span>HTML5 build</span><a class="project-ext" href="https://adrianolvd.itch.io/clumbsy-spaceships" target="_blank" rel="noopener noreferrer">Play on itch.io <span aria-hidden="true">↗</span></a></p>
+            </div>
+            <button class="project-hit" type="button" data-open-project="clumsy-spaceships" aria-haspopup="dialog" aria-label="Open case study: Clumsy Spaceships"></button>
+          </article>
+
+          <!-- Tower of Color -->
+          <article class="project project--lg reveal" data-status="personal" data-project="tower-of-color" style="--delay: 80ms">
+            <div class="project-media">
+              <img src="assets/img/cover-tower-of-color.svg" alt="Tower of Color cover art: a stack of glowing isometric blocks in orange, teal and cream" width="1200" height="750" loading="lazy">
+              <span class="project-cta mono">Case study <span aria-hidden="true">↗</span></span>
+            </div>
+            <div class="project-body">
+              <div class="project-top">
+                <h3 class="project-title">Tower of Color</h3>
+                <span class="project-year mono">2023</span>
+              </div>
+              <p class="project-desc">A Unity tower-builder built as a HOMA technical test: pooled tile spawning, a data-driven mission system, and rewards that stay cheap to add.</p>
+              <ul class="tags" aria-label="Tools used">
+                <li>Unity</li><li>C#</li><li>Object pooling</li>
+              </ul>
+              <p class="project-meta mono"><span>Personal project</span><span>Technical test</span></p>
+            </div>
+            <button class="project-hit" type="button" data-open-project="tower-of-color" aria-haspopup="dialog" aria-label="Open case study: Tower of Color"></button>
+          </article>
+
+          <!-- MedQueue -->
+          <article class="project project--wide reveal" data-status="university" data-project="medqueue" style="--delay: 0ms">
+            <div class="project-media">
+              <img src="assets/img/cover-medqueue.svg" alt="MedQueue cover art: an appointment card and a queue of dots resolving into check marks" width="1200" height="750" loading="lazy">
+              <span class="project-cta mono">Case study <span aria-hidden="true">↗</span></span>
+            </div>
+            <div class="project-body">
+              <div class="project-top">
+                <h3 class="project-title">MedQueue</h3>
+                <span class="project-year mono">2020–21</span>
+              </div>
+              <p class="project-desc">A university software engineering project: online booking and queue management for healthcare offices, built in Java.</p>
+              <ul class="tags" aria-label="Tools used">
+                <li>Java</li><li>Software engineering</li><li>Team project</li>
+              </ul>
+              <p class="project-meta mono"><span>University of Salerno</span><span>Team project</span></p>
+            </div>
+            <button class="project-hit" type="button" data-open-project="medqueue" aria-haspopup="dialog" aria-label="Open case study: MedQueue"></button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ ABOUT ============================ -->
+    <section class="section about" id="about">
+      <div class="container">
+        <header class="section-head reveal">
+          <div>
+            <p class="eyebrow">02 <span>/</span> About</p>
+            <h2 class="section-title">I build the systems<br><span class="accent">behind the game.</span></h2>
+          </div>
+          <p class="section-aside mono">Game developer<br>Unity · XR</p>
+        </header>
+
+        <div class="about-grid">
+          <div class="about-visual reveal">
+            <div class="portrait-card">
+              <div class="portrait-screen">
+                <div class="portrait-stars" aria-hidden="true"></div>
+                <div class="portrait-rings" aria-hidden="true"></div>
+                <div class="portrait-reticle" aria-hidden="true"></div>
+                <img src="assets/img/avatar.svg" alt="Adriano Amato's player sigil: a geometric letter A inside an orbit ring" width="320" height="320">
+                <div class="portrait-scanlines" aria-hidden="true"></div>
+                <span class="portrait-badge mono">AA / 01</span>
+                <div class="portrait-status mono">
+                  <span><i aria-hidden="true"></i> Ascea, IT</span>
+                  <span>UTC+1</span>
+                </div>
+              </div>
+              <div class="portrait-plate">
+                <p class="mono portrait-id">PLAYER_01 <span>//</span> ADRIANO AMATO</p>
+                <dl class="portrait-stats">
+                  <div><dt>Class</dt><dd>Game developer</dd></div>
+                  <div><dt>Guild</dt><dd>Youbiquo</dd></div>
+                  <div><dt>Server</dt><dd>UTC+1</dd></div>
+                </dl>
+              </div>
+              <div class="portrait-term mono">
+                <span class="term-prompt">&gt;</span> currently_building = <span class="term-string">"Unity XR @ Youbiquo"</span><span class="term-caret" aria-hidden="true"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="about-copy reveal" style="--delay: 100ms">
+            <p class="about-intro">
+              I'm a game developer based in Ascea, in Campania, Italy. I studied
+              computer science at the University of Salerno and moved into
+              commercial game development — first at Miniclip in Genova, then at
+              Spicy Sparks, and now at Youbiquo, where I work on Unity XR.
+            </p>
+            <p>
+              My day-to-day is C# and Unity, with Unreal Engine and Godot in the
+              toolbox. I like the engineering side of games: systems that stay
+              readable, tools that speed up iteration, and prototypes that answer a
+              question quickly.
+            </p>
+            <p>
+              Outside studio work I keep a public GitHub with technical tests and
+              course projects. Tower of Color, a Unity build for a HOMA technical
+              test, is the one I'd point to first.
+            </p>
+
+            <h3 class="mini-heading mono">The short timeline</h3>
+            <ol class="timeline">
+              <li>
+                <span class="timeline-year mono">2018</span>
+                <div><p class="timeline-title">Technical diploma, 95/100</p><p class="timeline-desc">Then Computer Science at the University of Salerno.</p></div>
+              </li>
+              <li>
+                <span class="timeline-year mono">2022</span>
+                <div><p class="timeline-title">Game Developer at Miniclip</p><p class="timeline-desc">Genova. Commercial game development in a studio team.</p></div>
+              </li>
+              <li>
+                <span class="timeline-year mono">2024</span>
+                <div><p class="timeline-title">Game Developer at Spicy Sparks</p><p class="timeline-desc">Games and mobile apps with an Italian studio.</p></div>
+              </li>
+              <li>
+                <span class="timeline-year mono">2026</span>
+                <div><p class="timeline-title">Unity XR Developer at Youbiquo</p><p class="timeline-desc">Unity XR for wearable AR/XR hardware.</p></div>
+              </li>
+            </ol>
+
+            <h3 class="mini-heading mono">What I bring</h3>
+            <div class="skill-groups">
+              <div class="skill-group">
+                <p class="skill-group-label mono">Engineering</p>
+                <ul class="tags"><li>C#</li><li>Unity</li><li>Unreal Engine</li><li>Godot</li><li>C</li><li>Git</li></ul>
+              </div>
+              <div class="skill-group">
+                <p class="skill-group-label mono">Game systems</p>
+                <ul class="tags"><li>Gameplay systems</li><li>Prototyping</li><li>UI</li><li>Object pooling</li><li>Data-driven design</li><li>Optimization</li></ul>
+              </div>
+              <div class="skill-group">
+                <p class="skill-group-label mono">Web &amp; data</p>
+                <ul class="tags"><li>Java</li><li>SQL</li><li>HTML / CSS</li><li>JavaScript</li></ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ DEVLOG ============================ -->
+    <section class="section devlog" id="devlog">
+      <div class="container">
+        <header class="section-head reveal">
+          <div>
+            <p class="eyebrow">03 <span>/</span> Notes</p>
+            <h2 class="section-title">Notes from<br><span class="muted">the workshop.</span></h2>
+          </div>
+          <p class="section-aside mono">Adapted from the<br>Tower of Color README.</p>
+        </header>
+
+        <div class="log-list reveal">
+          <details class="log" name="devlog" open>
+            <summary>
+              <span class="log-date mono">NOTE 01</span>
+              <span class="log-title">Pooling tiles instead of spawning them</span>
+              <span class="log-tag mono">Unity</span>
+              <span class="log-time mono">Tower of Color</span>
+              <span class="log-icon" aria-hidden="true"></span>
+            </summary>
+            <div class="log-body">
+              <p>
+                Tower of Color spawns a lot of tiles. Instantiating and destroying
+                them one by one is the kind of cost that never shows up in a
+                prototype and absolutely shows up on a phone.
+              </p>
+              <p>
+                The fix was a <code>TileSpawner</code> singleton with a pool that
+                keeps a configurable minimum and maximum. Towers ask the spawner
+                for a tile, and release it when the tile is destroyed. The choice of
+                which tile to spawn lives in <code>CreatedTile()</code>, so the pool
+                does not need to know anything about game rules.
+              </p>
+              <p>
+                The same pass caught two smaller things: barrel materials now use
+                GPU instancing, and non-interactive UI images no longer act as
+                raycast targets. None of it is glamorous. All of it buys frame time.
+              </p>
+            </div>
+          </details>
+
+          <details class="log" name="devlog">
+            <summary>
+              <span class="log-date mono">NOTE 02</span>
+              <span class="log-title">A mission system made of small pieces</span>
+              <span class="log-tag mono">Architecture</span>
+              <span class="log-time mono">Tower of Color</span>
+              <span class="log-icon" aria-hidden="true"></span>
+            </summary>
+            <div class="log-body">
+              <p>
+                The mission system in Tower of Color separates static data from
+                runtime state. <code>MissionInfoSO</code> holds the id, display
+                name, prerequisites and ordered steps. A <code>Mission</code>
+                object holds the current step and the per-step state.
+              </p>
+              <p>
+                Steps are an abstract <code>MissionStep</code> class, so a new kind
+                of objective is a new subclass rather than another branch in a
+                manager. An <code>EventManager</code> broadcasts step and mission
+                changes; I moved its initialization into project settings so it runs
+                before any <code>OnEnable</code> and avoids race conditions.
+              </p>
+              <p>
+                Progress is saved to PlayerPrefs as JSON. That was fine for a
+                technical test, but a real project should use a dedicated save
+                system — and encrypt it.
+              </p>
+            </div>
+          </details>
+
+          <details class="log" name="devlog">
+            <summary>
+              <span class="log-date mono">NOTE 03</span>
+              <span class="log-title">Make the next reward cheap</span>
+              <span class="log-tag mono">Design</span>
+              <span class="log-time mono">Tower of Color</span>
+              <span class="log-icon" aria-hidden="true"></span>
+            </summary>
+            <div class="log-body">
+              <p>
+                Tower of Color gives the player a new ball after each mission. The
+                <code>GameManager</code> swaps the projectile prefab; the only new
+                asset a designer needs is a 3D model.
+              </p>
+              <p>
+                It is a small decision with a large effect on production: adding
+                content becomes an art task and a data entry, not a code change. I
+                look for that shape in every system now — what does someone need to
+                touch to add the next one?
+              </p>
+              <p>
+                The trade-off is upfront structure. ScriptableObjects and events
+                take longer to set up than a hard-coded list. They pay for
+                themselves the second time someone adds a mission without opening
+                the manager.
+              </p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ CONTACT ============================ -->
+    <section class="section contact" id="contact">
+      <div class="container">
+        <div class="contact-panel reveal">
+          <div class="contact-grid-bg" aria-hidden="true"></div>
+          <div class="contact-inner">
+            <p class="eyebrow">04 <span>/</span> Contact</p>
+            <h2 class="contact-title">Let's build something<br><span class="accent">that plays well.</span></h2>
+            <p class="contact-copy">
+              I'm always happy to talk about game development, Unity, XR, or a
+              prototype you're trying to get out of your head. Email is the fastest
+              way to reach me.
+            </p>
+
+            <div class="contact-actions">
+              <a class="btn btn--primary btn--lg" href="mailto:adrianoamato23@gmail.com?subject=Let%27s%20talk%20games">
+                adrianoamato23@gmail.com
+                <svg class="icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 12 12 4M6 4h6v6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </a>
+              <button class="btn btn--ghost btn--lg" type="button" data-copy-email="adrianoamato23@gmail.com">
+                <span data-copy-label aria-live="polite">Copy email</span>
+                <svg class="icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="5" y="5" width="8" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3 10.5V3.5A1.5 1.5 0 0 1 4.5 2h7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              </button>
+            </div>
+
+            <div class="contact-meta">
+              <p class="availability mono"><span class="status-dot" aria-hidden="true"></span> Ascea, Italy · UTC+1 · open to a conversation</p>
+              <ul class="socials" aria-label="Social links">
+                <li><a href="https://github.com/Adriano-Amato" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a></li>
+                <li><a href="https://www.linkedin.com/in/adrianoloved" target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">↗</span></a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <svg class="brand-mark brand-mark--sm" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+          <rect x="1" y="1" width="30" height="30" rx="9" fill="currentColor"/>
+          <path d="M9.2 24 14.3 8.4h3.4L22.8 24h-4.3l-1.1-3.5h-3.2L13.1 24Zm5.2-6.6h2.9L15.8 12Z" fill="#0b0908"/>
+        </svg>
+        <span>© <span data-year>2026</span> Adriano Amato</span>
+      </div>
+      <p class="footer-note mono">Built by hand with HTML, CSS &amp; a stubborn amount of JS.</p>
+      <a class="footer-top mono" href="#top">Back to top <span aria-hidden="true">↑</span></a>
+    </div>
+  </footer>
+
+  <!-- ============================ CASE STUDY DIALOG ============================ -->
+  <dialog class="case-dialog" id="projectDialog" aria-labelledby="caseTitle">
+    <div class="case-shell">
+      <button class="case-close" type="button" data-close-dialog aria-label="Close case study">
+        <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="m5 5 10 10M15 5 5 15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+
+      <div class="case-media">
+        <img data-case-image src="assets/img/cover-tower-of-color.svg" alt="Tower of Color cover art" width="1200" height="750">
+        <div class="case-media-meta mono">
+          <span class="case-status" data-case-status></span>
+          <span data-case-year></span>
+        </div>
+      </div>
+
+      <div class="case-content">
+        <p class="eyebrow" data-case-eyebrow></p>
+        <h2 class="case-title" id="caseTitle" data-case-title></h2>
+        <p class="case-lead" data-case-lead></p>
+
+        <dl class="case-facts" data-case-facts></dl>
+
+        <div class="case-columns">
+          <div>
+            <h3 class="case-subhead mono">The short version</h3>
+            <div class="case-body" data-case-body></div>
+          </div>
+          <div>
+            <h3 class="case-subhead mono">What I did</h3>
+            <ul class="case-highlights" data-case-highlights></ul>
+            <h3 class="case-subhead mono">Tools</h3>
+            <ul class="tags" data-case-tags></ul>
+          </div>
+        </div>
+
+        <section class="case-code" data-case-code hidden aria-labelledby="caseCodeTitle">
+          <h3 class="case-subhead mono" id="caseCodeTitle">Code notes</h3>
+          <p class="code-intro" data-case-code-intro hidden></p>
+          <div class="case-code-list" data-case-code-list></div>
+        </section>
+
+        <div class="case-actions">
+          <a class="btn btn--primary" href="https://adrianolvd.itch.io/clumbsy-spaceships" data-case-build target="_blank" rel="noopener noreferrer" hidden><span data-case-build-label>Open build</span> <span aria-hidden="true">↗</span></a>
+          <a class="btn btn--ghost" href="https://github.com/Adriano-Amato" data-case-repo target="_blank" rel="noopener noreferrer" hidden>View repository <span aria-hidden="true">↗</span></a>
+          <a class="btn btn--ghost" href="#devlog" data-close-dialog data-case-devlog>Read the notes</a>
+          <a class="btn btn--ghost" href="mailto:adrianoamato23@gmail.com" data-case-ask>Ask me about it</a>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="assets/js/main.js" defer></script>
+</body>
+</html>

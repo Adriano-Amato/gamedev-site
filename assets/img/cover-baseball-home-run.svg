@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750" role="img" aria-labelledby="baseballCoverTitle">
+  <title id="baseballCoverTitle">Baseball Home Run cover art: a baseball and bat under stadium lights with a home-run arc</title>
+  <defs>
+    <linearGradient id="bhrBg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#120e0b"/>
+      <stop offset="0.6" stop-color="#0a0806"/>
+      <stop offset="1" stop-color="#060504"/>
+    </linearGradient>
+    <radialGradient id="bhrGlow" cx="0.5" cy="0.5" r="0.55">
+      <stop offset="0" stop-color="#ff8a3d" stop-opacity="0.2"/>
+      <stop offset="0.6" stop-color="#5eead4" stop-opacity="0.04"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="bhrBat" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e3a066"/>
+      <stop offset="1" stop-color="#a8612f"/>
+    </linearGradient>
+    <radialGradient id="bhrVignette" cx="0.5" cy="0.48" r="0.74">
+      <stop offset="0.55" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0.66"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1200" height="750" fill="url(#bhrBg)"/>
+  <rect width="1200" height="750" fill="url(#bhrGlow)"/>
+
+  <g stroke="#ffffff" stroke-opacity="0.04" stroke-width="1">
+    <path d="M0 150h1200M0 300h1200M0 450h1200M0 600h1200"/>
+    <path d="M150 0v750M300 0v750M450 0v750M600 0v750M750 0v750M900 0v750M1050 0v750"/>
+  </g>
+
+  <!-- stadium light banks -->
+  <g fill="#ffd7a8">
+    <rect x="132" y="132" width="118" height="54" rx="8" fill="#151110" stroke="#ffd7a8" stroke-opacity="0.25"/>
+    <circle cx="158" cy="150" r="5"/><circle cx="184" cy="150" r="5"/><circle cx="210" cy="150" r="5"/><circle cx="236" cy="150" r="5"/>
+    <circle cx="158" cy="172" r="5"/><circle cx="184" cy="172" r="5"/><circle cx="210" cy="172" r="5"/><circle cx="236" cy="172" r="5"/>
+    <rect x="950" y="132" width="118" height="54" rx="8" fill="#151110" stroke="#ffd7a8" stroke-opacity="0.25"/>
+    <circle cx="976" cy="150" r="5"/><circle cx="1002" cy="150" r="5"/><circle cx="1028" cy="150" r="5"/><circle cx="1054" cy="150" r="5"/>
+    <circle cx="976" cy="172" r="5"/><circle cx="1002" cy="172" r="5"/><circle cx="1028" cy="172" r="5"/><circle cx="1054" cy="172" r="5"/>
+  </g>
+  <path d="M132 186 60 300M250 186l40 114M950 186l-40 114M1068 186l72 114" stroke="#ffd7a8" stroke-opacity="0.07" stroke-width="26"/>
+
+  <!-- home-run arc -->
+  <path d="M492 416C610 250 760 176 902 220" fill="none" stroke="#ff8a3d" stroke-opacity="0.45" stroke-width="3" stroke-linecap="round" stroke-dasharray="7 13"/>
+  <g transform="translate(902 220)">
+    <polygon points="0,-44 11,-13 44,-13 17,6 27,38 0,18 -27,38 -17,6 -44,-13 -11,-13" fill="#5eead4"/>
+    <circle cx="0" cy="0" r="10" fill="#0b0806"/>
+  </g>
+
+  <!-- bat -->
+  <g transform="rotate(-40 618 420)">
+    <rect x="596" y="156" width="44" height="360" rx="22" fill="url(#bhrBat)"/>
+    <rect x="608" y="500" width="20" height="120" rx="10" fill="#7a4524"/>
+    <rect x="600" y="606" width="36" height="34" rx="14" fill="#2a1a12" stroke="#ffd7a8" stroke-opacity="0.25"/>
+  </g>
+
+  <!-- baseball -->
+  <circle cx="492" cy="416" r="92" fill="#f6f0e9"/>
+  <circle cx="492" cy="416" r="92" fill="none" stroke="#0b0806" stroke-opacity="0.12" stroke-width="2"/>
+  <path d="M430 354c34 22 34 102 0 124" fill="none" stroke="#ff8a3d" stroke-width="5" stroke-linecap="round"/>
+  <path d="M554 354c-34 22-34 102 0 124" fill="none" stroke="#ff8a3d" stroke-width="5" stroke-linecap="round"/>
+  <g stroke="#ff8a3d" stroke-width="3" stroke-linecap="round">
+    <path d="M432 372l-13-7M424 398l-14-3M426 428l-14 3M436 452l-12 8"/>
+    <path d="M552 372l13-7M560 398l14-3M558 428l14 3M548 452l12 8"/>
+  </g>
+
+  <!-- speed lines -->
+  <g stroke="#ff8a3d" stroke-opacity="0.35" stroke-width="3" stroke-linecap="round">
+    <path d="M300 480h74"/>
+    <path d="M320 514h54"/>
+    <path d="M286 548h42"/>
+  </g>
+
+  <text x="600" y="664" text-anchor="middle" font-family="Consolas, 'Courier New', monospace" font-size="14" letter-spacing="5" fill="#ff8a3d">MAIN DEVELOPER</text>
+  <text x="600" y="692" text-anchor="middle" font-family="Consolas, 'Courier New', monospace" font-size="12" letter-spacing="3" fill="#a99f96">MINICLIP / MOBILE / 2022—24</text>
+
+  <rect width="1200" height="750" fill="url(#bhrVignette)"/>
+</svg>

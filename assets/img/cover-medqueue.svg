@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750" role="img" aria-labelledby="medCoverTitle">
+  <title id="medCoverTitle">MedQueue cover art: an appointment card and a queue of dots resolving into check marks</title>
+  <defs>
+    <linearGradient id="medBg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0d1210"/>
+      <stop offset="0.6" stop-color="#080b09"/>
+      <stop offset="1" stop-color="#060504"/>
+    </linearGradient>
+    <radialGradient id="medGlow" cx="0.32" cy="0.4" r="0.55">
+      <stop offset="0" stop-color="#5eead4" stop-opacity="0.16"/>
+      <stop offset="0.6" stop-color="#ff8a3d" stop-opacity="0.05"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="medVignette" cx="0.5" cy="0.48" r="0.74">
+      <stop offset="0.55" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0.62"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1200" height="750" fill="url(#medBg)"/>
+  <rect width="1200" height="750" fill="url(#medGlow)"/>
+
+  <g stroke="#ffffff" stroke-opacity="0.045" stroke-width="1">
+    <path d="M0 120h1200M0 240h1200M0 360h1200M0 480h1200M0 600h1200M0 720h1200"/>
+    <path d="M120 0v750M240 0v750M360 0v750M480 0v750M600 0v750M720 0v750M840 0v750M960 0v750M1080 0v750"/>
+  </g>
+
+  <!-- appointment card -->
+  <g>
+    <rect x="200" y="160" width="450" height="430" rx="22" fill="#151110" stroke="#ffffff" stroke-opacity="0.14"/>
+    <path d="M200 204c0-24 20-44 44-44h362c24 0 44 20 44 44v26H200Z" fill="#ff8a3d" fill-opacity="0.14"/>
+    <circle cx="238" cy="190" r="6" fill="#ff8a3d"/>
+    <rect x="256" y="184" width="86" height="8" rx="4" fill="#ff8a3d" fill-opacity="0.85"/>
+    <rect x="356" y="184" width="42" height="8" rx="4" fill="#ffffff" fill-opacity="0.16"/>
+
+    <g font-family="Consolas, 'Courier New', monospace" font-size="11" letter-spacing="2" fill="#7c7269">
+      <text x="244" y="266">APPOINTMENTS</text>
+      <text x="600" y="266" text-anchor="end">OCT</text>
+    </g>
+
+    <!-- calendar cells -->
+    <g>
+      <rect x="244" y="286" width="62" height="62" rx="10" fill="#ffffff" fill-opacity="0.04" stroke="#ffffff" stroke-opacity="0.08"/>
+      <rect x="322" y="286" width="62" height="62" rx="10" fill="#ffffff" fill-opacity="0.04" stroke="#ffffff" stroke-opacity="0.08"/>
+      <rect x="400" y="286" width="62" height="62" rx="10" fill="#5eead4" fill-opacity="0.22" stroke="#5eead4" stroke-opacity="0.5"/>
+      <rect x="478" y="286" width="62" height="62" rx="10" fill="#ffffff" fill-opacity="0.04" stroke="#ffffff" stroke-opacity="0.08"/>
+      <rect x="556" y="286" width="62" height="62" rx="10" fill="#ffffff" fill-opacity="0.04" stroke="#ffffff" stroke-opacity="0.08"/>
+
+      <rect x="244" y="364" width="62" height="62" rx="10" fill="#ffffff" fill-opacity="0.04" stroke="#ffffff" stroke-opacity="0.08"/>
+      <rect x="322" y="364" width="62" height="62" rx="10" fill="#ffffff" fill-opacity="0.04" stroke="#ffffff" stroke-opacity="0.08"/>
+      <rect x="400" y="364" width="62" height="62" rx="10" fill="#ff8a3d"/>
+      <rect x="478" y="364" width="62" height="62" rx="10" fill="#ffffff" fill-opacity="0.04" stroke="#ffffff" stroke-opacity="0.08"/>
+      <rect x="556" y="364" width="62" height="62" rx="10" fill="#ffffff" fill-opacity="0.04" stroke="#ffffff" stroke-opacity="0.08"/>
+
+      <rect x="244" y="442" width="62" height="62" rx="10" fill="#ffffff" fill-opacity="0.04" stroke="#ffffff" stroke-opacity="0.08"/>
+      <rect x="322" y="442" width="62" height="62" rx="10" fill="#ffffff" fill-opacity="0.04" stroke="#ffffff" stroke-opacity="0.08"/>
+      <rect x="400" y="442" width="62" height="62" rx="10" fill="#5eead4" fill-opacity="0.22" stroke="#5eead4" stroke-opacity="0.5"/>
+      <rect x="478" y="442" width="62" height="62" rx="10" fill="#ffffff" fill-opacity="0.04" stroke="#ffffff" stroke-opacity="0.08"/>
+      <rect x="556" y="442" width="62" height="62" rx="10" fill="#ffffff" fill-opacity="0.04" stroke="#ffffff" stroke-opacity="0.08"/>
+
+      <rect x="244" y="520" width="62" height="62" rx="10" fill="#ffffff" fill-opacity="0.04" stroke="#ffffff" stroke-opacity="0.08"/>
+      <rect x="322" y="520" width="62" height="62" rx="10" fill="#ffffff" fill-opacity="0.04" stroke="#ffffff" stroke-opacity="0.08"/>
+      <rect x="400" y="520" width="62" height="62" rx="10" fill="#5eead4" fill-opacity="0.22" stroke="#5eead4" stroke-opacity="0.5"/>
+      <rect x="478" y="520" width="62" height="62" rx="10" fill="#ffffff" fill-opacity="0.04" stroke="#ffffff" stroke-opacity="0.08"/>
+      <rect x="556" y="520" width="62" height="62" rx="10" fill="#ffffff" fill-opacity="0.04" stroke="#ffffff" stroke-opacity="0.08"/>
+    </g>
+
+    <!-- selected slot -->
+    <g transform="translate(431 395)">
+      <circle cx="0" cy="0" r="7" fill="#0b0908"/>
+      <path d="M-4 0 2 6 10-4" fill="none" stroke="#0b0908" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+
+  <!-- queue -->
+  <g>
+    <path d="M672 400h84" stroke="#ff8a3d" stroke-opacity="0.5" stroke-width="2" stroke-dasharray="6 8"/>
+    <path d="M756 400h84" stroke="#ff8a3d" stroke-opacity="0.5" stroke-width="2" stroke-dasharray="6 8"/>
+    <path d="M840 400h58" stroke="#5eead4" stroke-opacity="0.6" stroke-width="2" stroke-dasharray="6 8"/>
+
+    <circle cx="716" cy="400" r="16" fill="#151110" stroke="#ff8a3d" stroke-width="4"/>
+    <circle cx="792" cy="400" r="16" fill="#151110" stroke="#ff8a3d" stroke-width="4"/>
+    <circle cx="868" cy="400" r="16" fill="#151110" stroke="#5eead4" stroke-width="4"/>
+
+    <circle cx="966" cy="400" r="58" fill="#5eead4" fill-opacity="0.12" stroke="#5eead4" stroke-width="4"/>
+    <path d="M938 400 956 420 994 378" fill="none" stroke="#5eead4" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <g font-family="Consolas, 'Courier New', monospace" font-size="11" letter-spacing="2" fill="#7c7269">
+      <text x="716" y="352" text-anchor="middle">BOOK</text>
+      <text x="792" y="352" text-anchor="middle">WAIT</text>
+      <text x="868" y="352" text-anchor="middle">CALL</text>
+      <text x="966" y="352" text-anchor="middle">DONE</text>
+    </g>
+
+    <path d="M112 640h96" stroke="#ffffff" stroke-opacity="0.12" stroke-width="1"/>
+    <text x="112" y="676" font-family="Consolas, 'Courier New', monospace" font-size="14" letter-spacing="3" fill="#5eead4">SOFTWARE ENGINEERING</text>
+    <text x="112" y="704" font-family="Consolas, 'Courier New', monospace" font-size="12" letter-spacing="3" fill="#a99f96">JAVA / TEAM PROJECT / 2021</text>
+  </g>
+
+  <rect width="1200" height="750" fill="url(#medVignette)"/>
+</svg>

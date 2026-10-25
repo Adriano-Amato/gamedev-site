@@ -1,0 +1,10 @@
+# OS junk
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor and local tooling
+.vscode/
+.idea/
+*.log
+node_modules/
