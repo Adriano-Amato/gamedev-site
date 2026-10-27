@@ -144,10 +144,10 @@
   if (canvas) {
     const ctx = canvas.getContext("2d");
     const palette = [
-      "rgba(255,255,255,",
-      "rgba(94,234,212,",
-      "rgba(255,138,61,",
-      "rgba(255,205,160,",
+      "rgba(216,255,225,",
+      "rgba(77,255,136,",
+      "rgba(255,200,87,",
+      "rgba(176,255,198,",
     ];
     const random = (min, max) => Math.random() * (max - min) + min;
 
@@ -626,7 +626,7 @@ void OnPathComplete(Path p)
       status: "Personal project",
       year: "2023",
       image: "assets/img/cover-tower-of-color.svg",
-      imageAlt: "Tower of Color cover art: a stack of glowing isometric blocks in orange, teal and cream",
+      imageAlt: "Tower of Color cover art: a stack of glowing isometric blocks",
       imageFocus: "50% 45%",
       gallery: [],
       lead: "A Unity tower-builder built for a HOMA technical test, with pooled tile spawning, a data-driven mission system and rewards designed to stay cheap to add.",

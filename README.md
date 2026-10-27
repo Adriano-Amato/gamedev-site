@@ -2,7 +2,7 @@
 
 A one-page portfolio for **Adriano Amato**, a game developer based in Ascea, Campania (Italy). Hand-written HTML, CSS, and vanilla JavaScript — no framework, no build step, no package manager.
 
-The page includes a level-select HUD hero with a live system bar, an operator card with segmented engine meters, nine filterable work entries in 16:9 media frames, keyboard-accessible case-study dialogs with optional screenshot reels and source excerpts, scroll-spy navigation, a terminal-style devlog, and a copy-to-clipboard contact action.
+The page includes a Pip-Boy terminal-themed hero with a live system bar, an operator card with segmented engine meters, nine filterable work entries in 16:9 media frames, keyboard-accessible case-study dialogs with optional screenshot reels and source excerpts, scroll-spy navigation, a terminal-style devlog, and a copy-to-clipboard contact action.
 
 ![Portfolio social preview](assets/img/og-card.png)
 
@@ -62,7 +62,7 @@ The studio cards deliberately avoid case-study dialogs: the public detail covers
 
 Filters are driven by the `data-status` attribute on each card (`studio`, `personal`, `university`). Counts are duplicated in the filter labels and the section aside, so update all three places when the list changes. MedQueue uses the `project--wide` modifier so the final row spans the full grid.
 
-The grid reads as a level-select screen: each card carries a `Stage 01–09` label and a studio/personal/university badge over a 16:9 cover. Every project media frame uses `aspect-ratio: 16 / 9` with `object-fit: cover`; the `--media-focus` custom property on the `<img>` sets the crop's focal point (for example `style="--media-focus: 50% 35%"`).
+The grid reads as a terminal file index: each card carries a `Log 01–09` label and a studio/personal/university badge over a 16:9 cover. Every project media frame uses `aspect-ratio: 16 / 9` with `object-fit: cover`; the `--media-focus` custom property on the `<img>` sets the crop's focal point (for example `style="--media-focus: 50% 35%"`).
 
 ---
 
@@ -120,21 +120,24 @@ Design tokens are at the top of [`assets/css/styles.css`](assets/css/styles.css)
 
 ```css
 :root {
-  --bg: #06080b;
-  --surface: #0c1118;
-  --text: #edf3f8;
-  --muted: #94a4b5;
-  --accent: #ff7a1a;
-  --teal: #35e0c2;
-  --font-display: "Chakra Petch", "Space Grotesk", system-ui, sans-serif;
+  --bg: #040a05;
+  --surface: #08140c;
+  --text: #d8ffe1;
+  --muted: #9bc9a5;
+  --accent: #4dff88;
+  --amber: #ffc857;
+  --font-display: "Oswald", system-ui, sans-serif;
   --font-body: "Space Grotesk", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  --font-mono: "Share Tech Mono", ui-monospace, Consolas, monospace;
+  --font-terminal: "VT323", ui-monospace, Consolas, monospace;
 }
 ```
 
-The theme is a level-select HUD: cool near-black surfaces, thin blue-grey rails, orange primary actions and teal telemetry. Chakra Petch drives the headings and HUD labels, Space Grotesk the body copy, and JetBrains Mono the data readouts. Buttons and tags use clipped corners, panels use corner brackets, and the hero adds a perspective grid floor behind the particle field. A fixed system bar and a two-pixel scroll progress line complete the in-game framing.
+The theme is a Pip-Boy terminal: near-black green surfaces, phosphor-green primary actions, amber telemetry and caution stripes, Oswald condensed headings, VT323 terminal readouts and Share Tech Mono data. Space Grotesk still carries the body copy. Buttons and tags use clipped corners, panels use corner brackets, and the hero keeps a perspective grid floor behind the particle field. A fixed `.crt` overlay adds scanlines, a vignette and a slow rolling beam; the project covers are filtered to green phosphor and return to full colour on hover. A fixed system bar and a two-pixel scroll progress line complete the in-game framing.
 
-The palette is intentionally dark-only. Fonts load from Google Fonts with system fallbacks, so an offline or blocked request degrades gracefully. To remove the third-party request entirely, download the three font families and replace the Google Fonts `<link>` in `index.html` with local `@font-face` rules.
+The page is an unofficial fan tribute to the *Fallout* series and is not affiliated with Bethesda Softworks. That note is repeated in the footer.
+
+The palette is intentionally dark-only. Fonts load from Google Fonts with system fallbacks, so an offline or blocked request degrades gracefully. To remove the third-party request entirely, download the four font families and replace the Google Fonts `<link>` in `index.html` with local `@font-face` rules. The CRT animations are disabled automatically under `prefers-reduced-motion`.
 
 ### Artwork and project media
 
@@ -150,9 +153,11 @@ All artwork is local and in [`assets/img/`](assets/img/). The current project co
 
 To swap a cover, update `src` and `alt` in `index.html`, then the matching `image`, `imageAlt` and `imageFocus` in `assets/js/main.js`. To add a capture reel, add entries to that project's `gallery` array. Both places are documented in the media guide.
 
+The theme applies a green-phosphor filter to covers and case-study media in CSS (`.project-media img`, `.case-media img`, `.case-thumb img`). Card covers return to their original colours on hover/focus, so new artwork needs no per-image treatment. The social preview `og-card.png` uses the same terminal palette; regenerate it if the theme or domain changes.
+
 ### Devlog notes
 
-The devlog is a set of technical write-ups adapted from the project READMEs for [Tower of Color](https://github.com/Adriano-Amato/ToC), BBall Shootout and Clumsy Spaceships. They intentionally carry `NOTE 01–07` labels instead of publication dates, because no dated devlog exists; the right-hand label names the source project. If a real devlog is started, replace the labels with dates and update the section aside. The BBall and Clumsy Spaceships repositories are not linked because they may go private; only the published excerpts stay on the page.
+The devlog is a set of technical write-ups adapted from the project READMEs for [Tower of Color](https://github.com/Adriano-Amato/ToC), BBall Shootout and Clumsy Spaceships. They intentionally carry `LOG 01–07` labels instead of publication dates, because no dated devlog exists; the right-hand label names the source project. If a real devlog is started, replace the labels with dates and update the section aside. The BBall and Clumsy Spaceships repositories are not linked because they may go private; only the published excerpts stay on the page.
 
 ---
 
