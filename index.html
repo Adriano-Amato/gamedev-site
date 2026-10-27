@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Adriano Amato — Game Developer · Unity &amp; XR</title>
   <meta name="description" content="Portfolio of Adriano Amato, a game developer from Campania, Italy. Unity and C# gameplay programming, XR development, and technical projects.">
-  <meta name="theme-color" content="#0b0908">
+  <meta name="theme-color" content="#06080b">
   <meta name="color-scheme" content="dark">
 
   <meta property="og:type" content="website">
@@ -24,7 +24,7 @@
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/styles.css">
   <script>document.documentElement.classList.add('js');</script>
 
@@ -54,14 +54,24 @@
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
+  <div class="scroll-progress" data-scroll-progress aria-hidden="true"><span></span></div>
 
   <header class="site-header" data-header>
+    <div class="system-bar">
+      <div class="container system-bar-inner mono">
+        <span class="system-status"><i aria-hidden="true"></i> System online</span>
+        <span class="system-build">Portfolio // Build 2026.10</span>
+        <span class="system-loc">Ascea, IT — UTC+1</span>
+      </div>
+    </div>
     <div class="container header-inner">
       <a class="brand" href="#top" aria-label="Adriano Amato, back to top">
-        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-          <rect x="1" y="1" width="30" height="30" rx="9" fill="currentColor"/>
-          <path d="M9.2 24 14.3 8.4h3.4L22.8 24h-4.3l-1.1-3.5h-3.2L13.1 24Zm5.2-6.6h2.9L15.8 12Z" fill="#0b0908"/>
-        </svg>
+        <span class="brand-frame">
+          <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+            <rect x="1" y="1" width="30" height="30" rx="9" fill="currentColor"/>
+            <path d="M9.2 24 14.3 8.4h3.4L22.8 24h-4.3l-1.1-3.5h-3.2L13.1 24Zm5.2-6.6h2.9L15.8 12Z" fill="#06080b"/>
+          </svg>
+        </span>
         <span class="brand-text">
           <span class="brand-name">Adriano Amato</span>
           <span class="brand-role">game developer · unity &amp; xr</span>
@@ -69,10 +79,10 @@
       </a>
 
       <nav class="site-nav" id="siteNav" aria-label="Main">
-        <a class="nav-link" href="#work">Work</a>
-        <a class="nav-link" href="#about">About</a>
-        <a class="nav-link" href="#devlog">Notes</a>
-        <a class="nav-link" href="#contact">Contact</a>
+        <a class="nav-link" href="#work"><span class="nav-index mono">01</span><span>Work</span></a>
+        <a class="nav-link" href="#about"><span class="nav-index mono">02</span><span>About</span></a>
+        <a class="nav-link" href="#devlog"><span class="nav-index mono">03</span><span>Devlog</span></a>
+        <a class="nav-link" href="#contact"><span class="nav-index mono">04</span><span>Contact</span></a>
       </nav>
 
       <div class="header-cta">
@@ -89,10 +99,17 @@
     <!-- ============================ HERO ============================ -->
     <section class="hero" id="top">
       <canvas class="hero-canvas" data-hero-canvas aria-hidden="true"></canvas>
+      <div class="hero-grid" aria-hidden="true"></div>
       <div class="hero-glow" aria-hidden="true"></div>
 
       <div class="container hero-inner">
         <div class="hero-copy">
+          <div class="hero-kicker mono">
+            <span>Sector 01</span>
+            <span class="hero-kicker-line" aria-hidden="true"></span>
+            <span>Unity · XR · C#</span>
+          </div>
+
           <p class="status-pill">
             <span class="status-dot" aria-hidden="true"></span>
             Unity XR Developer at Youbiquo
@@ -121,7 +138,7 @@
               <dd>2022</dd>
             </div>
             <div>
-              <dt>Engines in the toolbox</dt>
+              <dt>Engines in loadout</dt>
               <dd>03</dd>
             </div>
             <div>
@@ -132,10 +149,11 @@
         </div>
 
         <aside class="player-card" aria-label="Player profile">
+          <span class="hud-corners" aria-hidden="true"></span>
           <div class="player-bar">
             <span class="player-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-            <span class="mono player-bar-label">ADRIANO.EXE</span>
-            <span class="player-online"><i aria-hidden="true"></i> online</span>
+            <span class="mono player-bar-label">OPERATOR // AA-01</span>
+            <span class="player-online"><i aria-hidden="true"></i> synced</span>
           </div>
 
           <div class="player-body">
@@ -169,7 +187,7 @@
 
           <div class="player-quest">
             <div class="quest-top">
-              <span class="mono quest-label">CURRENT ROLE</span>
+              <span class="mono quest-label">ACTIVE ROLE</span>
               <span class="mono quest-pct">NOW</span>
             </div>
             <p class="quest-name">Unity XR Developer <span>— Youbiquo</span></p>
@@ -226,10 +244,10 @@
       <div class="container">
         <header class="section-head reveal">
           <div>
-            <p class="eyebrow">01 <span>/</span> Selected work</p>
-            <h2 class="section-title">Studio work.<br><span class="muted">Personal projects.</span></h2>
+            <p class="eyebrow">01 <span>/</span> Level select</p>
+            <h2 class="section-title">Studio work.<br><span class="muted">Personal builds.</span></h2>
           </div>
-          <p class="section-aside mono">09 entries<br>2020 — 2025</p>
+          <p class="section-aside mono">09 builds<br>2020 — 2025</p>
         </header>
 
         <div class="work-toolbar reveal">
@@ -245,8 +263,11 @@
         <div class="work-grid" data-work-grid>
           <!-- Gladiator Imperium -->
           <article class="project project--lg reveal" data-status="studio" data-project="gladiator-imperium" style="--delay: 0ms">
-            <div class="project-media">
-              <img src="assets/img/cover-gladiator-imperium.svg" alt="Gladiator Imperium cover art: a geometric gladiator helmet lit in orange and teal above arena arcs" width="1200" height="750" loading="lazy">
+            <span class="hud-corners" aria-hidden="true"></span>
+            <div class="project-media media-frame">
+              <img src="assets/img/cover-gladiator-imperium.svg" alt="Gladiator Imperium cover art: a geometric gladiator helmet lit in orange and teal above arena arcs" width="1200" height="675" loading="lazy" style="--media-focus: 50% 45%">
+              <span class="project-stage mono">Stage 01</span>
+              <span class="project-type mono">Studio</span>
               <span class="project-cta mono">App Store <span aria-hidden="true">↗</span></span>
             </div>
             <div class="project-body">
@@ -265,8 +286,11 @@
 
           <!-- Battle Rivals -->
           <article class="project project--sm reveal" data-status="studio" data-project="battle-rivals" style="--delay: 80ms">
-            <div class="project-media">
-              <img src="assets/img/cover-battle-rivals.svg" alt="Battle Rivals cover art: two clan banners facing off across a tactical map with orange and teal troop markers" width="1200" height="750" loading="lazy">
+            <span class="hud-corners" aria-hidden="true"></span>
+            <div class="project-media media-frame">
+              <img src="assets/img/cover-battle-rivals.svg" alt="Battle Rivals cover art: two clan banners facing off across a tactical map with orange and teal troop markers" width="1200" height="675" loading="lazy" style="--media-focus: 50% 45%">
+              <span class="project-stage mono">Stage 02</span>
+              <span class="project-type mono">Studio</span>
               <span class="project-cta mono">LinkedIn <span aria-hidden="true">↗</span></span>
             </div>
             <div class="project-body">
@@ -285,8 +309,11 @@
 
           <!-- Golf Strike -->
           <article class="project project--sm reveal" data-status="studio" data-project="golf-strike" style="--delay: 0ms">
-            <div class="project-media">
-              <img src="assets/img/cover-golf-strike.svg" alt="Golf Strike cover art: a golf ball on a tee with a dotted shot arc toward a flag" width="1200" height="750" loading="lazy">
+            <span class="hud-corners" aria-hidden="true"></span>
+            <div class="project-media media-frame">
+              <img src="assets/img/cover-golf-strike.svg" alt="Golf Strike cover art: a golf ball on a tee with a dotted shot arc toward a flag" width="1200" height="675" loading="lazy" style="--media-focus: 50% 45%">
+              <span class="project-stage mono">Stage 03</span>
+              <span class="project-type mono">Studio</span>
               <span class="project-cta mono">Google Play <span aria-hidden="true">↗</span></span>
             </div>
             <div class="project-body">
@@ -305,8 +332,11 @@
 
           <!-- Baseball Home Run -->
           <article class="project project--lg reveal" data-status="studio" data-project="baseball-home-run" style="--delay: 80ms">
-            <div class="project-media">
-              <img src="assets/img/cover-baseball-home-run.svg" alt="Baseball Home Run cover art: a baseball and bat under stadium lights with a home-run arc" width="1200" height="750" loading="lazy">
+            <span class="hud-corners" aria-hidden="true"></span>
+            <div class="project-media media-frame">
+              <img src="assets/img/cover-baseball-home-run.svg" alt="Baseball Home Run cover art: a baseball and bat under stadium lights with a home-run arc" width="1200" height="675" loading="lazy" style="--media-focus: 50% 45%">
+              <span class="project-stage mono">Stage 04</span>
+              <span class="project-type mono">Studio</span>
               <span class="project-cta mono">Trailer <span aria-hidden="true">↗</span></span>
             </div>
             <div class="project-body">
@@ -325,8 +355,11 @@
 
           <!-- Golf Battle -->
           <article class="project project--lg reveal" data-status="studio" data-project="golf-battle" style="--delay: 0ms">
-            <div class="project-media">
-              <img src="assets/img/cover-golf-battle.svg" alt="Golf Battle cover art: a mini-golf ball rolling past a windmill toward a hole" width="1200" height="750" loading="lazy">
+            <span class="hud-corners" aria-hidden="true"></span>
+            <div class="project-media media-frame">
+              <img src="assets/img/cover-golf-battle.svg" alt="Golf Battle cover art: a mini-golf ball rolling past a windmill toward a hole" width="1200" height="675" loading="lazy" style="--media-focus: 50% 45%">
+              <span class="project-stage mono">Stage 05</span>
+              <span class="project-type mono">Studio</span>
               <span class="project-cta mono">Google Play <span aria-hidden="true">↗</span></span>
             </div>
             <div class="project-body">
@@ -345,8 +378,11 @@
 
           <!-- BBall Shootout -->
           <article class="project project--sm reveal" data-status="personal" data-project="bball-shootout" style="--delay: 80ms">
-            <div class="project-media">
-              <img src="assets/img/cover-bball-shootout.svg" alt="BBall Shootout cover art: a basketball arcing toward a hoop above a court line" width="1200" height="750" loading="lazy">
+            <span class="hud-corners" aria-hidden="true"></span>
+            <div class="project-media media-frame">
+              <img src="assets/img/cover-bball-shootout.svg" alt="BBall Shootout cover art: a basketball arcing toward a hoop above a court line" width="1200" height="675" loading="lazy" style="--media-focus: 50% 45%">
+              <span class="project-stage mono">Stage 06</span>
+              <span class="project-type mono">Personal</span>
               <span class="project-cta mono">Case study <span aria-hidden="true">↗</span></span>
             </div>
             <div class="project-body">
@@ -365,8 +401,11 @@
 
           <!-- Clumsy Spaceships -->
           <article class="project project--sm reveal" data-status="personal" data-project="clumsy-spaceships" style="--delay: 0ms">
-            <div class="project-media">
-              <img src="assets/img/cover-clumsy-spaceships.svg" alt="Clumsy Spaceships cover art: a small spaceship following a dotted A-star path through asteroids" width="1200" height="750" loading="lazy">
+            <span class="hud-corners" aria-hidden="true"></span>
+            <div class="project-media media-frame">
+              <img src="assets/img/cover-clumsy-spaceships.svg" alt="Clumsy Spaceships cover art: a small spaceship following a dotted A-star path through asteroids" width="1200" height="675" loading="lazy" style="--media-focus: 50% 45%">
+              <span class="project-stage mono">Stage 07</span>
+              <span class="project-type mono">Personal</span>
               <span class="project-cta mono">Case study <span aria-hidden="true">↗</span></span>
             </div>
             <div class="project-body">
@@ -385,8 +424,11 @@
 
           <!-- Tower of Color -->
           <article class="project project--lg reveal" data-status="personal" data-project="tower-of-color" style="--delay: 80ms">
-            <div class="project-media">
-              <img src="assets/img/cover-tower-of-color.svg" alt="Tower of Color cover art: a stack of glowing isometric blocks in orange, teal and cream" width="1200" height="750" loading="lazy">
+            <span class="hud-corners" aria-hidden="true"></span>
+            <div class="project-media media-frame">
+              <img src="assets/img/cover-tower-of-color.svg" alt="Tower of Color cover art: a stack of glowing isometric blocks in orange, teal and cream" width="1200" height="675" loading="lazy" style="--media-focus: 50% 45%">
+              <span class="project-stage mono">Stage 08</span>
+              <span class="project-type mono">Personal</span>
               <span class="project-cta mono">Case study <span aria-hidden="true">↗</span></span>
             </div>
             <div class="project-body">
@@ -405,8 +447,11 @@
 
           <!-- MedQueue -->
           <article class="project project--wide reveal" data-status="university" data-project="medqueue" style="--delay: 0ms">
-            <div class="project-media">
-              <img src="assets/img/cover-medqueue.svg" alt="MedQueue cover art: an appointment card and a queue of dots resolving into check marks" width="1200" height="750" loading="lazy">
+            <span class="hud-corners" aria-hidden="true"></span>
+            <div class="project-media media-frame">
+              <img src="assets/img/cover-medqueue.svg" alt="MedQueue cover art: an appointment card and a queue of dots resolving into check marks" width="1200" height="675" loading="lazy" style="--media-focus: 50% 45%">
+              <span class="project-stage mono">Stage 09</span>
+              <span class="project-type mono">University</span>
               <span class="project-cta mono">Case study <span aria-hidden="true">↗</span></span>
             </div>
             <div class="project-body">
@@ -431,15 +476,16 @@
       <div class="container">
         <header class="section-head reveal">
           <div>
-            <p class="eyebrow">02 <span>/</span> About</p>
+            <p class="eyebrow">02 <span>/</span> Player file</p>
             <h2 class="section-title">I build the systems<br><span class="accent">behind the game.</span></h2>
           </div>
-          <p class="section-aside mono">Game developer<br>Unity · XR</p>
+          <p class="section-aside mono">Operator profile<br>Unity · XR</p>
         </header>
 
         <div class="about-grid">
           <div class="about-visual reveal">
             <div class="portrait-card">
+              <span class="hud-corners" aria-hidden="true"></span>
               <div class="portrait-screen">
                 <div class="portrait-stars" aria-hidden="true"></div>
                 <div class="portrait-rings" aria-hidden="true"></div>
@@ -453,7 +499,7 @@
                 </div>
               </div>
               <div class="portrait-plate">
-                <p class="mono portrait-id">PLAYER_01 <span>//</span> ADRIANO AMATO</p>
+                <p class="mono portrait-id">OPERATOR_01 <span>//</span> ADRIANO AMATO</p>
                 <dl class="portrait-stats">
                   <div><dt>Class</dt><dd>Game developer</dd></div>
                   <div><dt>Guild</dt><dd>Youbiquo</dd></div>
@@ -485,7 +531,7 @@
               test, is the one I'd point to first.
             </p>
 
-            <h3 class="mini-heading mono">The short timeline</h3>
+            <h3 class="mini-heading mono">Career log</h3>
             <ol class="timeline">
               <li>
                 <span class="timeline-year mono">2018</span>
@@ -505,7 +551,7 @@
               </li>
             </ol>
 
-            <h3 class="mini-heading mono">What I bring</h3>
+            <h3 class="mini-heading mono">Loadout</h3>
             <div class="skill-groups">
               <div class="skill-group">
                 <p class="skill-group-label mono">Engineering</p>
@@ -530,13 +576,19 @@
       <div class="container">
         <header class="section-head reveal">
           <div>
-            <p class="eyebrow">03 <span>/</span> Notes</p>
+            <p class="eyebrow">03 <span>/</span> Devlog</p>
             <h2 class="section-title">Notes from<br><span class="muted">the workshop.</span></h2>
           </div>
-          <p class="section-aside mono">Adapted from three<br>project READMEs.</p>
+          <p class="section-aside mono">07 notes<br>from the READMEs</p>
         </header>
 
-        <div class="log-list reveal">
+        <div class="log-terminal reveal">
+          <div class="log-terminal-bar mono" aria-hidden="true">
+            <span class="terminal-dots"><i></i><i></i><i></i></span>
+            <span class="terminal-path">~/adriano/devlog</span>
+            <span class="terminal-count">07 notes</span>
+          </div>
+          <div class="log-list">
           <details class="log" name="devlog" open>
             <summary>
               <span class="log-date mono">NOTE 01</span>
@@ -758,6 +810,7 @@
               </p>
             </div>
           </details>
+          </div>
         </div>
       </div>
     </section>
@@ -767,7 +820,12 @@
       <div class="container">
         <div class="contact-panel reveal">
           <div class="contact-grid-bg" aria-hidden="true"></div>
+          <span class="hud-corners" aria-hidden="true"></span>
           <div class="contact-inner">
+            <p class="contact-kicker mono">
+              <span class="status-dot" aria-hidden="true"></span>
+              Co-op request // inbox open
+            </p>
             <p class="eyebrow">04 <span>/</span> Contact</p>
             <h2 class="contact-title">Let's build something<br><span class="accent">that plays well.</span></h2>
             <p class="contact-copy">
@@ -805,11 +863,11 @@
       <div class="footer-brand">
         <svg class="brand-mark brand-mark--sm" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
           <rect x="1" y="1" width="30" height="30" rx="9" fill="currentColor"/>
-          <path d="M9.2 24 14.3 8.4h3.4L22.8 24h-4.3l-1.1-3.5h-3.2L13.1 24Zm5.2-6.6h2.9L15.8 12Z" fill="#0b0908"/>
+          <path d="M9.2 24 14.3 8.4h3.4L22.8 24h-4.3l-1.1-3.5h-3.2L13.1 24Zm5.2-6.6h2.9L15.8 12Z" fill="#06080b"/>
         </svg>
         <span>© <span data-year>2026</span> Adriano Amato</span>
       </div>
-      <p class="footer-note mono">Built by hand with HTML, CSS &amp; a stubborn amount of JS.</p>
+      <p class="footer-note mono">HTML // CSS // vanilla JS — no framework, no build step</p>
       <a class="footer-top mono" href="#top">Back to top <span aria-hidden="true">↑</span></a>
     </div>
   </footer>
@@ -817,16 +875,23 @@
   <!-- ============================ CASE STUDY DIALOG ============================ -->
   <dialog class="case-dialog" id="projectDialog" aria-labelledby="caseTitle">
     <div class="case-shell">
+      <span class="hud-corners" aria-hidden="true"></span>
       <button class="case-close" type="button" data-close-dialog aria-label="Close case study">
         <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="m5 5 10 10M15 5 5 15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
       </button>
 
       <div class="case-media">
-        <img data-case-image src="assets/img/cover-tower-of-color.svg" alt="Tower of Color cover art" width="1200" height="750">
+        <img data-case-image src="assets/img/cover-tower-of-color.svg" alt="Tower of Color cover art" width="1200" height="675" style="--media-focus: 50% 50%">
+        <span class="case-media-tag mono" aria-hidden="true">Mission brief</span>
         <div class="case-media-meta mono">
           <span class="case-status" data-case-status></span>
           <span data-case-year></span>
         </div>
+      </div>
+
+      <div class="case-gallery-wrap" data-case-gallery-wrap hidden>
+        <span class="case-gallery-label mono">Capture reel</span>
+        <div class="case-gallery" data-case-gallery role="group" aria-label="Project screenshots"></div>
       </div>
 
       <div class="case-content">

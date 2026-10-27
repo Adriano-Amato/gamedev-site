@@ -23,6 +23,18 @@
   updateHeader();
   window.addEventListener("scroll", updateHeader, { passive: true });
 
+  /* --------------------------- Scroll progress --------------------------- */
+  const progressBar = $("[data-scroll-progress] span");
+  const updateProgress = () => {
+    if (!progressBar) return;
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const value = max > 0 ? Math.min(Math.max(window.scrollY / max, 0), 1) : 0;
+    progressBar.style.transform = `scaleX(${value})`;
+  };
+  updateProgress();
+  window.addEventListener("scroll", updateProgress, { passive: true });
+  window.addEventListener("resize", updateProgress);
+
   /* ----------------------------- Mobile nav ------------------------------ */
   const navToggle = $("[data-nav-toggle]");
   const nav = $("#siteNav");
@@ -61,23 +73,51 @@
   const spySections = navLinks
     .map((link) => document.querySelector(link.getAttribute("href")))
     .filter(Boolean);
+  let spyFrame = 0;
 
-  if ("IntersectionObserver" in window && spySections.length > 0) {
-    const spy = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          navLinks.forEach((link) => link.removeAttribute("aria-current"));
-          const active = navLinks.find(
-            (link) => link.getAttribute("href") === `#${entry.target.id}`
-          );
-          if (active) active.setAttribute("aria-current", "true");
-        });
-      },
-      { rootMargin: "-42% 0px -52% 0px", threshold: 0 }
+  const setActiveSection = (section) => {
+    const activeId = section ? `#${section.id}` : "";
+    navLinks.forEach((link) => {
+      if (link.getAttribute("href") === activeId) {
+        link.setAttribute("aria-current", "true");
+      } else {
+        link.removeAttribute("aria-current");
+      }
+    });
+  };
+
+  const updateSpy = () => {
+    spyFrame = 0;
+    if (spySections.length === 0) return;
+
+    /* The final section can be too short to reach the marker, so at the end of
+       the document the last link wins instead of leaving the previous one lit. */
+    const atBottom =
+      window.innerHeight + window.scrollY >=
+      document.documentElement.scrollHeight - 2;
+
+    if (atBottom) {
+      setActiveSection(spySections[spySections.length - 1]);
+      return;
+    }
+
+    const marker = window.scrollY + window.innerHeight * 0.42;
+    const passed = spySections.filter(
+      (section) =>
+        section.getBoundingClientRect().top + window.scrollY <= marker
     );
-    spySections.forEach((section) => spy.observe(section));
-  }
+
+    setActiveSection(passed.length > 0 ? passed[passed.length - 1] : null);
+  };
+
+  const requestSpyUpdate = () => {
+    if (spyFrame) return;
+    spyFrame = window.requestAnimationFrame(updateSpy);
+  };
+
+  updateSpy();
+  window.addEventListener("scroll", requestSpyUpdate, { passive: true });
+  window.addEventListener("resize", requestSpyUpdate);
 
   /* --------------------------- Scroll reveal ----------------------------- */
   const revealItems = $$(".reveal");
@@ -288,10 +328,15 @@
             ? `Showing all ${shown} ${noun}`
             : `Showing ${shown} ${noun} — ${filterNames[filter]}`;
       }
+
+      requestSpyUpdate();
     });
   });
 
   /* --------------------------- Case studies ------------------------------ */
+  /* Media contract: every cover and capture is a 16:9 master.
+     Add store/trailer stills to `gallery` as { src, alt, label?, focus? }.
+     `focus` is optional and maps to CSS object-position, e.g. "50% 35%". */
   const projects = {
     "bball-shootout": {
       title: "BBall Shootout",
@@ -300,6 +345,8 @@
       year: "2025",
       image: "assets/img/cover-bball-shootout.svg",
       imageAlt: "BBall Shootout cover art: a basketball arcing toward a hoop above a court line",
+      imageFocus: "50% 45%",
+      gallery: [],
       lead: "A one-thumb basketball game for Android: drag to shoot, sink shots, unlock skins and protect a streak with rewarded ads.",
       facts: [
         ["Role", "Solo developer"],
@@ -443,6 +490,8 @@ void Update()
       year: "Prototype",
       image: "assets/img/cover-clumsy-spaceships.svg",
       imageAlt: "Clumsy Spaceships cover art: a small spaceship following a dotted A-star path through asteroids",
+      imageFocus: "50% 45%",
+      gallery: [],
       lead: "An endless 2D space scroller built as an interview prototype: pointer steering, escalating enemy waves and power-ups, plus an A* navigation experiment kept alongside the playable build.",
       facts: [
         ["Role", "Solo developer"],
@@ -578,6 +627,8 @@ void OnPathComplete(Path p)
       year: "2023",
       image: "assets/img/cover-tower-of-color.svg",
       imageAlt: "Tower of Color cover art: a stack of glowing isometric blocks in orange, teal and cream",
+      imageFocus: "50% 45%",
+      gallery: [],
       lead: "A Unity tower-builder built for a HOMA technical test, with pooled tile spawning, a data-driven mission system and rewards designed to stay cheap to add.",
       facts: [
         ["Role", "Solo developer"],
@@ -606,6 +657,8 @@ void OnPathComplete(Path p)
       year: "2020–21",
       image: "assets/img/cover-medqueue.svg",
       imageAlt: "MedQueue cover art: an appointment card and a queue of dots resolving into check marks",
+      imageFocus: "50% 45%",
+      gallery: [],
       lead: "A software engineering project for a healthcare booking and queue-management system: patients reserve a slot online, staff manage the queue.",
       facts: [
         ["Role", "Team project"],
@@ -649,6 +702,8 @@ void OnPathComplete(Path p)
     const caseCode = $("[data-case-code]", dialog);
     const caseCodeIntro = $("[data-case-code-intro]", dialog);
     const caseCodeList = $("[data-case-code-list]", dialog);
+    const caseGallery = $("[data-case-gallery]", dialog);
+    const caseGalleryWrap = $("[data-case-gallery-wrap]", dialog);
     const closeButtons = $$("[data-close-dialog]", dialog);
     let lastTrigger = null;
     let pendingHashTarget = null;
@@ -701,10 +756,60 @@ void OnPathComplete(Path p)
       caseCode.hidden = notes.length === 0;
     };
 
+    const setCaseImage = (src, alt, focus) => {
+      if (!caseImage) return;
+      caseImage.src = src;
+      caseImage.alt = alt;
+      if (focus) caseImage.style.setProperty("--media-focus", focus);
+      else caseImage.style.removeProperty("--media-focus");
+    };
+
+    const fillGallery = (project) => {
+      if (!caseGallery || !caseGalleryWrap) return;
+
+      const shots = project.gallery || [];
+      caseGallery.replaceChildren();
+      caseGalleryWrap.hidden = shots.length === 0;
+
+      shots.forEach((shot, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "case-thumb";
+        button.setAttribute(
+          "aria-label",
+          `Show screenshot ${index + 1}${shot.label ? `: ${shot.label}` : ""}`
+        );
+
+        const image = document.createElement("img");
+        image.src = shot.src;
+        image.alt = "";
+        image.width = 480;
+        image.height = 270;
+        image.loading = "lazy";
+        button.append(image);
+
+        if (shot.label) {
+          const label = document.createElement("span");
+          label.className = "case-thumb-label mono";
+          label.textContent = shot.label;
+          button.append(label);
+        }
+
+        button.addEventListener("click", () => {
+          setCaseImage(shot.src, shot.alt || project.imageAlt, shot.focus);
+          $$(".case-thumb", caseGallery).forEach((thumb) => {
+            thumb.removeAttribute("aria-current");
+          });
+          button.setAttribute("aria-current", "true");
+        });
+
+        caseGallery.append(button);
+      });
+    };
+
     const fillDialog = (project) => {
       if (caseImage) {
-        caseImage.src = project.image;
-        caseImage.alt = project.imageAlt;
+        setCaseImage(project.image, project.imageAlt, project.imageFocus);
       }
       if (caseStatus) caseStatus.textContent = project.status;
       if (caseYear) caseYear.textContent = project.year;
@@ -756,6 +861,7 @@ void OnPathComplete(Path p)
       }
       if (caseDevlog) caseDevlog.hidden = !project.devlog;
       fillCode(project);
+      fillGallery(project);
     };
 
     const closeCase = () => {
