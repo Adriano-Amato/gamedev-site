@@ -11,6 +11,43 @@
   const contactEmail =
     $("[data-copy-email]")?.dataset.copyEmail || "adrianoamato23@gmail.com";
 
+  /* ------------------------------ Vault boot ----------------------------- */
+  const bootOverlay = $("[data-boot]");
+
+  if (document.documentElement.classList.contains("is-booting")) {
+    if (!bootOverlay) {
+      document.documentElement.classList.remove("is-booting");
+    } else {
+      let bootDone = false;
+
+      const endBoot = () => {
+        if (bootDone) return;
+        bootDone = true;
+        window.clearTimeout(bootTimer);
+        bootOverlay.classList.add("is-done");
+        document.documentElement.classList.remove("is-booting");
+        if (!reduceMotion.matches) {
+          document.documentElement.classList.add("is-slide-change");
+          window.setTimeout(
+            () => document.documentElement.classList.remove("is-slide-change"),
+            1100
+          );
+        }
+        try {
+          window.sessionStorage.setItem("vaultBoot", "1");
+        } catch {
+          /* Storage blocked: the boot will replay on the next visit. */
+        }
+        window.setTimeout(() => bootOverlay.remove(), 820);
+      };
+
+      const bootTimer = window.setTimeout(endBoot, 2400);
+      window.addEventListener("keydown", endBoot, { once: true });
+      window.addEventListener("pagehide", endBoot, { once: true });
+      bootOverlay.addEventListener("pointerdown", endBoot, { once: true });
+    }
+  }
+
   /* ----------------------------- Footer year ----------------------------- */
   const yearEl = $("[data-year]");
   if (yearEl) yearEl.textContent = String(new Date().getFullYear());

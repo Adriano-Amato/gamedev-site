@@ -26,7 +26,19 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Share+Tech+Mono&family=Space+Grotesk:wght@400;500;600&family=VT323&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/styles.css">
-  <script>document.documentElement.classList.add('js');</script>
+  <script>
+    document.documentElement.classList.add('js');
+    /* Run the RobCo boot once per tab session, and never under reduced motion. */
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      try {
+        if (window.sessionStorage.getItem('vaultBoot') !== '1') {
+          document.documentElement.classList.add('is-booting');
+        }
+      } catch (error) {
+        document.documentElement.classList.add('is-booting');
+      }
+    }
+  </script>
 
   <script type="application/ld+json">
     {
@@ -54,6 +66,21 @@
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
+  <div class="boot" data-boot aria-hidden="true">
+    <div class="boot-screen">
+      <p class="boot-line">ROBCO INDUSTRIES (TM) TERMLINK PROTOCOL</p>
+      <p class="boot-line">VAULT-TEC UNIFIED OPERATING SYSTEM</p>
+      <p class="boot-line">COPYRIGHT 2075-2077 ROBCO INDUSTRIES</p>
+      <p class="boot-line boot-line--server">-SERVER 1-</p>
+      <ul class="boot-log">
+        <li><span>LOADING PIP-BOY 3000</span><em>OK</em></li>
+        <li><span>MOUNTING VAULT 01 PERSONNEL FILE</span><em>OK</em></li>
+        <li><span>CALIBRATING GEIGER COUNTER</span><em>OK</em></li>
+        <li><span>LINKING OPERATOR AA-01</span><em>OK</em></li>
+      </ul>
+      <p class="boot-hint">PRESS ANY KEY TO CONTINUE</p>
+    </div>
+  </div>
   <div class="crt" aria-hidden="true"><span class="crt-sweep"></span></div>
   <div class="scroll-progress" data-scroll-progress aria-hidden="true"><span></span></div>
 
@@ -204,6 +231,21 @@
               <span class="skill-value mono">working</span>
             </div>
           </div>
+
+          <dl class="vitals" aria-label="Operator vitals">
+            <div class="vital">
+              <div class="vital-head mono"><dt>HP</dt><dd>100/100</dd></div>
+              <span class="vital-track" aria-hidden="true"><span class="vital-fill" style="--value: 100%"></span></span>
+            </div>
+            <div class="vital vital--rad">
+              <div class="vital-head mono"><dt>RAD</dt><dd>014</dd></div>
+              <span class="vital-track" aria-hidden="true"><span class="vital-fill" style="--value: 14%"></span></span>
+            </div>
+            <div class="vital vital--ap">
+              <div class="vital-head mono"><dt>AP</dt><dd>086</dd></div>
+              <span class="vital-track" aria-hidden="true"><span class="vital-fill" style="--value: 86%"></span></span>
+            </div>
+          </dl>
 
           <div class="player-quest">
             <div class="quest-top">
@@ -526,6 +568,10 @@
                   <div><dt>Server</dt><dd>UTC+1</dd></div>
                 </dl>
               </div>
+              <div class="vault-tag mono" aria-hidden="true">
+                <span>☢ Vault-Tec</span>
+                <span>Property of Vault 01 · do not remove</span>
+              </div>
               <div class="portrait-term mono">
                 <span class="term-prompt">&gt;</span> currently_building = <span class="term-string">"Unity XR @ Youbiquo"</span><span class="term-caret" aria-hidden="true"></span>
               </div>
@@ -586,6 +632,53 @@
                 <ul class="tags"><li>Java</li><li>SQL</li><li>HTML / CSS</li><li>JavaScript</li></ul>
               </div>
             </div>
+
+            <h3 class="mini-heading mono">S.P.E.C.I.A.L.</h3>
+            <ul class="special" aria-label="S.P.E.C.I.A.L. attributes, rated out of ten">
+              <li aria-label="Strength, 6 out of 10">
+                <span class="special-key" aria-hidden="true">S</span>
+                <span class="special-name mono">Strength</span>
+                <span class="special-track" aria-hidden="true"><span class="special-fill" style="--value: 60%"></span></span>
+                <span class="special-value mono" aria-hidden="true">06</span>
+              </li>
+              <li aria-label="Perception, 8 out of 10">
+                <span class="special-key" aria-hidden="true">P</span>
+                <span class="special-name mono">Perception</span>
+                <span class="special-track" aria-hidden="true"><span class="special-fill" style="--value: 80%"></span></span>
+                <span class="special-value mono" aria-hidden="true">08</span>
+              </li>
+              <li aria-label="Endurance, 7 out of 10">
+                <span class="special-key" aria-hidden="true">E</span>
+                <span class="special-name mono">Endurance</span>
+                <span class="special-track" aria-hidden="true"><span class="special-fill" style="--value: 70%"></span></span>
+                <span class="special-value mono" aria-hidden="true">07</span>
+              </li>
+              <li aria-label="Charisma, 6 out of 10">
+                <span class="special-key" aria-hidden="true">C</span>
+                <span class="special-name mono">Charisma</span>
+                <span class="special-track" aria-hidden="true"><span class="special-fill" style="--value: 60%"></span></span>
+                <span class="special-value mono" aria-hidden="true">06</span>
+              </li>
+              <li aria-label="Intelligence, 9 out of 10">
+                <span class="special-key" aria-hidden="true">I</span>
+                <span class="special-name mono">Intelligence</span>
+                <span class="special-track" aria-hidden="true"><span class="special-fill" style="--value: 90%"></span></span>
+                <span class="special-value mono" aria-hidden="true">09</span>
+              </li>
+              <li aria-label="Agility, 8 out of 10">
+                <span class="special-key" aria-hidden="true">A</span>
+                <span class="special-name mono">Agility</span>
+                <span class="special-track" aria-hidden="true"><span class="special-fill" style="--value: 80%"></span></span>
+                <span class="special-value mono" aria-hidden="true">08</span>
+              </li>
+              <li aria-label="Luck, 5 out of 10">
+                <span class="special-key" aria-hidden="true">L</span>
+                <span class="special-name mono">Luck</span>
+                <span class="special-track" aria-hidden="true"><span class="special-fill" style="--value: 50%"></span></span>
+                <span class="special-value mono" aria-hidden="true">05</span>
+              </li>
+            </ul>
+            <p class="special-note">Vault-Tec career assessment, self-administered: Perception and Intelligence carry the build, Agility keeps the iteration loop quick.</p>
           </div>
         </div>
       </div>
@@ -872,6 +965,7 @@
                 <li><a href="https://www.linkedin.com/in/adrianoloved" target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">↗</span></a></li>
               </ul>
             </div>
+            <p class="contact-form mono">Form 88-A <span>//</span> Vault-Tec co-op requisition · approved</p>
           </div>
         </div>
       </div>
