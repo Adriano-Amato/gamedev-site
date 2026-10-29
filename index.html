@@ -28,15 +28,9 @@
   <link rel="stylesheet" href="assets/css/styles.css">
   <script>
     document.documentElement.classList.add('js');
-    /* Run the RobCo boot once per tab session, and never under reduced motion. */
+    /* Replay the RobCo boot on every full page load, but never under reduced motion. */
     if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      try {
-        if (window.sessionStorage.getItem('vaultBoot') !== '1') {
-          document.documentElement.classList.add('is-booting');
-        }
-      } catch (error) {
-        document.documentElement.classList.add('is-booting');
-      }
+      document.documentElement.classList.add('is-booting');
     }
   </script>
 

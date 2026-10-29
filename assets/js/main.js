@@ -33,11 +33,6 @@
             1100
           );
         }
-        try {
-          window.sessionStorage.setItem("vaultBoot", "1");
-        } catch {
-          /* Storage blocked: the boot will replay on the next visit. */
-        }
         window.setTimeout(() => bootOverlay.remove(), 820);
       };
 

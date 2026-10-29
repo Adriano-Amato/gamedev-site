@@ -3679,7 +3679,8 @@ html.is-booting .boot {
   inset: 0;
   display: grid;
   place-items: center;
-  padding: clamp(16px, 3vw, 42px);
+  /* Extra bottom padding leaves a chin for the model badge and power LED. */
+  padding: clamp(16px, 3vw, 42px) clamp(16px, 3vw, 42px) clamp(44px, 5.6vw, 76px);
   border-radius: clamp(26px, 4.4vw, 64px);
   background:
     linear-gradient(150deg, rgba(255, 255, 255, 0.055), transparent 24%),
@@ -3794,7 +3795,7 @@ html.is-booting .boot-glass {
 .boot-model {
   position: absolute;
   left: clamp(20px, 2.8vw, 38px);
-  bottom: clamp(10px, 1.8vw, 20px);
+  bottom: clamp(26px, 3.1vw, 44px);
   font-family: var(--font-mono);
   font-size: 7px;
   letter-spacing: 0.2em;
@@ -3806,7 +3807,7 @@ html.is-booting .boot-glass {
 .boot-led {
   position: absolute;
   right: clamp(18px, 2.6vw, 34px);
-  bottom: clamp(12px, 2vw, 24px);
+  bottom: calc(clamp(26px, 3.1vw, 44px) + 2px);
   width: 6px;
   height: 6px;
   border-radius: 50%;

@@ -2,7 +2,7 @@
 
 A one-page portfolio for **Adriano Amato**, a game developer based in Ascea, Campania (Italy). Hand-written HTML, CSS, and vanilla JavaScript — no framework, no build step, no package manager.
 
-The page includes a one-shot RobCo boot sequence, a Pip-Boy terminal-themed hero with a live system bar, an operator card with segmented engine meters plus HP/RAD/AP readouts, nine filterable work entries in 16:9 media frames, keyboard-accessible case-study dialogs with optional screenshot reels and source excerpts, scroll-spy navigation, a terminal-style devlog, a S.P.E.C.I.A.L. sheet in the resident file, and a copy-to-clipboard contact action.
+The page includes a RobCo boot sequence that replays on every load, a Pip-Boy terminal-themed hero with a live system bar, an operator card with segmented engine meters plus HP/RAD/AP readouts, nine filterable work entries in 16:9 media frames, keyboard-accessible case-study dialogs with optional screenshot reels and source excerpts, scroll-spy navigation, a terminal-style devlog, a S.P.E.C.I.A.L. sheet in the resident file, and a copy-to-clipboard contact action.
 
 ![Portfolio social preview](assets/img/og-card.png)
 
@@ -135,7 +135,7 @@ Design tokens are at the top of [`assets/css/styles.css`](assets/css/styles.css)
 
 The theme is a Pip-Boy terminal: near-black green surfaces, phosphor-green primary actions, amber telemetry and caution stripes, Oswald condensed headings, VT323 terminal readouts and Share Tech Mono data. Space Grotesk still carries the body copy. Buttons and tags use clipped corners, panels use corner brackets, and the hero keeps a perspective grid floor behind the particle field. A fixed `.crt` overlay adds scanlines, a vignette and a slow rolling beam; the project covers are filtered to green phosphor and return to full colour on hover. A fixed system bar and a two-pixel scroll progress line complete the in-game framing.
 
-Deeper terminal details sit in section 21 of the stylesheet: the boot sequence (`.boot`), HP/RAD/AP vitals (`.vitals`), the S.P.E.C.I.A.L. sheet (`.special`), and the stencilled Vault-Tec labels (`.vault-tag`, `.contact-form`). The boot is injected by the inline script in `<head>` and runs once per tab session — `sessionStorage.vaultBoot` records that it has played, so reloads go straight to the page. Any keypress, click, or a 2.4-second timeout dismisses it. Clear that key or use a new tab to see it again.
+Deeper terminal details sit in section 21 of the stylesheet: the boot sequence (`.boot`), HP/RAD/AP vitals (`.vitals`), the S.P.E.C.I.A.L. sheet (`.special`), and the stencilled Vault-Tec labels (`.vault-tag`, `.contact-form`). The boot is injected by the inline script in `<head>` and replays on every full page load (including reloads). Any keypress, click, or a 2.4-second timeout dismisses it.
 
 The page is an unofficial fan tribute to the *Fallout* series and is not affiliated with Bethesda Softworks. That note is repeated in the footer.
 
@@ -233,7 +233,7 @@ gamedev-site/
 - Code notes are labelled `role="region"` scroll areas with a visible focus ring, and snippets are inserted as text so markup in code cannot break the page.
 - Mobile navigation exposes `aria-expanded`, closes on link selection and Escape, and locks background scrolling while open.
 - `prefers-reduced-motion` disables reveals, smooth scrolling, the boot sequence, and the animated hero canvas, painting a static starfield instead.
-- The boot overlay is `aria-hidden`, dismisses on any key or click, and is skipped entirely when scripts or storage are blocked (it is only rendered when the inline script sets `is-booting`).
+- The boot overlay is `aria-hidden`, dismisses on any key or click, and is skipped entirely when scripts are blocked (it is only rendered when the inline script sets `is-booting`).
 - No cookies, analytics, or tracking scripts.
 
 Tested in current Chromium-based Edge at 320, 390, 820, 1024, 1440, and 1920 px widths. The layout uses modern CSS (custom properties, `clamp()`, `svh`) and the native dialog API; evergreen browsers are required for the full experience.
