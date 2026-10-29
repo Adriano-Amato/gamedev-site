@@ -3577,23 +3577,29 @@ html {
 
 /* ------------------------- 21. Vault details ---------------------------- */
 
-/* Boot sequence: a short RobCo POST before the terminal comes online. */
+/* Boot sequence: a short RobCo POST on a phosphor CRT before the terminal
+   comes online. The monitor is drawn in CSS: plastic bezel, bulging glass,
+   corner shading, glare, scanlines and a slow rolling beam. */
 .boot {
   display: none;
   position: fixed;
   inset: 0;
   z-index: 300;
   place-items: center;
-  padding: 26px;
+  padding: clamp(10px, 3vh, 36px) clamp(10px, 3vw, 40px);
   background:
-    radial-gradient(80% 58% at 50% 40%, rgba(77, 255, 136, 0.07), transparent 70%),
-    #020704;
+    radial-gradient(58% 48% at 50% 45%, rgba(77, 255, 136, 0.08), transparent 72%),
+    radial-gradient(120% 120% at 50% 50%, #071009 0%, #030805 58%, #010302 100%);
   font-family: var(--font-terminal);
-  font-size: clamp(1rem, 2.3vw, 1.2rem);
-  line-height: 1.4;
-  letter-spacing: 0.03em;
+  font-size: clamp(0.95rem, 1.8vw, 1.5rem);
+  line-height: 1.45;
+  letter-spacing: 0.04em;
   color: var(--accent);
-  text-shadow: 0 0 14px rgba(77, 255, 136, 0.42);
+  text-shadow:
+    0 0 1px rgba(220, 255, 230, 0.6),
+    0 0 7px rgba(110, 255, 155, 0.55),
+    0 0 18px rgba(77, 255, 136, 0.38),
+    0 0 40px rgba(77, 255, 136, 0.2);
 }
 
 html.is-booting,
@@ -3608,6 +3614,157 @@ html.is-booting .boot,
 
 html.is-booting .boot {
   animation: bootIn 0.3s ease-out both;
+}
+
+/* Monitor shell. */
+.boot-monitor {
+  position: relative;
+  width: min(1080px, 94vw, 118svh);
+  aspect-ratio: 4 / 3;
+  filter: drop-shadow(0 42px 70px rgba(0, 0, 0, 0.82));
+}
+
+.boot-bezel {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: clamp(16px, 3vw, 42px);
+  border-radius: clamp(26px, 4.4vw, 64px);
+  background:
+    linear-gradient(150deg, rgba(255, 255, 255, 0.055), transparent 24%),
+    linear-gradient(200deg, rgba(255, 255, 255, 0.022), transparent 40%),
+    radial-gradient(125% 130% at 50% -10%, #23291f 0%, #11150f 26%, #050705 58%, #0d100c 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.9),
+    inset 0 0 24px rgba(0, 0, 0, 0.9),
+    0 0 0 1px rgba(0, 0, 0, 0.9);
+}
+
+/* Recessed plastic lip around the glass. */
+.boot-bezel::before {
+  content: "";
+  position: absolute;
+  inset: clamp(9px, 1.8vw, 26px);
+  border-radius: clamp(20px, 3.6vw, 54px);
+  background: linear-gradient(160deg, #101411 0%, #050706 55%, #0b0e0c 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.045),
+    inset 0 8px 22px rgba(0, 0, 0, 0.85);
+}
+
+/* Curved phosphor glass. */
+.boot-glass {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: start;
+  width: 100%;
+  height: 100%;
+  padding: clamp(18px, 4vw, 48px) clamp(24px, 6vw, 84px);
+  border-radius: 5.5% / 7%;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(70% 60% at 50% 44%, rgba(77, 255, 136, 0.14), transparent 72%),
+    radial-gradient(120% 110% at 50% 50%, #0d381c 0%, #072b14 42%, #041209 80%, #020a05 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.85),
+    inset 0 0 10px 4px rgba(0, 0, 0, 0.85),
+    inset 0 0 clamp(50px, 8vw, 120px) rgba(0, 0, 0, 0.55),
+    0 0 40px rgba(77, 255, 136, 0.12),
+    0 0 90px rgba(77, 255, 136, 0.06);
+}
+
+html.is-booting .boot-glass {
+  animation: bootPowerOn 0.72s ease-out both;
+}
+
+/* Screen curvature: darkened edges pull the flat rectangle into a bulge. */
+.boot-glass::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: 4;
+  pointer-events: none;
+  border-radius: inherit;
+  background:
+    radial-gradient(112% 96% at 50% 48%, transparent 46%, rgba(0, 5, 2, 0.46) 74%, rgba(0, 0, 0, 0.92) 100%),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.4), transparent 11%, transparent 89%, rgba(0, 0, 0, 0.4)),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.52), transparent 14%, transparent 82%, rgba(0, 0, 0, 0.66));
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.9);
+}
+
+/* Scanlines and a faint aperture grille. */
+.boot-glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(180deg, rgba(0, 0, 0, 0.42) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(255, 70, 70, 0.035) 0 1px, rgba(70, 255, 130, 0.03) 1px 2px, rgba(70, 100, 255, 0.035) 2px 3px);
+  opacity: 0.72;
+  animation: bootScanFlicker 4.5s steps(2, end) infinite;
+}
+
+/* Specular reflection on the top-left of the tube. */
+.boot-glare {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  border-radius: inherit;
+  background:
+    radial-gradient(44% 30% at 24% 18%, rgba(214, 255, 226, 0.17), rgba(214, 255, 226, 0.05) 46%, transparent 76%),
+    radial-gradient(20% 13% at 27% 15%, rgba(255, 255, 255, 0.2), transparent 76%),
+    linear-gradient(114deg, transparent 54%, rgba(200, 255, 215, 0.05) 72%, transparent 88%);
+  filter: blur(7px);
+  mix-blend-mode: screen;
+  opacity: 0.8;
+  animation: bootGlare 9s ease-in-out infinite;
+}
+
+/* Slow rolling refresh band. */
+.boot-scan {
+  position: absolute;
+  z-index: 5;
+  top: -22%;
+  left: 0;
+  right: 0;
+  height: 22%;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent, rgba(176, 255, 198, 0.06), transparent);
+  animation: bootScan 6.5s linear infinite;
+}
+
+/* Bezel hardware details. */
+.boot-model {
+  position: absolute;
+  left: clamp(20px, 2.8vw, 38px);
+  bottom: clamp(10px, 1.8vw, 20px);
+  font-family: var(--font-mono);
+  font-size: 7px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(180, 205, 190, 0.32);
+  text-shadow: none;
+}
+
+.boot-led {
+  position: absolute;
+  right: clamp(18px, 2.6vw, 34px);
+  bottom: clamp(12px, 2vw, 24px);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow:
+    0 0 6px var(--accent),
+    0 0 14px rgba(77, 255, 136, 0.8);
+  animation: bootLed 3.2s ease-in-out infinite;
 }
 
 /* Projector slide change: the intro slide lifts out of the gate, the lamp
@@ -3648,25 +3805,12 @@ html.is-booting .boot {
   animation: bootScreenFocus 0.78s ease-out both;
 }
 
-.boot::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: repeating-linear-gradient(
-    180deg,
-    rgba(0, 0, 0, 0.32) 0,
-    rgba(0, 0, 0, 0.32) 1px,
-    transparent 1px,
-    transparent 3px
-  );
-  opacity: 0.4;
-}
-
 .boot-screen {
   position: relative;
-  z-index: 1;
-  width: min(560px, 100%);
+  z-index: 2;
+  width: min(640px, 100%);
+  filter: blur(0.35px);
+  animation: bootWobble 9s ease-in-out infinite;
 }
 
 .boot-line,
@@ -3741,6 +3885,87 @@ html.is-booting .boot {
 @keyframes bootIn {
   from {
     opacity: 0;
+  }
+}
+
+/* Tube warming up: a quick vertical collapse and phosphor flash. */
+@keyframes bootPowerOn {
+  0% {
+    filter: brightness(0.35);
+    transform: scaleY(0.3);
+  }
+  18% {
+    filter: brightness(1.55);
+    transform: scaleY(1.015);
+  }
+  34% {
+    filter: brightness(0.92);
+    transform: scaleY(0.996);
+  }
+  100% {
+    filter: brightness(1);
+    transform: none;
+  }
+}
+
+@keyframes bootScanFlicker {
+  0%,
+  100% {
+    opacity: 0.72;
+  }
+  48% {
+    opacity: 0.64;
+  }
+  50% {
+    opacity: 0.8;
+  }
+  52% {
+    opacity: 0.66;
+  }
+}
+
+@keyframes bootGlare {
+  0%,
+  100% {
+    opacity: 0.85;
+    transform: none;
+  }
+  50% {
+    opacity: 0.7;
+    transform: translate3d(-0.6%, 0.4%, 0) scale(1.02);
+  }
+}
+
+@keyframes bootScan {
+  to {
+    transform: translateY(560%);
+  }
+}
+
+@keyframes bootLed {
+  0%,
+  100% {
+    opacity: 0.9;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@keyframes bootWobble {
+  0%,
+  93%,
+  100% {
+    transform: none;
+  }
+  94% {
+    transform: translate3d(0.5px, 0, 0);
+  }
+  95% {
+    transform: translate3d(-0.4px, 0, 0);
+  }
+  96% {
+    transform: translate3d(0.3px, 0, 0);
   }
 }
 
@@ -4009,6 +4234,40 @@ html.is-slide-change .hero-inner {
 @media (max-width: 620px) {
   .special {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 760px) and (orientation: portrait) {
+  .boot {
+    font-size: clamp(0.9rem, 3.7vw, 1.05rem);
+  }
+
+  .boot-monitor {
+    width: min(94vw, 46svh);
+    aspect-ratio: 3 / 4;
+  }
+
+  .boot-bezel {
+    padding: clamp(12px, 4vw, 22px);
+  }
+
+  .boot-glass {
+    padding: clamp(16px, 6vw, 30px);
+  }
+
+  .boot-model,
+  .boot-led {
+    display: none;
+  }
+}
+
+@media (max-height: 540px) {
+  .boot {
+    font-size: 0.84rem;
+  }
+
+  .boot-glass {
+    padding: 12px 20px;
   }
 }
 
