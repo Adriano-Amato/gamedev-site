@@ -44,6 +44,56 @@
   --shadow-card: 0 30px 80px -35px rgba(0, 0, 0, 0.92);
 }
 
+/* ============================================================
+   Share Tech Mono — site-wide typography override
+   ============================================================ */
+
+/* 1. Point every font token at Share Tech Mono */
+:root {
+  --font-mono: "Share Tech Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+  --font-display: var(--font-mono);
+  --font-sans: var(--font-mono);
+  --font-body: var(--font-mono);
+  --font-heading: var(--font-mono);
+}
+
+/* 2. Force it everywhere, including rules with hard-coded stacks */
+body,
+body *,
+body *::before,
+body *::after {
+  font-family: var(--font-mono);
+}
+
+/* 3. Share Tech Mono only ships a 400 weight — let hierarchy come
+      from size, colour and spacing instead of faux bold */
+h1, h2, h3, h4, h5, h6,
+.hero-title,
+.section-title,
+.contact-title,
+.case-title,
+.brand-name,
+.btn {
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+/* Long-form copy reads better with a little extra leading in mono */
+.hero-lead,
+.about-copy p,
+.project-desc,
+.case-body p,
+.log-body p {
+  line-height: 1.7;
+}
+
+body * { font-family: var(--font-mono) !important; }
+
+.boot-screen,
+.boot-screen * {
+  font-family: "VT323", monospace;
+}
+
 /* ------------------------------ 2. Reset -------------------------------- */
 *,
 *::before,
