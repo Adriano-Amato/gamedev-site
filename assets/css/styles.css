@@ -3859,78 +3859,237 @@ html.is-booting .boot-glass {
 .boot-screen {
   position: relative;
   z-index: 2;
-  width: min(640px, 100%);
+  display: flex;
+  flex-direction: column;
+  width: min(800px, 100%);
+  height: 100%;
+  font-size: clamp(0.72rem, 1.55vw, 1.24rem);
+  line-height: 1.34;
   filter: blur(0.35px);
   animation: bootWobble 9s ease-in-out infinite;
 }
 
-.boot-line,
-.boot-log li,
-.boot-hint {
+/* Termlink password cracker: header and attempts. */
+.hack-head {
+  margin-bottom: 0.5em;
+}
+
+.boot-line {
   opacity: 0;
   animation: bootLine 0.3s ease-out forwards;
 }
 
-.boot-line:nth-child(1) {
+.hack-head .boot-line:nth-child(1) {
   animation-delay: 0.1s;
 }
 
-.boot-line:nth-child(2) {
+.hack-head .boot-line:nth-child(2) {
   animation-delay: 0.28s;
 }
 
-.boot-line:nth-child(3) {
-  animation-delay: 0.46s;
+.boot-line--server {
+  color: var(--accent-bright);
+  letter-spacing: 0.09em;
 }
 
-.boot-line--server {
-  margin: 0.55em 0 0.75em;
+.hack-attempts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65em;
+  margin-bottom: 0.5em;
+  font-size: 0.8em;
+  letter-spacing: 0.11em;
+  color: var(--muted);
+  opacity: 0;
+  animation: bootLine 0.3s ease-out 0.5s forwards;
+}
+
+.hack-fuses {
+  display: inline-flex;
+  gap: 0.3em;
+}
+
+.hack-fuses i {
+  width: 0.62em;
+  height: 0.62em;
+  background: var(--accent);
+  box-shadow: 0 0 8px rgba(77, 255, 136, 0.55);
+  transition: background 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+}
+
+.hack-fuses i.is-spent {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--muted-2);
+  opacity: 0.45;
+}
+
+/* The dump fills the tube: three columns of memory blocks, with password
+   words hidden inside the random glyphs. */
+.hack-body {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.hack-dump {
+  display: grid;
+  grid-template-columns: repeat(3, max-content);
+  grid-auto-rows: 1fr;
+  justify-content: space-between;
+  align-items: center;
+  column-gap: clamp(10px, 2vw, 28px);
+  height: 100%;
+  padding: 0.3em 0 0.35em;
+  font-size: 0.92em;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  color: var(--muted);
+  text-shadow: 0 0 6px rgba(77, 255, 136, 0.2);
+  opacity: 0;
+  animation: hackDumpIn 0.34s steps(3, end) 0.34s forwards;
+}
+
+.hack-block em {
+  margin-right: 0.55em;
+  font-style: normal;
+  color: var(--accent-dim);
+}
+
+.hack-chars {
   color: var(--muted);
 }
 
-.boot-log {
-  display: grid;
-  gap: 2px;
+.hack-word {
+  position: relative;
+  color: var(--accent);
+  text-shadow: 0 0 8px rgba(77, 255, 136, 0.35);
+  transition: color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
 }
 
-.boot-log li {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.boot-log li span::before {
-  content: "> ";
-  color: var(--muted-2);
-}
-
-.boot-log li:nth-child(1) {
-  animation-delay: 0.85s;
-}
-
-.boot-log li:nth-child(2) {
-  animation-delay: 1.05s;
-}
-
-.boot-log li:nth-child(3) {
-  animation-delay: 1.25s;
-}
-
-.boot-log li:nth-child(4) {
-  animation-delay: 1.45s;
-}
-
-.boot-log em {
-  font-style: normal;
+.hack-word.is-active::before {
+  content: ">";
+  position: absolute;
+  right: 100%;
+  margin-right: 0.08em;
   color: var(--accent-bright);
+  text-shadow: 0 0 10px rgba(77, 255, 136, 0.8);
+  animation: blink 0.9s steps(1) infinite;
 }
 
-.boot-hint {
-  margin-top: 1.1em;
-  font-size: 0.82em;
-  letter-spacing: 0.16em;
+.hack-word.is-active {
+  background: rgba(77, 255, 136, 0.2);
+  color: #f2fff5;
+  text-shadow: 0 0 12px rgba(77, 255, 136, 0.95);
+  box-shadow:
+    inset 0 0 0 0.12em var(--accent-bright),
+    0 0 18px rgba(77, 255, 136, 0.7);
+}
+
+.hack-word.is-denied {
+  color: var(--muted-2);
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+
+/* Status line and skip hint. */
+.hack-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.4em 1.2em;
+  margin-top: 0.7em;
+  padding-top: 0.45em;
+  border-top: 1px solid var(--line);
+  font-size: 0.76em;
+  letter-spacing: 0.08em;
+  opacity: 0;
+  animation: bootLine 0.3s ease-out 0.7s forwards;
+}
+
+.hack-status {
   color: var(--amber);
-  animation-delay: 1.6s;
+  text-shadow: 0 0 10px rgba(255, 200, 87, 0.32);
+}
+
+.hack-status.is-granted {
+  color: var(--accent-bright);
+  text-shadow: 0 0 14px rgba(77, 255, 136, 0.6);
+}
+
+.hack-hint {
+  color: var(--muted-2);
+  text-align: right;
+  animation: hackHintBlink 2.4s steps(1, end) infinite;
+}
+
+/* Standby state: the terminal waits for the gesture that unlocks audio.
+   If nobody touches it, the sequence starts silently after a short beat. */
+.hack-standby,
+.hack-access {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.4em;
+  padding: 0.3em 0 0.35em;
+  font-size: 1.02em;
+  line-height: 1.4;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hack-body.is-standby .hack-dump {
+  visibility: hidden;
+  opacity: 0;
+  animation: none;
+}
+
+.hack-body.is-standby .hack-standby {
+  visibility: visible;
+  animation: hackPanelIn 0.36s steps(5, end) 0.14s both;
+}
+
+/* Accessed state: the dump clears and the tube resolves into the file it
+   unlocked. Quiet payoff instead of a full-screen stamp. */
+.hack-body.is-accessed .hack-dump {
+  animation: hackDumpOut 0.16s steps(2, end) forwards;
+}
+
+.hack-body.is-accessed .hack-access {
+  visibility: visible;
+  animation: hackPanelIn 0.42s steps(5, end) both;
+}
+
+.hack-standby-title,
+.hack-access-title {
+  color: var(--accent-bright);
+  letter-spacing: 0.14em;
+  text-shadow:
+    0 0 12px rgba(77, 255, 136, 0.7),
+    0 0 28px rgba(77, 255, 136, 0.35);
+}
+
+.hack-standby-line,
+.hack-access-line {
+  color: var(--muted);
+}
+
+.hack-standby-caret,
+.hack-access-caret {
+  margin-left: 0.1em;
+  color: var(--accent-bright);
+  animation: blink 0.9s steps(1) infinite;
+}
+
+html.is-booting .boot-glass.is-cracked {
+  animation: bootCrackFlash 0.44s steps(2, end) both;
 }
 
 @keyframes bootIn {
@@ -4093,6 +4252,68 @@ html.is-slide-change .hero-inner {
   to {
     opacity: 1;
     transform: none;
+  }
+}
+
+@keyframes hackDumpIn {
+  0% {
+    opacity: 0;
+    filter: brightness(1.8);
+  }
+  66% {
+    opacity: 0.64;
+  }
+  100% {
+    opacity: 1;
+    filter: none;
+  }
+}
+
+@keyframes hackHintBlink {
+  0%,
+  72%,
+  100% {
+    opacity: 1;
+  }
+  74%,
+  82% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes bootCrackFlash {
+  0% {
+    filter: brightness(1);
+  }
+  16% {
+    filter: brightness(2.1) saturate(1.35);
+  }
+  42% {
+    filter: brightness(1.06);
+  }
+  100% {
+    filter: brightness(1);
+  }
+}
+
+@keyframes hackDumpOut {
+  to {
+    visibility: hidden;
+    opacity: 0;
+  }
+}
+
+@keyframes hackPanelIn {
+  0% {
+    opacity: 0;
+    filter: brightness(2.4);
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    filter: brightness(1);
   }
 }
 
@@ -4306,6 +4527,15 @@ html.is-slide-change .hero-inner {
     padding: clamp(16px, 6vw, 30px);
   }
 
+  .hack-dump {
+    grid-template-columns: repeat(2, max-content);
+    column-gap: 14px;
+  }
+
+  .hack-dump .hack-block:nth-child(n + 34) {
+    display: none;
+  }
+
   .boot-model,
   .boot-led {
     display: none;
@@ -4320,11 +4550,31 @@ html.is-slide-change .hero-inner {
   .boot-glass {
     padding: 12px 20px;
   }
+
+  .hack-dump {
+    font-size: 0.86em;
+    line-height: 1.1;
+  }
+
+  .hack-dump .hack-block:nth-child(n + 34) {
+    display: none;
+  }
+}
+
+@media (max-width: 360px) {
+  .hack-head .boot-line {
+    font-size: 0.8em;
+    letter-spacing: 0.02em;
+  }
 }
 
 @media (max-width: 420px) {
   html.is-booting .boot {
     font-size: 0.86rem;
+  }
+
+  .hack-dump {
+    font-size: 0.82em;
   }
 
   .vitals {

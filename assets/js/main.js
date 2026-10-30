@@ -19,11 +19,15 @@
       document.documentElement.classList.remove("is-booting");
     } else {
       let bootDone = false;
+      const bootTimers = [];
+      const later = (fn, delay) => {
+        bootTimers.push(window.setTimeout(fn, delay));
+      };
 
       const endBoot = () => {
         if (bootDone) return;
         bootDone = true;
-        window.clearTimeout(bootTimer);
+        bootTimers.forEach((timer) => window.clearTimeout(timer));
         bootOverlay.classList.add("is-done");
         document.documentElement.classList.remove("is-booting");
         if (!reduceMotion.matches) {
@@ -36,10 +40,208 @@
         window.setTimeout(() => bootOverlay.remove(), 820);
       };
 
-      const bootTimer = window.setTimeout(endBoot, 2400);
-      window.addEventListener("keydown", endBoot, { once: true });
-      window.addEventListener("pagehide", endBoot, { once: true });
-      bootOverlay.addEventListener("pointerdown", endBoot, { once: true });
+      /* Build a full-screen Termlink dump with password words hidden in the
+         gibberish, then play a short crack sequence on those words. */
+      const bootGlass = $("[data-boot-glass]", bootOverlay);
+      const hackDump = $("[data-boot-dump]", bootOverlay);
+      const hackBody = $("[data-boot-body]", bootOverlay);
+      const hackStatus = $("[data-boot-status]", bootOverlay);
+      const hackStatusText = $("[data-boot-status-text]", bootOverlay);
+      const hackHint = $("[data-boot-hint]", bootOverlay);
+      const hackFuses = $$(".hack-fuses i", bootOverlay);
+      const hackSound = new Audio(
+        "assets/audio/Fallout - Terminal Hack Success Sound.mp3"
+      );
+      hackSound.preload = "auto";
+      hackSound.volume = 0.5;
+      const hackAttemptsText = $("[data-boot-attempts-text]", bootOverlay);
+      const passwords = [
+        "RENDER",
+        "ENGINE",
+        "SHADER",
+        "PLAYER",
+        "SPRITE",
+        "LEVELS",
+        "MEMORY",
+        "PIXELS",
+        "SCREEN",
+        "SCRIPT",
+      ];
+      const hackWords = [];
+
+      if (hackDump) {
+        /* Only the embedded passwords contain letters: everything else is
+           punctuation and digits, so a guessable word is never hidden by
+           random letter runs. */
+        const glyphs = "0123456789!@#$%^&*()-_=+[]{}<>/|;:.,?";
+        const randomGlyph = () => glyphs[Math.floor(Math.random() * glyphs.length)];
+        let address = 0x8c00 + Math.floor(Math.random() * 0x300);
+        const fragment = document.createDocumentFragment();
+
+        /* Words stay in the first 30 blocks so narrow layouts can trim the
+           filler rows at the bottom without hiding a candidate. */
+        const slots = Array.from({ length: 30 }, (_, index) => index);
+        for (let i = slots.length - 1; i > 0; i -= 1) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [slots[i], slots[j]] = [slots[j], slots[i]];
+        }
+        const wordSlots = new Map();
+        passwords.forEach((word, index) => wordSlots.set(slots[index], word));
+
+        for (let i = 0; i < 42; i += 1) {
+          const block = document.createElement("span");
+          block.className = "hack-block";
+
+          const addressEl = document.createElement("em");
+          addressEl.textContent = `0x${address.toString(16).toUpperCase()}`;
+
+          const charsEl = document.createElement("span");
+          charsEl.className = "hack-chars";
+
+          const word = wordSlots.get(i);
+          if (word) {
+            const offset = Math.floor(Math.random() * (12 - word.length + 1));
+            charsEl.append(
+              document.createTextNode(Array.from({ length: offset }, randomGlyph).join(""))
+            );
+
+            const wordEl = document.createElement("span");
+            wordEl.className = "hack-word";
+            wordEl.dataset.word = word;
+            wordEl.textContent = word;
+            charsEl.append(wordEl);
+            charsEl.append(
+              document.createTextNode(
+                Array.from(
+                  { length: 12 - offset - word.length },
+                  randomGlyph
+                ).join("")
+              )
+            );
+            hackWords.push(wordEl);
+          } else {
+            charsEl.textContent = Array.from({ length: 12 }, randomGlyph).join("");
+          }
+
+          block.append(addressEl, charsEl);
+          fragment.append(block);
+          address += 0x0c;
+        }
+
+        hackDump.append(fragment);
+      }
+
+      const hackAnswer = hackWords.find((word) => word.dataset.word === "RENDER");
+      let hackStarted = false;
+      let soundCueStarted = false;
+      let standbyTimer = 0;
+
+      /* Prime the sound inside the opening gesture, but keep it muted so the
+         success cue itself only plays when RENDER is selected. */
+      const unlockSound = () => {
+        hackSound.muted = true;
+        const unlock = hackSound.play();
+        if (unlock?.then) {
+          unlock
+            .then(() => {
+              if (soundCueStarted) return;
+              hackSound.pause();
+              hackSound.currentTime = 0;
+            })
+            .catch(() => {})
+            .finally(() => {
+              if (!soundCueStarted) hackSound.muted = false;
+            });
+        } else {
+          hackSound.pause();
+          hackSound.currentTime = 0;
+          hackSound.muted = false;
+        }
+      };
+
+      const startHack = (withSound) => {
+        if (hackStarted) return;
+        hackStarted = true;
+        window.clearTimeout(standbyTimer);
+        window.removeEventListener("keydown", startFromGesture);
+        bootOverlay.removeEventListener("pointerdown", startFromGesture);
+
+        if (withSound) unlockSound();
+
+        hackBody?.classList.remove("is-standby");
+        if (hackStatusText) hackStatusText.textContent = "SCANNING MEMORY...";
+        if (hackHint) hackHint.textContent = "> PRESS ANY KEY TO SKIP";
+
+        if (hackWords.length && hackAnswer) {
+          const setActive = (word) => {
+            hackWords.forEach((item) =>
+              item.classList.toggle("is-active", item === word)
+            );
+          };
+          let fusesLeft = hackFuses.length;
+
+          const deny = (word, likeness) => {
+            word.classList.remove("is-active");
+            word.classList.add("is-denied");
+            if (fusesLeft > 0) {
+              fusesLeft -= 1;
+              hackFuses[fusesLeft]?.classList.add("is-spent");
+            }
+            if (hackAttemptsText) {
+              hackAttemptsText.textContent = `${fusesLeft} ATTEMPT(S) LEFT`;
+            }
+            if (hackStatusText) {
+              hackStatusText.textContent = `${word.dataset.word} · ENTRY DENIED · LIKENESS ${String(likeness).padStart(2, "0")}`;
+            }
+          };
+
+          const wrongWords = hackWords.filter((word) => word !== hackAnswer);
+          const takeWrong = () => {
+            const index = Math.floor(Math.random() * wrongWords.length);
+            return wrongWords.splice(index, 1)[0];
+          };
+          const firstWrong = takeWrong();
+          const secondWrong = takeWrong();
+
+          later(() => setActive(firstWrong), 850);
+          later(() => deny(firstWrong, 2), 1180);
+          later(() => setActive(secondWrong), 1520);
+          later(() => deny(secondWrong, 1), 1850);
+          later(() => {
+            setActive(hackAnswer);
+            if (hackStatusText) {
+              hackStatusText.textContent = `${hackAnswer.dataset.word} · EXACT MATCH`;
+            }
+            if (hackHint) hackHint.textContent = "> DECRYPTING...";
+
+            soundCueStarted = true;
+            hackSound.muted = false;
+            hackSound.currentTime = 0;
+            const playback = hackSound.play();
+            if (playback?.catch) playback.catch(() => {});
+          }, 2200);
+          later(() => {
+            if (hackStatus) {
+              hackStatus.classList.add("is-granted");
+              if (hackStatusText) hackStatusText.textContent = "PASSWORD ACCEPTED.";
+            }
+            hackBody?.classList.add("is-accessed");
+            bootGlass?.classList.add("is-cracked");
+            if (hackHint) hackHint.textContent = "> PRESS ANY KEY TO CONTINUE";
+          }, 2600);
+        }
+
+        later(endBoot, 3800);
+        window.addEventListener("keydown", endBoot, { once: true });
+        window.addEventListener("pagehide", endBoot, { once: true });
+        bootOverlay.addEventListener("pointerdown", endBoot, { once: true });
+      };
+
+      const startFromGesture = () => startHack(true);
+      window.addEventListener("keydown", startFromGesture, { once: true });
+      bootOverlay.addEventListener("pointerdown", startFromGesture, { once: true });
+      standbyTimer = window.setTimeout(() => startHack(false), 2200);
+      bootTimers.push(standbyTimer);
     }
   }
 

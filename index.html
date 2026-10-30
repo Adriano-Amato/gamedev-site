@@ -63,19 +63,31 @@
   <div class="boot" data-boot aria-hidden="true">
     <div class="boot-monitor">
       <div class="boot-bezel">
-        <div class="boot-glass">
+        <div class="boot-glass" data-boot-glass>
           <div class="boot-screen">
-            <p class="boot-line">ROBCO INDUSTRIES (TM) TERMLINK PROTOCOL</p>
-            <p class="boot-line">VAULT-TEC UNIFIED OPERATING SYSTEM</p>
-            <p class="boot-line">COPYRIGHT 2075-2077 ROBCO INDUSTRIES</p>
-            <p class="boot-line boot-line--server">-SERVER 1-</p>
-            <ul class="boot-log">
-              <li><span>LOADING PIP-BOY 3000</span><em>OK</em></li>
-              <li><span>MOUNTING VAULT 01 PERSONNEL FILE</span><em>OK</em></li>
-              <li><span>CALIBRATING GEIGER COUNTER</span><em>OK</em></li>
-              <li><span>LINKING OPERATOR AA-01</span><em>OK</em></li>
-            </ul>
-            <p class="boot-hint">PRESS ANY KEY TO CONTINUE</p>
+            <div class="hack-head">
+              <p class="boot-line">ROBCO INDUSTRIES (TM) TERMLINK PROTOCOL</p>
+              <p class="boot-line boot-line--server">ENTER PASSWORD NOW</p>
+            </div>
+            <p class="hack-attempts">
+              <span data-boot-attempts-text>4 ATTEMPT(S) LEFT</span>
+              <span class="hack-fuses" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            </p>
+            <div class="hack-body is-standby" data-boot-body>
+              <div class="hack-dump" data-boot-dump aria-hidden="true"></div>
+              <div class="hack-standby" data-boot-standby aria-hidden="true">
+                <p class="hack-standby-title">TERMLINK READY</p>
+                <p class="hack-standby-line">&gt; AWAITING INPUT<span class="hack-standby-caret">_</span></p>
+              </div>
+              <div class="hack-access" data-boot-access aria-hidden="true">
+                <p class="hack-access-title">WELCOME, OPERATOR</p>
+                <p class="hack-access-line">&gt; ACCESSING PERSONNEL FILE<span class="hack-access-caret">_</span></p>
+              </div>
+            </div>
+            <div class="hack-foot">
+              <p class="hack-status" data-boot-status aria-hidden="true">&gt; <span data-boot-status-text>STANDBY</span></p>
+              <p class="hack-hint" data-boot-hint>&gt; PRESS ANY KEY TO CONNECT</p>
+            </div>
           </div>
           <span class="boot-glare" aria-hidden="true"></span>
           <span class="boot-scan" aria-hidden="true"></span>

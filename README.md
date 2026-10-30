@@ -2,7 +2,7 @@
 
 A one-page portfolio for **Adriano Amato**, a game developer based in Ascea, Campania (Italy). Hand-written HTML, CSS, and vanilla JavaScript — no framework, no build step, no package manager.
 
-The page includes a RobCo boot sequence that replays on every load, a Pip-Boy terminal-themed hero with a live system bar, an operator card with segmented engine meters plus HP/RAD/AP readouts, nine filterable work entries in 16:9 media frames, keyboard-accessible case-study dialogs with optional screenshot reels and source excerpts, scroll-spy navigation, a terminal-style devlog, a S.P.E.C.I.A.L. sheet in the resident file, and a copy-to-clipboard contact action.
+The page includes a Termlink password-cracker intro with the answer buried in a full-screen memory dump, replaying on every load, a Pip-Boy terminal-themed hero with a live system bar, an operator card with segmented engine meters plus HP/RAD/AP readouts, nine filterable work entries in 16:9 media frames, keyboard-accessible case-study dialogs with optional screenshot reels and source excerpts, scroll-spy navigation, a terminal-style devlog, a S.P.E.C.I.A.L. sheet in the resident file, and a copy-to-clipboard contact action.
 
 ![Portfolio social preview](assets/img/og-card.png)
 
@@ -135,7 +135,7 @@ Design tokens are at the top of [`assets/css/styles.css`](assets/css/styles.css)
 
 The theme is a Pip-Boy terminal: near-black green surfaces, phosphor-green primary actions, amber telemetry and caution stripes, Oswald condensed headings, VT323 terminal readouts and Share Tech Mono data. Space Grotesk still carries the body copy. Buttons and tags use clipped corners, panels use corner brackets, and the hero keeps a perspective grid floor behind the particle field. A fixed `.crt` overlay adds scanlines, a vignette and a slow rolling beam; the project covers are filtered to green phosphor and return to full colour on hover. A fixed system bar and a two-pixel scroll progress line complete the in-game framing.
 
-Deeper terminal details sit in section 21 of the stylesheet: the boot sequence (`.boot`), HP/RAD/AP vitals (`.vitals`), the S.P.E.C.I.A.L. sheet (`.special`), and the stencilled Vault-Tec labels (`.vault-tag`, `.contact-form`). The boot is injected by the inline script in `<head>` and replays on every full page load (including reloads). Any keypress, click, or a 2.4-second timeout dismisses it.
+Deeper terminal details sit in section 21 of the stylesheet: the boot sequence (`.boot`), HP/RAD/AP vitals (`.vitals`), the S.P.E.C.I.A.L. sheet (`.special`), and the stencilled Vault-Tec labels (`.vault-tag`, `.contact-form`). The boot is a Termlink password-cracker screen: the inline script in `<head>` injects the CRT shell, `main.js` fills the whole tube with memory blocks and hides the candidate words in the random glyphs, and a short timeline highlights two wrong guesses, burns the attempt fuses, selects `RENDER`, plays `assets/audio/Fallout - Terminal Hack Success Sound.mp3`, clears the dump and resolves into a `WELCOME, OPERATOR` access prompt. The CRT opens on a `TERMLINK READY` standby screen: the first click or key press unlocks audio and starts the crack, while an untouched screen starts it silently after 2.2 seconds. It replays on every full page load (including reloads). Once the sequence starts, any keypress, click, or a 3.8-second timeout dismisses it.
 
 The page is an unofficial fan tribute to the *Fallout* series and is not affiliated with Bethesda Softworks. That note is repeated in the footer.
 
