@@ -149,7 +149,7 @@ All artwork is local and in [`assets/img/`](assets/img/). The current project co
 - `cover-gladiator-imperium.svg`, `cover-battle-rivals.svg`, `cover-golf-strike.svg`, `cover-baseball-home-run.svg`, `cover-golf-battle.svg`, `cover-bball-shootout.svg`, `cover-clumsy-spaceships.svg`, `cover-tower-of-color.svg`, `cover-medqueue.svg` — placeholder project covers. The source SVGs are 1200×750, but every slot renders as a 16:9 frame with `object-fit: cover`, so replacing them with 1920×1080 or 1280×720 captures needs no CSS change.
 - `shots/` — optional folder for 16:9 gallery captures used by the case-study capture reel.
 - `og-card.png` — 1200×630 social sharing card (referenced by the Open Graph/Twitter tags).
-- `favicon.svg` — browser icon.
+- `favicon.ico` — Vault Boy browser icon.
 
 **Master ratio: 16:9.** Prefer 1920×1080, with 1280×720 as the minimum. Landscape store screenshots, press-kit art and trailer frames all work; avoid dropping portrait 9:16 phone screenshots straight in. If a capture must be cropped, keep the subject away from the extreme edges and tune `--media-focus` (cards) or the shot's `focus` value (gallery) rather than editing the image. The dialog hero is a cinematic crop of the 16:9 master, so a centred subject is safest there.
 
@@ -213,7 +213,7 @@ gamedev-site/
     │   ├── cover-golf-strike.svg
     │   ├── cover-medqueue.svg
     │   ├── cover-tower-of-color.svg
-    │   ├── favicon.svg
+    │   ├── favicon.ico
     │   ├── og-card.png
     │   └── shots/          # optional 16:9 case-study captures
     └── js/
