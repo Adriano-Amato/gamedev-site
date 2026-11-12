@@ -257,6 +257,23 @@
   updateHeader();
   window.addEventListener("scroll", updateHeader, { passive: true });
 
+  /* --------------------------- Brand animation --------------------------- */
+  const brand = $(".brand");
+  if (brand) {
+    brand.addEventListener("click", () => {
+      if (reduceMotion.matches) return;
+      brand.classList.remove("is-boop");
+      void brand.offsetWidth;
+      brand.classList.add("is-boop");
+    });
+
+    brand.addEventListener("animationend", (event) => {
+      if (event.animationName === "brandClick") {
+        brand.classList.remove("is-boop");
+      }
+    });
+  }
+
   /* --------------------------- Scroll progress --------------------------- */
   const progressBar = $("[data-scroll-progress] span");
   const updateProgress = () => {
