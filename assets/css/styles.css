@@ -3488,25 +3488,795 @@ h4 {
   background: #030d06;
 }
 
-.pip-tabs span {
+.pip-tab {
   flex: 1 1 0;
-  padding: 7px 4px 6px;
+  min-width: 0;
+  padding: 9px 4px 8px;
   border: 1px solid transparent;
   border-bottom: 0;
   font-size: 8px;
   letter-spacing: 0.16em;
+  line-height: 1.2;
   text-align: center;
   text-transform: uppercase;
   color: var(--muted-2);
+  cursor: pointer;
+  transition:
+    color 0.2s var(--ease),
+    background-color 0.2s var(--ease),
+    border-color 0.2s var(--ease);
 }
 
-.pip-tabs .is-active {
+.pip-tab:hover {
+  color: var(--accent-bright);
+  background: rgba(77, 255, 136, 0.045);
+}
+
+.pip-tab[aria-selected="true"] {
   border-color: var(--line-strong);
   background: var(--accent-soft);
   color: var(--accent);
   box-shadow:
     inset 0 2px 0 var(--accent),
     0 0 16px rgba(77, 255, 136, 0.12);
+}
+
+.pip-tab:focus-visible {
+  outline-offset: -2px;
+}
+
+.pip-panel {
+  position: relative;
+  animation: pipPanelIn 0.28s var(--ease);
+}
+
+.pip-panel:focus-visible {
+  outline-offset: -3px;
+}
+
+@keyframes pipPanelIn {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+}
+
+.pip-panel--sheet {
+  max-height: 430px;
+  padding: 14px 18px 18px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(77, 255, 136, 0.35) transparent;
+}
+
+.pip-panel--sheet::-webkit-scrollbar {
+  width: 5px;
+}
+
+.pip-panel--sheet::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.pip-panel--sheet::-webkit-scrollbar-thumb {
+  border: 0;
+  background: rgba(77, 255, 136, 0.3);
+}
+
+.pip-readout {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 13px;
+  padding-bottom: 7px;
+  border-bottom: 1px dashed var(--line-strong);
+  font-size: 7px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted-2);
+}
+
+.pip-readout b {
+  font-weight: 400;
+  color: var(--accent);
+}
+
+.pip-block + .pip-block {
+  margin-top: 18px;
+}
+
+.pip-block-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--line);
+}
+
+.pip-block-title {
+  margin: 0;
+  font-size: 8px;
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.pip-block-meta {
+  font-size: 7px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted-2);
+}
+
+/* Inventory sheet: tools and recovered project loot. */
+.pip-inventory,
+.pip-loot-list,
+.pip-data-logs {
+  display: grid;
+  gap: 6px;
+}
+
+.pip-item {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 9px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  background: rgba(77, 255, 136, 0.025);
+}
+
+.pip-item-glyph {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  align-self: start;
+  border: 1px solid var(--line-strong);
+  background: var(--accent-soft);
+  font-size: 8px;
+  letter-spacing: 0.02em;
+  color: var(--accent);
+}
+
+.pip-item-body {
+  min-width: 0;
+}
+
+.pip-item-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pip-item-name {
+  font-size: 0.8rem;
+  line-height: 1.2;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.pip-rarity {
+  flex: none;
+  font-size: 6px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.pip-item-note {
+  margin-top: 2px;
+  font-size: 6.8px;
+  letter-spacing: 0.05em;
+  color: var(--muted-2);
+}
+
+.pip-item-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.pip-item-stats div {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 6.8px;
+}
+
+.pip-item-stats dt {
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted-2);
+}
+
+.pip-item-stats dd {
+  color: var(--accent);
+}
+
+.pip-condition {
+  display: block;
+  height: 2px;
+  margin-top: 5px;
+  background: #061008;
+  overflow: hidden;
+}
+
+.pip-condition i {
+  display: block;
+  width: var(--value);
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent-dim), var(--accent));
+}
+
+.pip-loot {
+  display: grid;
+  grid-template-columns: 25px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 8px;
+  border: 1px solid var(--line);
+  background: rgba(77, 255, 136, 0.02);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.2s var(--ease),
+    background-color 0.2s var(--ease);
+}
+
+.pip-loot:hover,
+.pip-loot:focus-visible {
+  border-color: var(--line-strong);
+  background: var(--accent-soft);
+}
+
+.pip-loot-rarity {
+  font-size: 8px;
+  letter-spacing: -0.1em;
+  color: var(--muted-2);
+}
+
+.pip-loot--legendary .pip-loot-rarity {
+  color: var(--amber);
+}
+
+.pip-loot--epic .pip-loot-rarity {
+  color: var(--accent-bright);
+}
+
+.pip-loot--rare .pip-loot-rarity {
+  color: var(--accent);
+}
+
+.pip-loot--uncommon .pip-loot-rarity {
+  color: #8fd6a2;
+}
+
+.pip-loot-name {
+  display: block;
+  font-size: 0.78rem;
+  line-height: 1.15;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.pip-loot-meta {
+  display: block;
+  margin-top: 2px;
+  font-size: 6.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted-2);
+}
+
+.pip-loot-value {
+  font-size: 7.5px;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+/* Data sheet: compact career timeline plus direct devlog links. */
+.pip-timeline {
+  display: grid;
+}
+
+.pip-timeline li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 9px;
+  padding: 6px 0 6px 13px;
+  border-left: 1px solid var(--line);
+}
+
+.pip-timeline li::before {
+  content: "";
+  position: absolute;
+  left: -3px;
+  top: 12px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px rgba(77, 255, 136, 0.6);
+}
+
+.pip-timeline-year {
+  padding-top: 1px;
+  font-size: 7px;
+  letter-spacing: 0.08em;
+  color: var(--amber);
+}
+
+.pip-timeline-title {
+  font-size: 0.78rem;
+  line-height: 1.25;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.pip-timeline-desc {
+  margin-top: 2px;
+  font-size: 6.5px;
+  letter-spacing: 0.04em;
+  color: var(--muted-2);
+}
+
+.pip-data-log {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px dashed rgba(120, 255, 165, 0.1);
+}
+
+.pip-data-logs li:last-child .pip-data-log {
+  border-bottom: 0;
+}
+
+.pip-data-log-id {
+  font-size: 6.5px;
+  letter-spacing: 0.08em;
+  color: var(--muted-2);
+}
+
+.pip-data-log-title {
+  font-size: 0.74rem;
+  line-height: 1.3;
+  color: var(--text);
+  transition: color 0.2s var(--ease);
+}
+
+.pip-data-log-tag {
+  padding: 1px 4px;
+  border: 1px solid rgba(255, 200, 87, 0.22);
+  font-size: 6px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--amber);
+  white-space: nowrap;
+}
+
+.pip-data-log:hover .pip-data-log-title {
+  color: var(--accent);
+}
+
+.pip-data-log:focus-visible {
+  outline-offset: 1px;
+}
+
+/* Map sheet: a wasteland chart with fast-travel markers. */
+.pip-map-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 9px;
+  font-size: 6.8px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted-2);
+}
+
+.pip-map-status {
+  color: var(--accent);
+}
+
+.pip-map {
+  position: relative;
+  aspect-ratio: 400 / 260;
+  border: 1px solid var(--line-strong);
+  background:
+    radial-gradient(circle at 50% 50%, rgba(77, 255, 136, 0.06), transparent 70%),
+    #030d06;
+  overflow: hidden;
+}
+
+.pip-map::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: repeating-linear-gradient(
+    180deg,
+    transparent 0 2px,
+    rgba(0, 0, 0, 0.12) 2px 3px
+  );
+  pointer-events: none;
+}
+
+.pip-map-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--accent);
+}
+
+.pip-map-art .map-contour {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 0.7;
+  opacity: 0.14;
+}
+
+.pip-map-art .map-region {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 0.8;
+  stroke-dasharray: 2 6;
+  opacity: 0.11;
+}
+
+.pip-map-art .map-road {
+  fill: none;
+  stroke: var(--amber);
+  stroke-width: 1.6;
+  stroke-dasharray: 5 4;
+  opacity: 0.36;
+}
+
+.pip-map-art .map-road--minor {
+  stroke-width: 1;
+  stroke-dasharray: 3 5;
+  opacity: 0.22;
+}
+
+.pip-map-art .map-river {
+  fill: none;
+  stroke: var(--accent-dim);
+  stroke-width: 2;
+  opacity: 0.28;
+}
+
+.pip-map-art .map-ruins {
+  fill: currentColor;
+  opacity: 0.16;
+}
+
+.pip-map-art .map-crater {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 0.9;
+  opacity: 0.16;
+}
+
+.map-marker {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  transform: translate(-50%, -50%);
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.map-pin {
+  position: relative;
+  width: 13px;
+  height: 13px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  background: #031008;
+  box-shadow:
+    0 0 0 3px rgba(77, 255, 136, 0.07),
+    0 0 12px currentColor;
+}
+
+.map-pin::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 8px currentColor;
+}
+
+.map-label {
+  margin-top: 4px;
+  padding: 1px 4px;
+  border: 1px solid transparent;
+  background: rgba(3, 16, 8, 0.86);
+  font-size: 6.4px;
+  letter-spacing: 0.12em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.map-marker:hover,
+.map-marker:focus-visible {
+  z-index: 3;
+  color: var(--accent);
+}
+
+.map-marker:hover .map-label,
+.map-marker:focus-visible .map-label {
+  border-color: var(--line-strong);
+  background: var(--accent-soft);
+}
+
+.map-marker[aria-current="true"] {
+  color: var(--accent);
+}
+
+.map-marker[aria-current="true"] .map-label {
+  border-color: var(--line-strong);
+  background: var(--accent-soft);
+}
+
+.map-marker--home,
+.map-marker--home[aria-current="true"] {
+  color: var(--amber);
+}
+
+.map-marker--home[aria-current="true"] .map-label {
+  border-color: rgba(255, 200, 87, 0.4);
+  background: var(--amber-soft);
+}
+
+.map-marker--work {
+  left: 17%;
+  top: 72%;
+}
+
+.map-marker--about {
+  left: 45%;
+  top: 46%;
+}
+
+.map-marker--devlog {
+  left: 70%;
+  top: 23%;
+}
+
+.map-marker--contact {
+  left: 84%;
+  top: 52%;
+}
+
+.map-marker--ascea {
+  left: 55%;
+  top: 78%;
+}
+
+.pip-map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin-top: 8px;
+  font-size: 6.4px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--muted-2);
+}
+
+.pip-map-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.pip-map-dot {
+  width: 6px;
+  height: 6px;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  background: var(--accent-soft);
+}
+
+.pip-map-dot--home {
+  border-color: var(--amber);
+  background: var(--amber-soft);
+}
+
+.pip-map-hint {
+  margin-left: auto;
+}
+
+/* Radio sheet: station list and broadcast signal. */
+.pip-radio-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.pip-radio-now {
+  font-size: 8px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.pip-radio-sub {
+  margin-top: 3px;
+  font-size: 6.4px;
+  letter-spacing: 0.06em;
+  color: var(--muted-2);
+}
+
+.pip-radio-toggle {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border: 1px solid var(--line-strong);
+  background: rgba(0, 0, 0, 0.18);
+  font-size: 6.8px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted-2);
+  cursor: pointer;
+}
+
+.pip-radio-toggle:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.pip-radio-toggle[aria-checked="true"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.pip-radio-toggle-state {
+  color: var(--accent);
+  text-transform: uppercase;
+}
+
+.pip-radio-led {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--muted-2);
+}
+
+.pip-radio-led.is-on {
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+  animation: radioLed 1.2s steps(1) infinite;
+}
+
+@keyframes radioLed {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.pip-radio-wave {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 32px;
+  margin: 12px 0;
+  padding: 0 2px;
+  border-bottom: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.pip-radio-wave i {
+  flex: 1;
+  height: var(--h, 30%);
+  background: linear-gradient(180deg, var(--accent), transparent);
+  opacity: 0.3;
+  transform-origin: bottom;
+}
+
+.pip-radio.is-on .pip-radio-wave i {
+  opacity: 0.72;
+  animation: radioWave 0.9s ease-in-out infinite alternate;
+  animation-delay: calc(var(--i, 0) * -0.09s);
+}
+
+@keyframes radioWave {
+  from {
+    transform: scaleY(0.35);
+    opacity: 0.35;
+  }
+  to {
+    transform: scaleY(1);
+    opacity: 0.8;
+  }
+}
+
+.pip-stations {
+  display: grid;
+  gap: 5px;
+}
+
+.pip-station {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 8px;
+  border: 1px solid var(--line);
+  background: rgba(77, 255, 136, 0.02);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.2s var(--ease),
+    background-color 0.2s var(--ease);
+}
+
+.pip-station:hover {
+  border-color: var(--line-strong);
+  background: rgba(77, 255, 136, 0.05);
+}
+
+.pip-station[aria-pressed="true"] {
+  border-color: var(--line-strong);
+  background: var(--accent-soft);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+.pip-station-freq {
+  font-size: 8px;
+  color: var(--amber);
+}
+
+.pip-station-name {
+  display: block;
+  font-size: 0.75rem;
+  line-height: 1.2;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.pip-station-meta {
+  display: block;
+  margin-top: 2px;
+  font-size: 6.4px;
+  letter-spacing: 0.04em;
+  color: var(--muted-2);
+}
+
+.pip-station-signal {
+  font-size: 6.5px;
+  letter-spacing: -0.08em;
+  color: var(--accent);
+  opacity: 0.7;
+}
+
+.pip-radio-note {
+  margin-top: 12px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+  font-size: 6.2px;
+  letter-spacing: 0.04em;
+  color: var(--muted-2);
 }
 
 /* Green-phosphor captures; colour returns on hover like a terminal scan. */
@@ -3635,7 +4405,7 @@ html {
     font-size: 10px;
   }
 
-  .pip-tabs span {
+  .pip-tab {
     font-size: 7px;
   }
 }
@@ -3645,13 +4415,61 @@ html {
     padding-inline: 8px;
   }
 
-  .pip-tabs span {
+  .pip-tab {
     letter-spacing: 0.1em;
+  }
+
+  .pip-panel--sheet {
+    max-height: 440px;
+    padding-inline: 14px;
+  }
+
+  .pip-radio-head {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .pip-radio-toggle {
+    align-self: flex-start;
   }
 
   .footer-legal {
     font-size: 7px;
     line-height: 1.6;
+  }
+}
+
+@media (max-width: 420px) {
+  .pip-tab {
+    font-size: 6.4px;
+    letter-spacing: 0.05em;
+  }
+
+  .pip-panel--sheet {
+    padding-inline: 12px;
+  }
+
+  .pip-item-stats {
+    gap: 4px;
+    font-size: 6.3px;
+  }
+
+  .pip-loot {
+    grid-template-columns: 19px minmax(0, 1fr) auto;
+    gap: 6px;
+  }
+
+  .pip-loot-rarity {
+    font-size: 6.5px;
+  }
+
+  .pip-data-log {
+    grid-template-columns: 38px minmax(0, 1fr) auto;
+    gap: 6px;
+  }
+
+  .pip-map-hint {
+    display: none;
   }
 }
 

@@ -192,8 +192,12 @@
 
         <aside class="player-card" aria-label="Player profile">
           <span class="hud-corners" aria-hidden="true"></span>
-          <div class="pip-tabs mono" aria-hidden="true">
-            <span class="is-active">STAT</span><span>INV</span><span>DATA</span><span>MAP</span><span>RADIO</span>
+          <div class="pip-tabs mono" role="tablist" aria-label="Pip-Boy sections">
+            <button class="pip-tab is-active" id="pip-tab-stat" type="button" role="tab" aria-selected="true" aria-controls="pip-panel-stat" tabindex="0">STAT</button>
+            <button class="pip-tab" id="pip-tab-inv" type="button" role="tab" aria-selected="false" aria-controls="pip-panel-inv" tabindex="-1">INV</button>
+            <button class="pip-tab" id="pip-tab-data" type="button" role="tab" aria-selected="false" aria-controls="pip-panel-data" tabindex="-1">DATA</button>
+            <button class="pip-tab" id="pip-tab-map" type="button" role="tab" aria-selected="false" aria-controls="pip-panel-map" tabindex="-1">MAP</button>
+            <button class="pip-tab" id="pip-tab-radio" type="button" role="tab" aria-selected="false" aria-controls="pip-panel-radio" tabindex="-1">RADIO</button>
           </div>
           <div class="player-bar">
             <span class="player-dots" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -201,63 +205,361 @@
             <span class="player-online"><i aria-hidden="true"></i> linked</span>
           </div>
 
-          <div class="player-body">
-            <div class="player-avatar">
-              <img src="assets/img/avatar.svg" alt="Adriano Amato's player sigil: a geometric letter A inside an orbit ring" width="128" height="128">
+          <div class="pip-panel pip-panel--stat" id="pip-panel-stat" role="tabpanel" aria-labelledby="pip-tab-stat" tabindex="0">
+            <div class="player-body">
+              <div class="player-avatar">
+                <img src="assets/img/avatar.svg" alt="Adriano Amato's player sigil: a geometric letter A inside an orbit ring" width="128" height="128">
+              </div>
+              <div class="player-id">
+                <p class="player-name">Adriano Amato</p>
+                <p class="player-class mono">game developer / unity xr</p>
+                <p class="player-location mono">Ascea, IT · UTC+1 · since 2022</p>
+              </div>
             </div>
-            <div class="player-id">
-              <p class="player-name">Adriano Amato</p>
-              <p class="player-class mono">game developer / unity xr</p>
-              <p class="player-location mono">Ascea, IT · UTC+1 · since 2022</p>
+
+            <div class="player-skills">
+              <div class="skill">
+                <span class="skill-name mono">Unity / C#</span>
+                <span class="skill-track"><span class="skill-fill" style="--value: 92%"></span></span>
+                <span class="skill-value mono">primary</span>
+              </div>
+              <div class="skill">
+                <span class="skill-name mono">Unreal Engine</span>
+                <span class="skill-track"><span class="skill-fill" style="--value: 30%"></span></span>
+                <span class="skill-value mono">starter</span>
+              </div>
+              <div class="skill">
+                <span class="skill-name mono">Godot</span>
+                <span class="skill-track"><span class="skill-fill" style="--value: 25%"></span></span>
+                <span class="skill-value mono">starter</span>
+              </div>
+            </div>
+
+            <dl class="vitals" aria-label="Operator vitals">
+              <div class="vital">
+                <div class="vital-head mono"><dt>HP</dt><dd>100/100</dd></div>
+                <span class="vital-track" aria-hidden="true"><span class="vital-fill" style="--value: 100%"></span></span>
+              </div>
+              <div class="vital vital--rad">
+                <div class="vital-head mono"><dt>RAD</dt><dd>014</dd></div>
+                <span class="vital-track" aria-hidden="true"><span class="vital-fill" style="--value: 14%"></span></span>
+              </div>
+              <div class="vital vital--ap">
+                <div class="vital-head mono"><dt>AP</dt><dd>086</dd></div>
+                <span class="vital-track" aria-hidden="true"><span class="vital-fill" style="--value: 86%"></span></span>
+              </div>
+            </dl>
+
+            <div class="player-quest">
+              <div class="quest-top">
+                <span class="mono quest-label">ACTIVE QUEST</span>
+                <span class="mono quest-pct">ACTIVE</span>
+              </div>
+              <p class="quest-name">Unity XR Developer <span>— Youbiquo</span></p>
+              <ul class="quest-tags mono" aria-label="Focus areas">
+                <li>Unity</li><li>XR</li><li>C#</li>
+              </ul>
+              <div class="quest-foot mono">
+                <span>APR 2026</span>
+                <span>PRESENT</span>
+              </div>
             </div>
           </div>
 
-          <div class="player-skills">
-            <div class="skill">
-              <span class="skill-name mono">Unity / C#</span>
-              <span class="skill-track"><span class="skill-fill" style="--value: 92%"></span></span>
-              <span class="skill-value mono">primary</span>
+          <div class="pip-panel pip-panel--sheet" id="pip-panel-inv" role="tabpanel" aria-labelledby="pip-tab-inv" tabindex="0" hidden>
+            <div class="pip-readout mono">
+              <span>Carry weight</span>
+              <span><b>14.5</b> / 75.0</span>
             </div>
-            <div class="skill">
-              <span class="skill-name mono">Unreal Engine</span>
-              <span class="skill-track"><span class="skill-fill" style="--value: 30%"></span></span>
-              <span class="skill-value mono">starter</span>
+
+            <section class="pip-block" aria-labelledby="pip-inv-tools">
+              <div class="pip-block-head">
+                <h3 class="pip-block-title mono" id="pip-inv-tools">Tools</h3>
+                <span class="pip-block-meta mono">05 equipped</span>
+              </div>
+              <ul class="pip-inventory">
+                <li class="pip-item">
+                  <span class="pip-item-glyph mono" aria-hidden="true">U</span>
+                  <div class="pip-item-body">
+                    <div class="pip-item-line"><span class="pip-item-name">Unity / C#</span><span class="pip-rarity mono">Primary</span></div>
+                    <p class="pip-item-note mono">Engine · gameplay · XR</p>
+                    <dl class="pip-item-stats mono">
+                      <div><dt>Cond</dt><dd>92%</dd></div>
+                      <div><dt>Wt</dt><dd>3.2</dd></div>
+                      <div><dt>Val</dt><dd>1,200</dd></div>
+                    </dl>
+                    <span class="pip-condition" aria-hidden="true"><i style="--value: 92%"></i></span>
+                  </div>
+                </li>
+                <li class="pip-item">
+                  <span class="pip-item-glyph mono" aria-hidden="true">UE</span>
+                  <div class="pip-item-body">
+                    <div class="pip-item-line"><span class="pip-item-name">Unreal Engine</span><span class="pip-rarity mono">Starter</span></div>
+                    <p class="pip-item-note mono">Engine · prototyping</p>
+                    <dl class="pip-item-stats mono">
+                      <div><dt>Cond</dt><dd>30%</dd></div>
+                      <div><dt>Wt</dt><dd>5.8</dd></div>
+                      <div><dt>Val</dt><dd>640</dd></div>
+                    </dl>
+                    <span class="pip-condition" aria-hidden="true"><i style="--value: 30%"></i></span>
+                  </div>
+                </li>
+                <li class="pip-item">
+                  <span class="pip-item-glyph mono" aria-hidden="true">G</span>
+                  <div class="pip-item-body">
+                    <div class="pip-item-line"><span class="pip-item-name">Godot</span><span class="pip-rarity mono">Starter</span></div>
+                    <p class="pip-item-note mono">Engine · 2D · tools</p>
+                    <dl class="pip-item-stats mono">
+                      <div><dt>Cond</dt><dd>25%</dd></div>
+                      <div><dt>Wt</dt><dd>2.1</dd></div>
+                      <div><dt>Val</dt><dd>420</dd></div>
+                    </dl>
+                    <span class="pip-condition" aria-hidden="true"><i style="--value: 25%"></i></span>
+                  </div>
+                </li>
+                <li class="pip-item">
+                  <span class="pip-item-glyph mono" aria-hidden="true">GIT</span>
+                  <div class="pip-item-body">
+                    <div class="pip-item-line"><span class="pip-item-name">Git</span><span class="pip-rarity mono">Maintained</span></div>
+                    <p class="pip-item-note mono">Version control · tooling</p>
+                    <dl class="pip-item-stats mono">
+                      <div><dt>Cond</dt><dd>88%</dd></div>
+                      <div><dt>Wt</dt><dd>1.0</dd></div>
+                      <div><dt>Val</dt><dd>300</dd></div>
+                    </dl>
+                    <span class="pip-condition" aria-hidden="true"><i style="--value: 88%"></i></span>
+                  </div>
+                </li>
+                <li class="pip-item">
+                  <span class="pip-item-glyph mono" aria-hidden="true">XR</span>
+                  <div class="pip-item-body">
+                    <div class="pip-item-line"><span class="pip-item-name">XR Toolkit</span><span class="pip-rarity mono">Active</span></div>
+                    <p class="pip-item-note mono">Unity XR · current quest</p>
+                    <dl class="pip-item-stats mono">
+                      <div><dt>Cond</dt><dd>76%</dd></div>
+                      <div><dt>Wt</dt><dd>2.4</dd></div>
+                      <div><dt>Val</dt><dd>850</dd></div>
+                    </dl>
+                    <span class="pip-condition" aria-hidden="true"><i style="--value: 76%"></i></span>
+                  </div>
+                </li>
+              </ul>
+            </section>
+
+            <section class="pip-block" aria-labelledby="pip-inv-loot">
+              <div class="pip-block-head">
+                <h3 class="pip-block-title mono" id="pip-inv-loot">Loot</h3>
+                <span class="pip-block-meta mono">06 recovered</span>
+              </div>
+              <ul class="pip-loot-list">
+                <li>
+                  <a class="pip-loot pip-loot--legendary" href="https://apps.apple.com/app/gladiator-imperium/id6745550481" target="_blank" rel="noopener noreferrer" aria-label="Open Gladiator Imperium on the App Store">
+                    <span class="pip-loot-rarity mono" aria-hidden="true">★★★</span>
+                    <span class="pip-loot-body"><span class="pip-loot-name">Gladiator Imperium</span><span class="pip-loot-meta mono">Legendary · Studio · 2025</span></span>
+                    <span class="pip-loot-value mono">2,400c</span>
+                  </a>
+                </li>
+                <li>
+                  <a class="pip-loot pip-loot--epic" href="https://www.youtube.com/watch?v=YI7q1x0HCAM" target="_blank" rel="noopener noreferrer" aria-label="Watch the Baseball Home Run trailer on YouTube">
+                    <span class="pip-loot-rarity mono" aria-hidden="true">★★</span>
+                    <span class="pip-loot-body"><span class="pip-loot-name">Baseball Home Run</span><span class="pip-loot-meta mono">Epic · Studio · 2022–24</span></span>
+                    <span class="pip-loot-value mono">1,900c</span>
+                  </a>
+                </li>
+                <li>
+                  <button class="pip-loot pip-loot--rare" type="button" data-open-project="bball-shootout" aria-haspopup="dialog" aria-label="Open case study: BBall Shootout">
+                    <span class="pip-loot-rarity mono" aria-hidden="true">★★</span>
+                    <span class="pip-loot-body"><span class="pip-loot-name">BBall Shootout</span><span class="pip-loot-meta mono">Rare · Personal · 2025</span></span>
+                    <span class="pip-loot-value mono">900c</span>
+                  </button>
+                </li>
+                <li>
+                  <button class="pip-loot pip-loot--rare" type="button" data-open-project="tower-of-color" aria-haspopup="dialog" aria-label="Open case study: Tower of Color">
+                    <span class="pip-loot-rarity mono" aria-hidden="true">★</span>
+                    <span class="pip-loot-body"><span class="pip-loot-name">Tower of Color</span><span class="pip-loot-meta mono">Rare · Personal · 2023</span></span>
+                    <span class="pip-loot-value mono">750c</span>
+                  </button>
+                </li>
+                <li>
+                  <button class="pip-loot pip-loot--uncommon" type="button" data-open-project="clumsy-spaceships" aria-haspopup="dialog" aria-label="Open case study: Clumsy Spaceships">
+                    <span class="pip-loot-rarity mono" aria-hidden="true">★</span>
+                    <span class="pip-loot-body"><span class="pip-loot-name">Clumsy Spaceships</span><span class="pip-loot-meta mono">Uncommon · Prototype · Unity</span></span>
+                    <span class="pip-loot-value mono">350c</span>
+                  </button>
+                </li>
+                <li>
+                  <button class="pip-loot pip-loot--common" type="button" data-open-project="medqueue" aria-haspopup="dialog" aria-label="Open case study: MedQueue">
+                    <span class="pip-loot-rarity mono" aria-hidden="true">·</span>
+                    <span class="pip-loot-body"><span class="pip-loot-name">MedQueue</span><span class="pip-loot-meta mono">Common · University · 2020–21</span></span>
+                    <span class="pip-loot-value mono">200c</span>
+                  </button>
+                </li>
+              </ul>
+            </section>
+          </div>
+
+          <div class="pip-panel pip-panel--sheet" id="pip-panel-data" role="tabpanel" aria-labelledby="pip-tab-data" tabindex="0" hidden>
+            <div class="pip-readout mono">
+              <span>Resident archive</span>
+              <span>04 nodes · 07 entries</span>
             </div>
-            <div class="skill">
-              <span class="skill-name mono">Godot</span>
-              <span class="skill-track"><span class="skill-fill" style="--value: 25%"></span></span>
-              <span class="skill-value mono">starter</span>
+
+            <section class="pip-block" aria-labelledby="pip-data-career">
+              <div class="pip-block-head">
+                <h3 class="pip-block-title mono" id="pip-data-career">Career timeline</h3>
+                <span class="pip-block-meta mono">2018 — 2026</span>
+              </div>
+              <ol class="pip-timeline">
+                <li>
+                  <span class="pip-timeline-year mono">2018</span>
+                  <div><p class="pip-timeline-title">Technical diploma · 95/100</p><p class="pip-timeline-desc mono">Computer Science, University of Salerno</p></div>
+                </li>
+                <li>
+                  <span class="pip-timeline-year mono">2022</span>
+                  <div><p class="pip-timeline-title">Game Developer at Miniclip</p><p class="pip-timeline-desc mono">Genova · commercial studio development</p></div>
+                </li>
+                <li>
+                  <span class="pip-timeline-year mono">2024</span>
+                  <div><p class="pip-timeline-title">Game Developer at Spicy Sparks</p><p class="pip-timeline-desc mono">Games and mobile apps with an Italian studio</p></div>
+                </li>
+                <li>
+                  <span class="pip-timeline-year mono">2026</span>
+                  <div><p class="pip-timeline-title">Unity XR Developer at Youbiquo</p><p class="pip-timeline-desc mono">Unity XR for wearable AR/XR hardware</p></div>
+                </li>
+              </ol>
+            </section>
+
+            <section class="pip-block" aria-labelledby="pip-data-devlog">
+              <div class="pip-block-head">
+                <h3 class="pip-block-title mono" id="pip-data-devlog">Devlog entries</h3>
+                <span class="pip-block-meta mono">07 transmissions</span>
+              </div>
+              <ul class="pip-data-logs">
+                <li><a class="pip-data-log" href="#log-01" data-pip-devlog="log-01"><span class="pip-data-log-id mono">LOG 01</span><span class="pip-data-log-title">Pooling tiles instead of spawning them</span><span class="pip-data-log-tag mono">Unity</span></a></li>
+                <li><a class="pip-data-log" href="#log-02" data-pip-devlog="log-02"><span class="pip-data-log-id mono">LOG 02</span><span class="pip-data-log-title">A mission system made of small pieces</span><span class="pip-data-log-tag mono">Architecture</span></a></li>
+                <li><a class="pip-data-log" href="#log-03" data-pip-devlog="log-03"><span class="pip-data-log-id mono">LOG 03</span><span class="pip-data-log-title">Make the next reward cheap</span><span class="pip-data-log-tag mono">Design</span></a></li>
+                <li><a class="pip-data-log" href="#log-04" data-pip-devlog="log-04"><span class="pip-data-log-id mono">LOG 04</span><span class="pip-data-log-title">The green band that forgives a shot</span><span class="pip-data-log-tag mono">Game feel</span></a></li>
+                <li><a class="pip-data-log" href="#log-05" data-pip-devlog="log-05"><span class="pip-data-log-id mono">LOG 05</span><span class="pip-data-log-title">Two triggers, one honest basket</span><span class="pip-data-log-tag mono">Scoring</span></a></li>
+                <li><a class="pip-data-log" href="#log-06" data-pip-devlog="log-06"><span class="pip-data-log-id mono">LOG 06</span><span class="pip-data-log-title">Enemy swarms that push apart</span><span class="pip-data-log-tag mono">Enemy AI</span></a></li>
+                <li><a class="pip-data-log" href="#log-07" data-pip-devlog="log-07"><span class="pip-data-log-id mono">LOG 07</span><span class="pip-data-log-title">Why the A* prototype stayed a prototype</span><span class="pip-data-log-tag mono">Navigation</span></a></li>
+              </ul>
+            </section>
+          </div>
+
+          <div class="pip-panel pip-panel--sheet pip-panel--map" id="pip-panel-map" role="tabpanel" aria-labelledby="pip-tab-map" tabindex="0" hidden>
+            <div class="pip-map-head mono">
+              <span class="pip-map-status" data-map-status aria-live="polite">SELECT DESTINATION</span>
+              <span class="pip-map-coords" aria-hidden="true">36.9°N / 15.2°E</span>
+            </div>
+
+            <div class="pip-map">
+              <svg class="pip-map-art" viewBox="0 0 400 260" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                <defs>
+                  <pattern id="pipMapGrid" width="20" height="20" patternUnits="userSpaceOnUse">
+                    <path d="M20 0H0V20" fill="none" stroke="currentColor" stroke-opacity="0.08" stroke-width="0.7"/>
+                  </pattern>
+                  <radialGradient id="pipMapGlow" cx="50%" cy="50%" r="70%">
+                    <stop offset="0%" stop-color="#4dff88" stop-opacity="0.07"/>
+                    <stop offset="100%" stop-color="#4dff88" stop-opacity="0"/>
+                  </radialGradient>
+                </defs>
+                <rect width="400" height="260" fill="url(#pipMapGrid)"/>
+                <rect width="400" height="260" fill="url(#pipMapGlow)"/>
+                <path class="map-region" d="M32 52 150 30 250 44 350 24 388 110 370 210 280 238 160 224 60 238 20 152Z"/>
+                <path class="map-contour" d="M-10 216C62 178 102 196 152 168S244 126 310 150S366 172 414 142"/>
+                <path class="map-contour" d="M-12 178C50 148 96 174 138 142S222 94 284 122S352 128 414 104"/>
+                <path class="map-contour" d="M-18 112C52 82 94 108 142 78S244 36 306 62S370 72 414 48"/>
+                <path class="map-contour" d="M-14 60C48 36 88 52 126 34S200 12 260 28S342 34 414 8"/>
+                <path class="map-river" d="M-10 150C52 142 82 164 126 150S196 120 252 138S338 158 414 134"/>
+                <path class="map-road" d="M40 230C62 212 62 204 68 188C84 166 148 138 180 120C220 102 250 80 280 60C304 44 344 38 376 42"/>
+                <path class="map-road map-road--minor" d="M180 120C236 124 292 130 336 135"/>
+                <path class="map-road map-road--minor" d="M180 120C192 156 200 182 220 203"/>
+                <path class="map-road map-road--minor" d="M68 188C104 214 154 218 220 203"/>
+                <g class="map-ruins">
+                  <path d="M58 76h9v9h-9zM70 84h5v5h-5zM84 70h6v6h-6z"/>
+                  <path d="M316 216h9v9h-9zM330 208h6v6h-6zM342 220h5v5h-5z"/>
+                  <path d="M268 148h7v7h-7zM280 154h4v4h-4z"/>
+                </g>
+                <circle class="map-crater" cx="106" cy="100" r="13"/>
+                <circle class="map-crater" cx="356" cy="192" r="10"/>
+                <circle class="map-crater" cx="240" cy="210" r="7"/>
+              </svg>
+
+              <a class="map-marker map-marker--work" href="#work" data-fast-travel data-map-target="work" aria-label="Fast travel to Work">
+                <span class="map-pin" aria-hidden="true"></span>
+                <span class="map-label mono">Work</span>
+              </a>
+              <a class="map-marker map-marker--about" href="#about" data-fast-travel data-map-target="about" aria-label="Fast travel to About">
+                <span class="map-pin" aria-hidden="true"></span>
+                <span class="map-label mono">About</span>
+              </a>
+              <a class="map-marker map-marker--devlog" href="#devlog" data-fast-travel data-map-target="devlog" aria-label="Fast travel to Devlog">
+                <span class="map-pin" aria-hidden="true"></span>
+                <span class="map-label mono">Devlog</span>
+              </a>
+              <a class="map-marker map-marker--contact" href="#contact" data-fast-travel data-map-target="contact" aria-label="Fast travel to Contact">
+                <span class="map-pin" aria-hidden="true"></span>
+                <span class="map-label mono">Contact</span>
+              </a>
+              <a class="map-marker map-marker--ascea map-marker--home" href="#top" data-fast-travel data-map-target="top" aria-label="Fast travel to Ascea, back to top">
+                <span class="map-pin" aria-hidden="true"></span>
+                <span class="map-label mono">Ascea</span>
+              </a>
+            </div>
+
+            <div class="pip-map-legend mono">
+              <span><i class="pip-map-dot" aria-hidden="true"></i> Destination</span>
+              <span><i class="pip-map-dot pip-map-dot--home" aria-hidden="true"></i> Home</span>
+              <span class="pip-map-hint">Select a marker</span>
             </div>
           </div>
 
-          <dl class="vitals" aria-label="Operator vitals">
-            <div class="vital">
-              <div class="vital-head mono"><dt>HP</dt><dd>100/100</dd></div>
-              <span class="vital-track" aria-hidden="true"><span class="vital-fill" style="--value: 100%"></span></span>
+          <div class="pip-panel pip-panel--sheet pip-panel--radio" id="pip-panel-radio" role="tabpanel" aria-labelledby="pip-tab-radio" tabindex="0" hidden>
+            <div class="pip-radio-head">
+              <div>
+                <p class="pip-radio-now mono" data-radio-now aria-live="polite">RADIO OFFLINE // GALAXY NEWS RADIO</p>
+                <p class="pip-radio-sub mono">RobCo signal array · three stations</p>
+              </div>
+              <button class="pip-radio-toggle mono" type="button" data-radio-toggle role="switch" aria-checked="false">
+                <span class="pip-radio-led" data-radio-led aria-hidden="true"></span>
+                <span>Radio sound</span>
+                <span class="pip-radio-toggle-state" data-radio-toggle-label aria-hidden="true">off</span>
+              </button>
             </div>
-            <div class="vital vital--rad">
-              <div class="vital-head mono"><dt>RAD</dt><dd>014</dd></div>
-              <span class="vital-track" aria-hidden="true"><span class="vital-fill" style="--value: 14%"></span></span>
-            </div>
-            <div class="vital vital--ap">
-              <div class="vital-head mono"><dt>AP</dt><dd>086</dd></div>
-              <span class="vital-track" aria-hidden="true"><span class="vital-fill" style="--value: 86%"></span></span>
-            </div>
-          </dl>
 
-          <div class="player-quest">
-            <div class="quest-top">
-              <span class="mono quest-label">ACTIVE QUEST</span>
-              <span class="mono quest-pct">ACTIVE</span>
+            <div class="pip-radio-wave" aria-hidden="true">
+              <i style="--h: 28%; --i: 0"></i><i style="--h: 52%; --i: 1"></i><i style="--h: 38%; --i: 2"></i><i style="--h: 74%; --i: 3"></i><i style="--h: 46%; --i: 4"></i><i style="--h: 90%; --i: 5"></i><i style="--h: 62%; --i: 6"></i><i style="--h: 34%; --i: 7"></i><i style="--h: 80%; --i: 8"></i><i style="--h: 48%; --i: 9"></i><i style="--h: 66%; --i: 10"></i><i style="--h: 36%; --i: 11"></i>
             </div>
-            <p class="quest-name">Unity XR Developer <span>— Youbiquo</span></p>
-            <ul class="quest-tags mono" aria-label="Focus areas">
-              <li>Unity</li><li>XR</li><li>C#</li>
+
+            <audio data-radio-audio preload="none" loop hidden></audio>
+            <!-- Transition: "Radio, frequency sweep #4" by Joseph SARDIN, BigSoundBank (CC0). -->
+            <audio data-radio-transition preload="auto" src="assets/audio/radio-tuning.mp3" hidden></audio>
+
+            <ul class="pip-stations" aria-label="Radio stations">
+              <li>
+                <button class="pip-station is-active" type="button" data-station="Galaxy News Radio" data-src="assets/audio/Galaxy News Radio - Full Broadcast with Three Dog.mp3" aria-pressed="true">
+                  <span class="pip-station-freq mono">101.7</span>
+                  <span class="pip-station-body"><span class="pip-station-name">Galaxy News Radio</span><span class="pip-station-meta mono">Three Dog · Capital Wasteland</span></span>
+                  <span class="pip-station-signal mono" aria-hidden="true">▮▮▮</span>
+                </button>
+              </li>
+              <li>
+                <button class="pip-station" type="button" data-station="Diamond City Radio" data-src="assets/audio/Fallout 4 - Full Diamond City Radio Playlist.mp3" aria-pressed="false">
+                  <span class="pip-station-freq mono">92.4</span>
+                  <span class="pip-station-body"><span class="pip-station-name">Diamond City Radio</span><span class="pip-station-meta mono">Travis Miles · Commonwealth</span></span>
+                  <span class="pip-station-signal mono" aria-hidden="true">▮▮▯</span>
+                </button>
+              </li>
+              <li>
+                <button class="pip-station" type="button" data-station="Mojave Radio" data-src="assets/audio/Fallout New Vegas - Mojave Radio with Mr. New Vegas.mp3" aria-pressed="false">
+                  <span class="pip-station-freq mono">88.1</span>
+                  <span class="pip-station-body"><span class="pip-station-name">Mojave Radio</span><span class="pip-station-meta mono">Mr. New Vegas · Mojave Wasteland</span></span>
+                  <span class="pip-station-signal mono" aria-hidden="true">▮▮▯</span>
+                </button>
+              </li>
             </ul>
-            <div class="quest-foot mono">
-              <span>APR 2026</span>
-              <span>PRESENT</span>
-            </div>
+
+            <p class="pip-radio-note mono">Local broadcasts · no autoplay — toggle the sound to tune in.</p>
           </div>
 
           <div class="player-foot mono">
@@ -700,7 +1002,7 @@
             <span class="terminal-count">07 entries</span>
           </div>
           <div class="log-list">
-          <details class="log" name="devlog" open>
+          <details class="log" id="log-01" name="devlog" open>
             <summary>
               <span class="log-date mono">LOG 01</span>
               <span class="log-title">Pooling tiles instead of spawning them</span>
@@ -729,7 +1031,7 @@
             </div>
           </details>
 
-          <details class="log" name="devlog">
+          <details class="log" id="log-02" name="devlog">
             <summary>
               <span class="log-date mono">LOG 02</span>
               <span class="log-title">A mission system made of small pieces</span>
@@ -759,7 +1061,7 @@
             </div>
           </details>
 
-          <details class="log" name="devlog">
+          <details class="log" id="log-03" name="devlog">
             <summary>
               <span class="log-date mono">LOG 03</span>
               <span class="log-title">Make the next reward cheap</span>
@@ -788,7 +1090,7 @@
             </div>
           </details>
 
-          <details class="log" name="devlog">
+          <details class="log" id="log-04" name="devlog">
             <summary>
               <span class="log-date mono">LOG 04</span>
               <span class="log-title">The green band that forgives a shot</span>
@@ -824,7 +1126,7 @@
             </div>
           </details>
 
-          <details class="log" name="devlog">
+          <details class="log" id="log-05" name="devlog">
             <summary>
               <span class="log-date mono">LOG 05</span>
               <span class="log-title">Two triggers, one honest basket</span>
@@ -857,7 +1159,7 @@
             </div>
           </details>
 
-          <details class="log" name="devlog">
+          <details class="log" id="log-06" name="devlog">
             <summary>
               <span class="log-date mono">LOG 06</span>
               <span class="log-title">Enemy swarms that push apart</span>
@@ -889,7 +1191,7 @@
             </div>
           </details>
 
-          <details class="log" name="devlog">
+          <details class="log" id="log-07" name="devlog">
             <summary>
               <span class="log-date mono">LOG 07</span>
               <span class="log-title">Why the A* prototype stayed a prototype</span>
