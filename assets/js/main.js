@@ -372,18 +372,28 @@
 
   /* ----------------------------- Scroll spy ------------------------------ */
   const navLinks = $$(".nav-link");
+  const pipMapMarkers = $$("[data-map-target]");
   const spySections = navLinks
     .map((link) => document.querySelector(link.getAttribute("href")))
     .filter(Boolean);
   let spyFrame = 0;
 
   const setActiveSection = (section) => {
-    const activeId = section ? `#${section.id}` : "";
+    const activeId = section ? section.id : "top";
+
     navLinks.forEach((link) => {
-      if (link.getAttribute("href") === activeId) {
+      if (link.getAttribute("href") === `#${activeId}`) {
         link.setAttribute("aria-current", "true");
       } else {
         link.removeAttribute("aria-current");
+      }
+    });
+
+    pipMapMarkers.forEach((marker) => {
+      if (marker.dataset.mapTarget === activeId) {
+        marker.setAttribute("aria-current", "true");
+      } else {
+        marker.removeAttribute("aria-current");
       }
     });
   };
@@ -420,6 +430,328 @@
   updateSpy();
   window.addEventListener("scroll", requestSpyUpdate, { passive: true });
   window.addEventListener("resize", requestSpyUpdate);
+
+  /* ---------------------------- Pip-Boy tabs ----------------------------- */
+  const pipTablist = $(".pip-tabs[role='tablist']");
+
+  if (pipTablist) {
+    const pipTabs = $$("[role='tab']", pipTablist);
+
+    const activatePipTab = (tab, moveFocus = false) => {
+      pipTabs.forEach((item) => {
+        const selected = item === tab;
+        const panel = document.getElementById(item.getAttribute("aria-controls"));
+
+        item.setAttribute("aria-selected", String(selected));
+        item.tabIndex = selected ? 0 : -1;
+        item.classList.toggle("is-active", selected);
+
+        if (panel) panel.hidden = !selected;
+      });
+
+      if (moveFocus) tab.focus();
+    };
+
+    pipTabs.forEach((tab, index) => {
+      tab.addEventListener("click", () => activatePipTab(tab));
+
+      tab.addEventListener("keydown", (event) => {
+        if (event.altKey || event.ctrlKey || event.metaKey) return;
+
+        let nextIndex = null;
+
+        if (event.key === "ArrowRight") {
+          nextIndex = (index + 1) % pipTabs.length;
+        } else if (event.key === "ArrowLeft") {
+          nextIndex = (index - 1 + pipTabs.length) % pipTabs.length;
+        } else if (event.key === "Home") {
+          nextIndex = 0;
+        } else if (event.key === "End") {
+          nextIndex = pipTabs.length - 1;
+        }
+
+        if (nextIndex === null) return;
+        event.preventDefault();
+        activatePipTab(pipTabs[nextIndex], true);
+      });
+    });
+  }
+
+  /* ---------------------------- Fast travel ------------------------------ */
+  const pipMapStatus = $("[data-map-status]");
+  const fastTravelLinks = $$("[data-fast-travel]");
+
+  fastTravelLinks.forEach((link) => {
+    link.addEventListener("click", (event) => {
+      if (
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+      ) {
+        return;
+      }
+
+      const targetId = link.dataset.mapTarget;
+      const target = targetId ? document.getElementById(targetId) : null;
+      if (!target) return;
+
+      event.preventDefault();
+
+      if (pipMapStatus) {
+        const label = $(".map-label", link)?.textContent || targetId.toUpperCase();
+        pipMapStatus.textContent = `FAST TRAVEL // ${label.toUpperCase()}`;
+      }
+
+      target.scrollIntoView({
+        behavior: reduceMotion.matches ? "auto" : "smooth",
+        block: "start",
+      });
+
+      if (!target.hasAttribute("tabindex")) {
+        target.setAttribute("tabindex", "-1");
+      }
+      target.focus({ preventScroll: true });
+
+      try {
+        window.history.pushState(null, "", `#${targetId}`);
+      } catch {
+        /* file:// and other opaque origins may disallow history updates. */
+      }
+    });
+  });
+
+  /* -------------------------- Devlog quick links ------------------------- */
+  $$("[data-pip-devlog]").forEach((link) => {
+    link.addEventListener("click", (event) => {
+      if (
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+      ) {
+        return;
+      }
+
+      const target = document.getElementById(link.dataset.pipDevlog);
+      if (target && target.tagName === "DETAILS") target.open = true;
+    });
+  });
+
+  /* ------------------------------- Radio --------------------------------- */
+  const radioPanel = $("#pip-panel-radio");
+
+  if (radioPanel) {
+    const radioToggle = $("[data-radio-toggle]", radioPanel);
+    const radioToggleLabel = $("[data-radio-toggle-label]", radioPanel);
+    const radioLed = $("[data-radio-led]", radioPanel);
+    const radioNow = $("[data-radio-now]", radioPanel);
+    const radioAudio = $("[data-radio-audio]", radioPanel);
+    const radioTransition = $("[data-radio-transition]", radioPanel);
+    const radioStations = $$("[data-station]", radioPanel);
+
+    const RADIO_VOLUME = 0.25;
+    const TRANSITION_VOLUME = 0.3;
+    const TRANSITION_MS = 850;
+    const TRANSITION_FADE_MS = 320;
+
+    let radioOn = false;
+    let radioAttempt = 0;
+    let radioTransitionTimer = 0;
+    let radioTransitionFrame = 0;
+    let radioStation =
+      radioStations.find(
+        (station) => station.getAttribute("aria-pressed") === "true"
+      ) || radioStations[0];
+
+    if (radioAudio) radioAudio.volume = RADIO_VOLUME;
+    if (radioTransition) radioTransition.volume = TRANSITION_VOLUME;
+
+    const stationName = () =>
+      radioStation?.dataset.station || "Galaxy News Radio";
+
+    const updateRadioReadout = () => {
+      if (!radioNow) return;
+      radioNow.textContent = radioOn
+        ? `NOW PLAYING // ${stationName()}`
+        : `RADIO OFFLINE // ${stationName()}`;
+    };
+
+    const syncRadioUi = () => {
+      radioToggle?.setAttribute("aria-checked", String(radioOn));
+      if (radioToggleLabel) {
+        radioToggleLabel.textContent = radioOn ? "on" : "off";
+      }
+      radioLed?.classList.toggle("is-on", radioOn);
+      radioPanel.classList.toggle("is-on", radioOn);
+      updateRadioReadout();
+    };
+
+    const tuneRadio = () => {
+      if (!radioAudio) return false;
+
+      const src = radioStation?.dataset.src;
+      if (!src) return false;
+
+      if (radioAudio.getAttribute("src") !== src) {
+        radioAudio.src = src;
+      }
+
+      return true;
+    };
+
+    const resetTransition = () => {
+      window.clearTimeout(radioTransitionTimer);
+
+      if (radioTransitionFrame) {
+        window.cancelAnimationFrame(radioTransitionFrame);
+        radioTransitionFrame = 0;
+      }
+
+      if (!radioTransition) return;
+
+      radioTransition.pause();
+      radioTransition.volume = TRANSITION_VOLUME;
+
+      try {
+        radioTransition.currentTime = 0;
+      } catch {
+        /* The clip may not have loaded its metadata yet. */
+      }
+    };
+
+    const fadeTransitionOut = () => {
+      if (!radioTransition || radioTransition.paused) return;
+
+      const startVolume = radioTransition.volume;
+      const startTime = performance.now();
+
+      const fade = (now) => {
+        const progress = Math.min(
+          (now - startTime) / TRANSITION_FADE_MS,
+          1
+        );
+        radioTransition.volume = Math.max(
+          0,
+          startVolume * (1 - progress)
+        );
+
+        if (progress < 1) {
+          radioTransitionFrame = window.requestAnimationFrame(fade);
+          return;
+        }
+
+        radioTransition.pause();
+        radioTransition.currentTime = 0;
+        radioTransition.volume = TRANSITION_VOLUME;
+        radioTransitionFrame = 0;
+      };
+
+      radioTransitionFrame = window.requestAnimationFrame(fade);
+    };
+
+    const failRadio = () => {
+      radioOn = false;
+      syncRadioUi();
+
+      if (radioAudio?.error && radioNow) {
+        radioNow.textContent = `SIGNAL LOST // ${stationName()}`;
+      }
+    };
+
+    const beginStation = (attempt) => {
+      if (attempt !== radioAttempt || !radioOn) return;
+
+      const playback = radioAudio.play();
+
+      playback?.catch(() => {
+        if (attempt !== radioAttempt) return;
+        failRadio();
+      });
+    };
+
+    const startRadio = () => {
+      if (!tuneRadio()) return;
+
+      const attempt = ++radioAttempt;
+      radioOn = true;
+      syncRadioUi();
+
+      if (radioNow) {
+        radioNow.textContent = `TUNING // ${stationName()}`;
+      }
+
+      radioAudio.pause();
+      resetTransition();
+
+      if (!radioTransition) {
+        beginStation(attempt);
+        return;
+      }
+
+      const transitionPlayback = radioTransition.play();
+      transitionPlayback?.catch(() => {});
+
+      radioTransitionTimer = window.setTimeout(() => {
+        if (attempt !== radioAttempt || !radioOn) return;
+        beginStation(attempt);
+        fadeTransitionOut();
+      }, TRANSITION_MS);
+    };
+
+    const stopRadio = () => {
+      radioAttempt += 1;
+      resetTransition();
+      radioAudio?.pause();
+      radioOn = false;
+      syncRadioUi();
+    };
+
+    const setRadioPower = (on) => {
+      if (on) {
+        startRadio();
+      } else {
+        stopRadio();
+      }
+    };
+
+    radioToggle?.addEventListener("click", () => setRadioPower(!radioOn));
+
+    radioAudio?.addEventListener("playing", () => {
+      if (radioOn) updateRadioReadout();
+    });
+
+    radioAudio?.addEventListener("error", () => {
+      if (!radioOn) return;
+      radioAttempt += 1;
+      failRadio();
+    });
+
+    radioStations.forEach((station) => {
+      station.addEventListener("click", () => {
+        const changed = station !== radioStation;
+        radioStation = station;
+
+        radioStations.forEach((item) => {
+          const selected = item === station;
+          item.classList.toggle("is-active", selected);
+          item.setAttribute("aria-pressed", String(selected));
+        });
+
+        if (changed && radioOn) {
+          startRadio();
+        } else {
+          updateRadioReadout();
+        }
+      });
+    });
+
+    updateRadioReadout();
+  }
 
   /* --------------------------- Scroll reveal ----------------------------- */
   const revealItems = $$(".reveal");
