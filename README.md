@@ -146,7 +146,7 @@ The palette is intentionally dark-only. Fonts load from Google Fonts with system
 All artwork is local and in [`assets/img/`](assets/img/). The current project covers are placeholder SVGs so the layout is complete; the page is ready for real 16:9 captures. A focused acquisition and naming guide lives in [`assets/img/README.md`](assets/img/README.md).
 
 - `avatar.svg` — geometric “A” sigil in an orbit ring, used in the hero and About card. It is a monogram, not a photograph.
-- `vaultboy.png` — Vault Boy icon used in the header brand.
+- `vaultboy-thumbsup.png` — seven-frame Vault Boy thumbs-up sprite sheet used in the header brand on hover and click.
 - `cover-gladiator-imperium.svg`, `cover-battle-rivals.svg`, `cover-golf-strike.svg`, `cover-baseball-home-run.svg`, `cover-golf-battle.svg`, `cover-bball-shootout.svg`, `cover-clumsy-spaceships.svg`, `cover-tower-of-color.svg`, `cover-medqueue.svg` — placeholder project covers. The source SVGs are 1200×750, but every slot renders as a 16:9 frame with `object-fit: cover`, so replacing them with 1920×1080 or 1280×720 captures needs no CSS change.
 - `shots/` — optional folder for 16:9 gallery captures used by the case-study capture reel.
 - `og-card.png` — 1200×630 social sharing card (referenced by the Open Graph/Twitter tags).
@@ -217,7 +217,7 @@ gamedev-site/
     │   ├── favicon.ico
     │   ├── og-card.png
     │   ├── shots/          # optional 16:9 case-study captures
-    │   └── vaultboy.png
+    │   └── vaultboy-thumbsup.png
     └── js/
         └── main.js
 ```
