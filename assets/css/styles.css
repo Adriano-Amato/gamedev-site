@@ -500,8 +500,17 @@ code {
 .brand-mark {
   width: 30px;
   height: 30px;
-  object-fit: cover;
   transition: transform 0.4s var(--ease);
+}
+
+.brand-mark--vaultboy {
+  display: block;
+  width: 32px;
+  height: 32px;
+  background-image: url("../img/vaultboy-thumbsup.png");
+  background-repeat: no-repeat;
+  background-size: 700% 100%;
+  background-position: var(--vault-boy-shift, 0) 0;
 }
 
 .brand:hover .brand-frame {
@@ -3266,6 +3275,10 @@ code {
   .js .reveal {
     opacity: 1;
     transform: none;
+  }
+
+  .brand-mark--vaultboy {
+    --vault-boy-shift: -192px !important;
   }
 
   .marquee-track {

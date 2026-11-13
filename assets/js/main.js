@@ -260,7 +260,58 @@
   /* --------------------------- Brand animation --------------------------- */
   const brand = $(".brand");
   if (brand) {
+    const brandMark = $(".brand-mark--vaultboy", brand);
+    const frameCount = 7;
+    const frameDuration = 100;
+    let frameTimer = 0;
+    let frame = 0;
+
+    const setFrame = (index) => {
+      frame = Math.min(Math.max(index, 0), frameCount - 1);
+      if (brandMark) {
+        const frameWidth = brandMark.offsetWidth || 32;
+        brandMark.style.setProperty("--vault-boy-shift", `${frame * -frameWidth}px`);
+      }
+    };
+
+    const stopFrames = () => {
+      if (!frameTimer) return;
+      window.clearInterval(frameTimer);
+      frameTimer = 0;
+    };
+
+    const playFrames = () => {
+      if (!brandMark) return;
+      if (reduceMotion.matches) {
+        setFrame(frameCount - 1);
+        return;
+      }
+
+      stopFrames();
+      setFrame(0);
+      frameTimer = window.setInterval(() => {
+        if (frame >= frameCount - 1) {
+          stopFrames();
+          return;
+        }
+        setFrame(frame + 1);
+      }, frameDuration);
+    };
+
+    const resetFrames = () => {
+      if (!brandMark || reduceMotion.matches) return;
+      if (brand.matches(":hover") || brand.contains(document.activeElement)) return;
+      stopFrames();
+      setFrame(0);
+    };
+
+    brand.addEventListener("mouseenter", playFrames);
+    brand.addEventListener("focusin", playFrames);
+    brand.addEventListener("mouseleave", resetFrames);
+    brand.addEventListener("focusout", resetFrames);
+
     brand.addEventListener("click", () => {
+      playFrames();
       if (reduceMotion.matches) return;
       brand.classList.remove("is-boop");
       void brand.offsetWidth;
