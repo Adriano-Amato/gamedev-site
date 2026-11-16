@@ -641,6 +641,90 @@ code {
   flex: none;
 }
 
+/* Master sound switch: persisted in localStorage, never starts audio on load. */
+html:not(.js) .sound-toggle {
+  display: none;
+}
+
+.sound-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  background: rgba(77, 255, 136, 0.03);
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--muted);
+  cursor: pointer;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%);
+  transition:
+    color 0.25s var(--ease),
+    border-color 0.25s var(--ease),
+    background-color 0.25s var(--ease),
+    box-shadow 0.25s var(--ease);
+}
+
+.sound-toggle:hover,
+.sound-toggle:focus-visible {
+  color: var(--accent-bright);
+  border-color: rgba(77, 255, 136, 0.55);
+  background: var(--accent-soft);
+}
+
+.sound-toggle[aria-pressed="true"] {
+  color: var(--accent);
+  border-color: rgba(77, 255, 136, 0.42);
+  box-shadow: inset 0 0 14px rgba(77, 255, 136, 0.07);
+}
+
+.sound-toggle[aria-pressed="false"] {
+  color: var(--muted-2);
+}
+
+.sound-toggle-icon {
+  display: block;
+  width: 14px;
+  height: 14px;
+  flex: none;
+  overflow: visible;
+}
+
+.sound-toggle[aria-pressed="true"] .sound-toggle-icon--off,
+.sound-toggle[aria-pressed="false"] .sound-toggle-icon--on {
+  display: none;
+}
+
+.sound-toggle-state {
+  font-size: 7px;
+  color: var(--accent);
+}
+
+.sound-toggle[aria-pressed="false"] .sound-toggle-state {
+  color: var(--muted-2);
+}
+
+.sound-toggle.is-nudge {
+  animation: soundNudge 0.42s var(--ease) 2;
+}
+
+@keyframes soundNudge {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  35% {
+    transform: translateY(-2px);
+  }
+  70% {
+    transform: translateY(1px);
+  }
+}
+
 .nav-toggle {
   display: none;
   position: relative;
@@ -3032,6 +3116,10 @@ code {
   .header-hire {
     display: none;
   }
+
+  .sound-toggle {
+    height: 32px;
+  }
 }
 
 @media (max-width: 760px) {
@@ -3124,6 +3212,18 @@ code {
   }
 
   .brand-role {
+    display: none;
+  }
+
+  .sound-toggle {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .sound-toggle-label,
+  .sound-toggle-state {
     display: none;
   }
 

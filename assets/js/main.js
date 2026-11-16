@@ -11,6 +11,422 @@
   const contactEmail =
     $("[data-copy-email]")?.dataset.copyEmail || "adrianoamato23@gmail.com";
 
+  /* -------------------------------- Sound -------------------------------- */
+  /* Every cue except the radio broadcasts is synthesized with WebAudio, so
+     the page adds no audio files.
+
+     Rules:
+     - the AudioContext is only created or resumed from a real gesture;
+     - the master switch persists in localStorage;
+     - muting stops anything already running and never restarts it silently. */
+  const sound = (() => {
+    const STORAGE_KEY = "aa-sound-enabled";
+    const AudioContextCtor =
+      window.AudioContext || window.webkitAudioContext;
+    const listeners = new Set();
+
+    let enabled = true;
+    let ctx = null;
+    let master = null;
+    let noiseBuffer = null;
+    let hoverNote = 0;
+    let ambient = null;
+    let geigerTimer = 0;
+    let geigerDue = 0;
+    let geigerActive = false;
+    let geigerIntensity = 0;
+
+    try {
+      const stored = window.localStorage.getItem(STORAGE_KEY);
+      if (stored === "0") enabled = false;
+    } catch {
+      /* Private browsing can reject storage access. */
+    }
+
+    const clamp01 = (value) => Math.min(Math.max(value, 0), 1);
+
+    const ensureContext = () => {
+      if (!AudioContextCtor) return null;
+
+      if (!ctx) {
+        try {
+          ctx = new AudioContextCtor();
+        } catch {
+          return null;
+        }
+
+        master = ctx.createGain();
+        master.gain.value = enabled ? 1 : 0;
+
+        /* A gentle limiter keeps layered cues from clipping. */
+        const compressor = ctx.createDynamicsCompressor();
+        compressor.threshold.value = -20;
+        compressor.knee.value = 16;
+        compressor.ratio.value = 4;
+        compressor.attack.value = 0.003;
+        compressor.release.value = 0.25;
+
+        master.connect(compressor);
+        compressor.connect(ctx.destination);
+      }
+
+      if (ctx.state === "suspended") ctx.resume().catch(() => {});
+      return ctx;
+    };
+
+    const getNoiseBuffer = () => {
+      if (!ctx) return null;
+      if (!noiseBuffer) {
+        const length = Math.floor(ctx.sampleRate * 1.5);
+        noiseBuffer = ctx.createBuffer(1, length, ctx.sampleRate);
+        const data = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < length; i += 1) {
+          data[i] = Math.random() * 2 - 1;
+        }
+      }
+      return noiseBuffer;
+    };
+
+    const tone = ({
+      freq,
+      endFreq = freq,
+      duration = 0.05,
+      type = "sine",
+      volume = 0.02,
+      delay = 0,
+    }) => {
+      if (!enabled || !ctx || !master) return;
+
+      const start = ctx.currentTime + delay;
+      const oscillator = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      oscillator.type = type;
+      oscillator.frequency.setValueAtTime(Math.max(freq, 1), start);
+      if (endFreq !== freq) {
+        oscillator.frequency.exponentialRampToValueAtTime(
+          Math.max(endFreq, 1),
+          start + duration
+        );
+      }
+
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(
+        Math.max(volume, 0.0002),
+        start + 0.004
+      );
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+
+      oscillator.connect(gain);
+      gain.connect(master);
+      oscillator.start(start);
+      oscillator.stop(start + duration + 0.02);
+    };
+
+    const noiseBurst = ({
+      duration = 0.02,
+      volume = 0.03,
+      frequency = 1400,
+      type = "bandpass",
+      q = 0.8,
+    }) => {
+      if (!enabled || !ctx || !master) return;
+
+      const buffer = getNoiseBuffer();
+      if (!buffer) return;
+
+      const now = ctx.currentTime;
+      const source = ctx.createBufferSource();
+      const filter = ctx.createBiquadFilter();
+      const gain = ctx.createGain();
+
+      source.buffer = buffer;
+      filter.type = type;
+      filter.frequency.value = frequency;
+      filter.Q.value = q;
+
+      gain.gain.setValueAtTime(Math.max(volume, 0.0002), now);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+      source.connect(filter);
+      filter.connect(gain);
+      gain.connect(master);
+
+      const offset = Math.random() * Math.max(buffer.duration - duration, 0);
+      source.start(now, offset, duration + 0.01);
+    };
+
+    const playHover = () => {
+      if (!enabled || !ctx) return;
+      const notes = [1046.5, 1174.7, 1318.5];
+      const freq = notes[hoverNote % notes.length];
+      hoverNote += 1;
+      tone({ freq, duration: 0.03, type: "sine", volume: 0.022 });
+    };
+
+    const playClick = () => {
+      if (!enabled || !ctx) return;
+      tone({
+        freq: 205,
+        endFreq: 132,
+        duration: 0.045,
+        type: "square",
+        volume: 0.032,
+      });
+      noiseBurst({
+        duration: 0.018,
+        volume: 0.028,
+        frequency: 1350,
+        type: "bandpass",
+        q: 0.9,
+      });
+    };
+
+    const playTab = () => {
+      if (!enabled || !ctx) return;
+      tone({
+        freq: 560,
+        endFreq: 840,
+        duration: 0.055,
+        type: "triangle",
+        volume: 0.028,
+      });
+      tone({
+        freq: 1120,
+        duration: 0.035,
+        type: "sine",
+        volume: 0.018,
+        delay: 0.06,
+      });
+    };
+
+    const playGeigerClick = () => {
+      if (!enabled || !ctx) return;
+      noiseBurst({
+        duration: 0.012,
+        volume: 0.06,
+        frequency: 1900,
+        type: "highpass",
+        q: 0.7,
+      });
+      tone({
+        freq: 2100,
+        endFreq: 640,
+        duration: 0.022,
+        type: "triangle",
+        volume: 0.014,
+      });
+    };
+
+    const geigerInterval = () => 780 - geigerIntensity * 720;
+
+    const scheduleGeiger = () => {
+      const wait = Math.max(
+        45,
+        geigerInterval() * (0.68 + Math.random() * 0.64)
+      );
+      geigerDue = performance.now() + wait;
+      window.clearTimeout(geigerTimer);
+      geigerTimer = window.setTimeout(geigerTick, wait);
+    };
+
+    const geigerTick = () => {
+      geigerTimer = 0;
+      if (!enabled || !ctx) {
+        geigerActive = false;
+        return;
+      }
+      playGeigerClick();
+      scheduleGeiger();
+    };
+
+    const geiger = (intensity) => {
+      if (!enabled || !ctx) return;
+
+      geigerIntensity = clamp01(intensity);
+
+      if (!geigerActive) {
+        geigerActive = true;
+        playGeigerClick();
+        scheduleGeiger();
+        return;
+      }
+
+      /* When the pointer moves much closer, pull the next click forward. */
+      const target = geigerInterval();
+      if (geigerDue - performance.now() > target * 1.5) {
+        scheduleGeiger();
+      }
+    };
+
+    const stopGeiger = () => {
+      geigerActive = false;
+      geigerIntensity = 0;
+      geigerDue = 0;
+      if (geigerTimer) {
+        window.clearTimeout(geigerTimer);
+        geigerTimer = 0;
+      }
+    };
+
+    const startAmbient = () => {
+      if (!enabled || !ctx || ambient) return;
+
+      const buffer = getNoiseBuffer();
+      if (!buffer) return;
+
+      const now = ctx.currentTime;
+      const bus = ctx.createGain();
+      bus.gain.setValueAtTime(0.0001, now);
+      bus.gain.exponentialRampToValueAtTime(0.6, now + 0.7);
+      bus.connect(master);
+
+      const hiss = ctx.createBufferSource();
+      hiss.buffer = buffer;
+      hiss.loop = true;
+
+      const hissFilter = ctx.createBiquadFilter();
+      hissFilter.type = "bandpass";
+      hissFilter.frequency.value = 1250;
+      hissFilter.Q.value = 0.55;
+
+      const hissGain = ctx.createGain();
+      hissGain.gain.value = 0.028;
+
+      hiss.connect(hissFilter);
+      hissFilter.connect(hissGain);
+      hissGain.connect(bus);
+
+      const hum = ctx.createOscillator();
+      hum.type = "sine";
+      hum.frequency.value = 58;
+
+      const humGain = ctx.createGain();
+      humGain.gain.value = 0.012;
+
+      hum.connect(humGain);
+      humGain.connect(bus);
+
+      const humHarmonic = ctx.createOscillator();
+      humHarmonic.type = "triangle";
+      humHarmonic.frequency.value = 116;
+
+      const harmonicGain = ctx.createGain();
+      harmonicGain.gain.value = 0.004;
+
+      humHarmonic.connect(harmonicGain);
+      harmonicGain.connect(bus);
+
+      /* Slow wobble on the hiss so the static does not read as a flat loop. */
+      const lfo = ctx.createOscillator();
+      lfo.type = "sine";
+      lfo.frequency.value = 0.23;
+
+      const lfoGain = ctx.createGain();
+      lfoGain.gain.value = 0.006;
+
+      lfo.connect(lfoGain);
+      lfoGain.connect(hissGain.gain);
+
+      hiss.start(now);
+      hum.start(now);
+      humHarmonic.start(now);
+      lfo.start(now);
+
+      ambient = {
+        bus,
+        sources: [hiss, hum, humHarmonic, lfo],
+      };
+    };
+
+    const stopAmbient = (fade = 0.5) => {
+      if (!ambient || !ctx) return;
+
+      const node = ambient;
+      ambient = null;
+      const now = ctx.currentTime;
+
+      node.bus.gain.cancelScheduledValues(now);
+      node.bus.gain.setValueAtTime(
+        Math.max(node.bus.gain.value, 0.0001),
+        now
+      );
+      node.bus.gain.exponentialRampToValueAtTime(0.0001, now + fade);
+
+      node.sources.forEach((source) => {
+        try {
+          source.stop(now + fade + 0.05);
+        } catch {
+          /* The node may already have stopped. */
+        }
+      });
+    };
+
+    const setEnabled = (next) => {
+      const value = Boolean(next);
+      if (value === enabled) return;
+      enabled = value;
+
+      try {
+        window.localStorage.setItem(STORAGE_KEY, enabled ? "1" : "0");
+      } catch {
+        /* Preference still applies for this page view. */
+      }
+
+      if (enabled) {
+        const context = ensureContext();
+        if (master && context) {
+          const now = context.currentTime;
+          master.gain.cancelScheduledValues(now);
+          master.gain.setTargetAtTime(1, now, 0.02);
+        }
+        playTab();
+      } else {
+        stopGeiger();
+        stopAmbient(0.2);
+        if (ctx && master) {
+          const now = ctx.currentTime;
+          master.gain.cancelScheduledValues(now);
+          master.gain.setTargetAtTime(0, now, 0.02);
+        }
+      }
+
+      listeners.forEach((listener) => {
+        try {
+          listener(enabled);
+        } catch {
+          /* A broken listener must not stop the others. */
+        }
+      });
+    };
+
+    const onChange = (listener) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    };
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) stopGeiger();
+    });
+
+    return {
+      isEnabled: () => enabled,
+      setEnabled,
+      toggle: () => setEnabled(!enabled),
+      onChange,
+      unlock: () => {
+        if (enabled) ensureContext();
+      },
+      hover: playHover,
+      click: playClick,
+      tab: playTab,
+      geiger,
+      geigerStop: stopGeiger,
+      ambientStart: startAmbient,
+      ambientStop: stopAmbient,
+    };
+  })();
+
   /* ------------------------------ Vault boot ----------------------------- */
   const bootOverlay = $("[data-boot]");
 
@@ -41,6 +457,184 @@
       window.addEventListener("pagehide", endBoot, { once: true });
       bootOverlay.addEventListener("pointerdown", endBoot, { once: true });
     }
+  }
+
+  /* --------------------------- Sound controls ---------------------------- */
+  const soundToggle = $("[data-sound-toggle]");
+
+  if (soundToggle) {
+    const soundState = $("[data-sound-state]", soundToggle);
+
+    const syncSoundToggle = (enabled) => {
+      soundToggle.setAttribute("aria-pressed", String(enabled));
+      soundToggle.setAttribute(
+        "aria-label",
+        enabled ? "Mute sound" : "Enable sound"
+      );
+      soundToggle.title = enabled
+        ? "Sound on — click to mute (M)"
+        : "Sound off — click to enable (M)";
+      if (soundState) soundState.textContent = enabled ? "on" : "off";
+    };
+
+    syncSoundToggle(sound.isEnabled());
+    soundToggle.addEventListener("click", () => sound.toggle());
+    sound.onChange(syncSoundToggle);
+  }
+
+  const isTypingTarget = (target) =>
+    target instanceof HTMLElement &&
+    (target.isContentEditable ||
+      /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
+
+  const unlockSound = () => sound.unlock();
+  document.addEventListener("pointerdown", unlockSound, {
+    passive: true,
+    capture: true,
+  });
+  document.addEventListener("keydown", unlockSound, { capture: true });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) {
+      return;
+    }
+    if (event.key.toLowerCase() !== "m" || isTypingTarget(event.target)) {
+      return;
+    }
+    event.preventDefault();
+    sound.toggle();
+  });
+
+  /* Short UI cues. Hover is deduplicated by the nearest interactive ancestor,
+     so moving across nested spans only fires one blip. */
+  const uiSelector =
+    'a[href], button:not([disabled]), summary, [role="tab"], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), label';
+  const uiTarget = (target) =>
+    target instanceof Element ? target.closest(uiSelector) : null;
+
+  let hoverTarget = null;
+
+  if (window.matchMedia("(hover: hover)").matches) {
+    document.addEventListener(
+      "pointerover",
+      (event) => {
+        if (
+          event.pointerType &&
+          event.pointerType !== "mouse" &&
+          event.pointerType !== "pen"
+        ) {
+          return;
+        }
+
+        const target = uiTarget(event.target);
+        if (!target || target === hoverTarget) return;
+        hoverTarget = target;
+
+        if (target.closest("[data-boot]")) return;
+
+        sound.hover();
+      },
+      { passive: true }
+    );
+
+    document.addEventListener(
+      "pointerout",
+      (event) => {
+        if (!hoverTarget) return;
+        if (!event.relatedTarget || !hoverTarget.contains(event.relatedTarget)) {
+          hoverTarget = null;
+        }
+      },
+      { passive: true }
+    );
+  }
+
+  document.addEventListener("click", (event) => {
+    const target = uiTarget(event.target);
+    if (!target || target.closest("[data-sound-toggle]")) return;
+
+    if (target.closest("[role='tab'], .pip-tab")) {
+      sound.tab();
+    } else {
+      sound.click();
+    }
+  });
+
+  /* Geiger counter: the closer the pointer to the RAD meter, the faster the
+     clicks. It rests after a couple of seconds without movement, and stops
+     while scrolling, during the boot, or with a dialog open. */
+  const radMeter = $("[data-rad-meter]");
+
+  if (radMeter) {
+    let geigerLastMove = 0;
+    let geigerHoldTimer = 0;
+
+    const measureGeiger = (event) => {
+      if (event.pointerType === "touch") return;
+
+      if (!sound.isEnabled()) {
+        sound.geigerStop();
+        return;
+      }
+
+      if (
+        document.documentElement.classList.contains("is-booting") ||
+        document.body.classList.contains("is-modal-open")
+      ) {
+        sound.geigerStop();
+        return;
+      }
+
+      const rect = radMeter.getBoundingClientRect();
+      if (!rect.width || !rect.height) {
+        sound.geigerStop();
+        return;
+      }
+
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
+      const distance = Math.hypot(
+        event.clientX - centerX,
+        event.clientY - centerY
+      );
+      const radius = Math.min(
+        400,
+        Math.max(190, Math.min(window.innerWidth, window.innerHeight) * 0.42)
+      );
+
+      if (distance >= radius) {
+        sound.geigerStop();
+        return;
+      }
+
+      const intensity = Math.pow(1 - distance / radius, 1.35);
+      sound.geiger(intensity);
+
+      geigerLastMove = performance.now();
+      window.clearTimeout(geigerHoldTimer);
+      geigerHoldTimer = window.setTimeout(() => {
+        if (performance.now() - geigerLastMove >= 2400) {
+          sound.geigerStop();
+        }
+      }, 2400);
+    };
+
+    window.addEventListener("pointermove", measureGeiger, { passive: true });
+    window.addEventListener(
+      "pointerdown",
+      (event) => {
+        if (event.pointerType !== "touch") measureGeiger(event);
+      },
+      { passive: true }
+    );
+    window.addEventListener("scroll", () => sound.geigerStop(), {
+      passive: true,
+    });
+    window.addEventListener("pointerout", (event) => {
+      if (!event.relatedTarget) sound.geigerStop();
+    });
+    window.addEventListener("blur", () => sound.geigerStop());
+    window.addEventListener("pagehide", () => sound.geigerStop());
   }
 
   /* ----------------------------- Footer year ----------------------------- */
@@ -236,6 +830,8 @@
     const pipTabs = $$("[role='tab']", pipTablist);
 
     const activatePipTab = (tab, moveFocus = false) => {
+      sound.geigerStop();
+
       pipTabs.forEach((item) => {
         const selected = item === tab;
         const panel = document.getElementById(item.getAttribute("aria-controls"));
@@ -270,6 +866,7 @@
 
         if (nextIndex === null) return;
         event.preventDefault();
+        sound.tab();
         activatePipTab(pipTabs[nextIndex], true);
       });
     });
@@ -374,6 +971,10 @@
 
     const updateRadioReadout = () => {
       if (!radioNow) return;
+      if (!sound.isEnabled()) {
+        radioNow.textContent = `AUDIO MUTED // ${stationName()}`;
+        return;
+      }
       radioNow.textContent = radioOn
         ? `NOW PLAYING // ${stationName()}`
         : `RADIO OFFLINE // ${stationName()}`;
@@ -454,6 +1055,7 @@
 
     const failRadio = () => {
       radioOn = false;
+      sound.ambientStop(0.35);
       syncRadioUi();
 
       if (radioAudio?.error && radioNow) {
@@ -473,10 +1075,24 @@
     };
 
     const startRadio = () => {
+      if (!sound.isEnabled()) {
+        if (radioNow) {
+          radioNow.textContent = "AUDIO MUTED // ENABLE SFX IN THE HEADER";
+        }
+        if (soundToggle) {
+          soundToggle.classList.remove("is-nudge");
+          void soundToggle.offsetWidth;
+          soundToggle.classList.add("is-nudge");
+          window.setTimeout(() => soundToggle.classList.remove("is-nudge"), 900);
+        }
+        return;
+      }
+
       if (!tuneRadio()) return;
 
       const attempt = ++radioAttempt;
       radioOn = true;
+      sound.ambientStart();
       syncRadioUi();
 
       if (radioNow) {
@@ -505,6 +1121,7 @@
       radioAttempt += 1;
       resetTransition();
       radioAudio?.pause();
+      sound.ambientStop(0.45);
       radioOn = false;
       syncRadioUi();
     };
@@ -546,6 +1163,14 @@
           updateRadioReadout();
         }
       });
+    });
+
+    sound.onChange((enabled) => {
+      if (!enabled && radioOn) {
+        stopRadio();
+        return;
+      }
+      updateRadioReadout();
     });
 
     updateRadioReadout();
@@ -1307,6 +1932,7 @@ void OnPathComplete(Path p)
 
       fillDialog(project);
       lastTrigger = trigger || null;
+      sound.geigerStop();
       dialog.showModal();
       document.body.classList.add("is-modal-open");
 
