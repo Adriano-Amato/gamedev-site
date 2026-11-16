@@ -2,7 +2,7 @@
 
 A one-page portfolio for **Adriano Amato**, a game developer based in Ascea, Campania (Italy). Hand-written HTML, CSS, and vanilla JavaScript — no framework, no build step, no package manager.
 
-The page includes a Termlink password-cracker intro with the answer buried in a full-screen memory dump, replaying on every load, a Pip-Boy terminal-themed hero with a live system bar, an operator card with segmented engine meters plus HP/RAD/AP readouts, nine filterable work entries in 16:9 media frames, keyboard-accessible case-study dialogs with optional screenshot reels and source excerpts, scroll-spy navigation, a terminal-style devlog, a S.P.E.C.I.A.L. sheet in the resident file, and a copy-to-clipboard contact action.
+The page includes a Termlink password-cracker intro with the answer buried in a full-screen memory dump, replaying on every load, a Pip-Boy terminal-themed hero with a live system bar, an operator card with segmented engine meters plus HP/RAD/AP readouts, nine filterable work entries in 16:9 media frames, keyboard-accessible case-study dialogs with optional screenshot reels and source excerpts, scroll-spy navigation, a terminal-style devlog, a S.P.E.C.I.A.L. sheet in the resident file, a persisted master sound switch with synthesized UI and Geiger cues, and a copy-to-clipboard contact action.
 
 ![Portfolio social preview](assets/img/og-card.png)
 
@@ -137,6 +137,8 @@ The theme is a Pip-Boy terminal: near-black green surfaces, phosphor-green prima
 
 Deeper terminal details sit in section 21 of the stylesheet: the boot sequence (`.boot`), HP/RAD/AP vitals (`.vitals`), the S.P.E.C.I.A.L. sheet (`.special`), and the stencilled Vault-Tec labels (`.vault-tag`, `.contact-form`). The boot is a Termlink password-cracker screen: the inline script in `<head>` injects the CRT shell, `main.js` fills the whole tube with memory blocks and hides the candidate words in the random glyphs, and a short timeline highlights two wrong guesses, burns the attempt fuses, selects `RENDER`, plays `assets/audio/Fallout - Terminal Hack Success Sound.mp3`, clears the dump and resolves into a `WELCOME, OPERATOR` access prompt. The CRT opens on a `TERMLINK READY` standby screen: the first click or key press unlocks audio and starts the crack, while an untouched screen starts it silently after 2.2 seconds. It replays on every full page load (including reloads). Once the sequence starts, any keypress, click, or a 3.8-second timeout dismisses it.
 
+The sound layer follows the same rule. A persisted **master SFX switch** in the header (also bound to `M`) controls all audio. It starts enabled, but the WebAudio context is only created from a real gesture, so nothing autoplays on load. Hover, click and Pip-Boy tab changes get short synthesized blips; pointer proximity to the RAD meter drives a Geiger counter whose clicks get denser as you approach it; and the RADIO tab adds a synthesized hiss and mains hum under a broadcast whenever the existing radio switch is on (off by default). Muting stops any running radio or ambient layer and is remembered in `localStorage` (`aa-sound-enabled`). The Termlink success MP3 remains the boot payoff, still gated by the master switch. No new Fallout audio is bundled: every new cue is synthesized in `assets/js/main.js`, while the existing Termlink and radio MP3s stay in `assets/audio/`.
+
 The page is an unofficial fan tribute to the *Fallout* series and is not affiliated with Bethesda Softworks. That note is repeated in the footer.
 
 The palette is intentionally dark-only. Fonts load from Google Fonts with system fallbacks, so an offline or blocked request degrades gracefully. To remove the third-party request entirely, download the four font families and replace the Google Fonts `<link>` in `index.html` with local `@font-face` rules. The CRT animations and the boot sequence are disabled automatically under `prefers-reduced-motion`.
@@ -236,7 +238,8 @@ gamedev-site/
 - Mobile navigation exposes `aria-expanded`, closes on link selection and Escape, and locks background scrolling while open.
 - `prefers-reduced-motion` disables reveals, smooth scrolling, the boot sequence, and the animated hero canvas, painting a static starfield instead.
 - The boot overlay is `aria-hidden`, dismisses on any key or click, and is skipped entirely when scripts are blocked (it is only rendered when the inline script sets `is-booting`).
-- No cookies, analytics, or tracking scripts.
+- The master SFX switch exposes `aria-pressed` and a visible on/off state, is keyboard reachable, and can be toggled with `M`. Its preference is persisted; audio never starts without a gesture, and muting stops the radio and synthesized ambience.
+- No cookies, analytics, or tracking scripts. The only stored value is the sound preference in `localStorage`.
 
 Tested in current Chromium-based Edge at 320, 390, 820, 1024, 1440, and 1920 px widths. The layout uses modern CSS (custom properties, `clamp()`, `svh`) and the native dialog API; evergreen browsers are required for the full experience.
 
