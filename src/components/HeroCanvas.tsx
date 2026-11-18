@@ -1,0 +1,196 @@
+import { useEffect, useRef } from "react";
+
+interface Particle {
+  x: number;
+  y: number;
+  size: number;
+  depth: number;
+  speed: number;
+  drift: number;
+  alpha: number;
+  twinkle: number;
+  phase: number;
+  color: string;
+}
+
+const palette = [
+  "rgba(216,255,225,",
+  "rgba(77,255,136,",
+  "rgba(255,200,87,",
+  "rgba(176,255,198,",
+];
+
+const random = (min: number, max: number) => Math.random() * (max - min) + min;
+
+export function HeroCanvas() {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const context = canvas.getContext("2d");
+    if (!context) return;
+
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+    let particles: Particle[] = [];
+    let frameId: number | null = null;
+    let lastTime = 0;
+    let visible = true;
+    let pointerX = 0;
+    let pointerY = 0;
+    let targetX = 0;
+    let targetY = 0;
+    let resizeTimer = 0;
+
+    const buildParticles = () => {
+      const count = Math.min(
+        118,
+        Math.max(26, Math.round((width * height) / 14000)),
+      );
+      particles = Array.from({ length: count }, () => {
+        const depth = random(0.3, 1);
+        return {
+          x: Math.random() * width,
+          y: Math.random() * height,
+          size: depth > 0.85 ? 3 : depth > 0.62 ? 2 : 1,
+          depth,
+          speed: random(4, 15) * depth,
+          drift: random(-4, 4),
+          alpha: random(0.22, 0.72) * depth,
+          twinkle: random(0.5, 2.1),
+          phase: Math.random() * Math.PI * 2,
+          color: palette[Math.floor(Math.random() * palette.length)],
+        };
+      });
+    };
+
+    const paintStatic = () => {
+      context.clearRect(0, 0, width, height);
+      particles.forEach((particle) => {
+        context.fillStyle = `${particle.color}${particle.alpha.toFixed(3)})`;
+        context.fillRect(particle.x, particle.y, particle.size, particle.size);
+      });
+    };
+
+    const resize = () => {
+      const rect = canvas.getBoundingClientRect();
+      width = rect.width;
+      height = rect.height;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      context.setTransform(dpr, 0, 0, dpr, 0, 0);
+      buildParticles();
+      if (reduceMotion.matches) paintStatic();
+    };
+
+    const frame = (time: number) => {
+      const delta = Math.min((time - lastTime) / 1000, 0.05);
+      lastTime = time;
+
+      pointerX += (targetX - pointerX) * 0.045;
+      pointerY += (targetY - pointerY) * 0.045;
+
+      context.clearRect(0, 0, width, height);
+
+      particles.forEach((particle) => {
+        particle.y -= particle.speed * delta;
+        particle.x +=
+          Math.sin(time / 4200 + particle.phase) * particle.drift * delta;
+
+        if (particle.y < -4) {
+          particle.y = height + 4;
+          particle.x = Math.random() * width;
+        }
+        if (particle.x < -6) particle.x = width + 6;
+        else if (particle.x > width + 6) particle.x = -6;
+
+        const twinkle =
+          0.68 +
+          Math.sin((time / 950) * particle.twinkle + particle.phase) * 0.32;
+        context.fillStyle = `${particle.color}${(
+          particle.alpha * twinkle
+        ).toFixed(3)})`;
+        context.fillRect(
+          particle.x + pointerX * 14 * particle.depth,
+          particle.y + pointerY * 10 * particle.depth,
+          particle.size,
+          particle.size,
+        );
+      });
+
+      frameId = window.requestAnimationFrame(frame);
+    };
+
+    const start = () => {
+      if (frameId !== null || reduceMotion.matches) return;
+      lastTime = performance.now();
+      frameId = window.requestAnimationFrame(frame);
+    };
+
+    const stop = () => {
+      if (frameId === null) return;
+      window.cancelAnimationFrame(frameId);
+      frameId = null;
+    };
+
+    const onPointerMove = (event: PointerEvent) => {
+      if (event.pointerType === "touch") return;
+      targetX = (event.clientX / window.innerWidth - 0.5) * 2;
+      targetY = (event.clientY / window.innerHeight - 0.5) * 2;
+    };
+
+    const onVisibilityChange = () => {
+      if (document.hidden) stop();
+      else if (visible) start();
+    };
+
+    const onResize = () => {
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(resize, 150);
+    };
+
+    const onReducedMotionChange = () => {
+      stop();
+      if (reduceMotion.matches) paintStatic();
+      else start();
+    };
+
+    resize();
+    start();
+
+    const hero = canvas.closest(".hero");
+    const observer = hero
+      ? new IntersectionObserver(
+          ([entry]) => {
+            visible = entry.isIntersecting;
+            if (visible && !document.hidden) start();
+            else stop();
+          },
+          { threshold: 0 },
+        )
+      : null;
+    observer?.observe(hero as Element);
+
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+    window.addEventListener("resize", onResize);
+    reduceMotion.addEventListener("change", onReducedMotionChange);
+
+    return () => {
+      stop();
+      observer?.disconnect();
+      window.clearTimeout(resizeTimer);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("resize", onResize);
+      reduceMotion.removeEventListener("change", onReducedMotionChange);
+    };
+  }, []);
+
+  return <canvas ref={canvasRef} className="hero-canvas" data-hero-canvas aria-hidden="true" />;
+}
