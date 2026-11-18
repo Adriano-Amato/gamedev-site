@@ -1757,6 +1757,7 @@ html:not(.js) .sound-toggle {
   position: sticky;
   top: calc(var(--header-h) + 28px);
   width: 100%;
+  min-width: 0;
   max-width: 440px;
 }
 
@@ -5305,5 +5306,883 @@ html.is-slide-change .hero-inner {
 
   .vital--rad .vital-fill {
     animation: none;
+  }
+}
+
+/* ---------------------- 22. V.A.T.S. targeting mode --------------------- */
+:root {
+  --vats: #ffc857;
+  --vats-bright: #ffe6a6;
+  --vats-line: rgba(255, 200, 87, 0.36);
+  --vats-soft: rgba(255, 200, 87, 0.12);
+  --vats-dark: #140f04;
+}
+
+.sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Toolbar trigger */
+.work-toolbar-side {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px 18px;
+}
+
+.vats-toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 11px;
+  border: 1px solid var(--vats-line);
+  background:
+    linear-gradient(180deg, rgba(255, 200, 87, 0.08), transparent 70%),
+    rgba(5, 15, 8, 0.6);
+  color: var(--vats);
+  text-align: left;
+  cursor: pointer;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%);
+  transition:
+    color 0.25s var(--ease),
+    border-color 0.25s var(--ease),
+    background-color 0.25s var(--ease),
+    box-shadow 0.25s var(--ease);
+}
+
+.vats-toggle:hover {
+  border-color: var(--vats);
+  background:
+    linear-gradient(180deg, rgba(255, 200, 87, 0.14), transparent 75%),
+    rgba(8, 20, 12, 0.85);
+  box-shadow: 0 0 22px -8px rgba(255, 200, 87, 0.6);
+}
+
+.vats-toggle:focus-visible {
+  outline: 2px solid var(--vats);
+  outline-offset: 3px;
+}
+
+.vats-toggle-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid rgba(255, 200, 87, 0.35);
+  border-radius: 50%;
+  color: var(--vats);
+}
+
+.vats-toggle-icon svg {
+  width: 19px;
+  height: 19px;
+}
+
+.vats-toggle-text {
+  display: grid;
+  gap: 3px;
+  line-height: 1;
+}
+
+.vats-toggle-name {
+  font-size: 14px;
+  letter-spacing: 0.16em;
+  color: var(--text);
+}
+
+.vats-toggle-sub {
+  font-size: 6.5px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--muted-2);
+}
+
+.vats-toggle-key {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin-left: 2px;
+  border: 1px solid rgba(255, 200, 87, 0.28);
+  font-size: 8px;
+  color: var(--muted);
+}
+
+.vats-toggle.is-active {
+  border-color: var(--vats);
+  background: var(--vats);
+  color: var(--vats-dark);
+  box-shadow: 0 0 26px -7px rgba(255, 200, 87, 0.75);
+}
+
+.vats-toggle.is-active .vats-toggle-name,
+.vats-toggle.is-active .vats-toggle-sub,
+.vats-toggle.is-active .vats-toggle-key,
+.vats-toggle.is-active .vats-toggle-icon {
+  color: var(--vats-dark);
+  border-color: rgba(20, 15, 4, 0.35);
+}
+
+.is-vats .vats-toggle {
+  z-index: 74;
+}
+
+/* Keep the wrapper unpositioned and unlayered. A fixed or z-indexed box
+   would create a stacking context and trap the HUD below the raised cards. */
+.vats {
+  pointer-events: none;
+}
+
+.vats-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 65;
+  background:
+    radial-gradient(120% 100% at 50% 34%, rgba(3, 10, 6, 0.52), rgba(1, 4, 2, 0.9) 72%),
+    repeating-linear-gradient(0deg, rgba(255, 200, 87, 0.025) 0, rgba(255, 200, 87, 0.025) 1px, transparent 1px, transparent 4px);
+  -webkit-backdrop-filter: blur(3px) saturate(0.58);
+  backdrop-filter: blur(3px) saturate(0.58);
+  pointer-events: auto;
+  animation: vatsVeilIn 0.28s ease both;
+}
+
+.vats-frame {
+  position: fixed;
+  inset: 12px;
+  z-index: 74;
+  border: 1px solid rgba(255, 200, 87, 0.14);
+  background:
+    linear-gradient(var(--vats), var(--vats)) left top / 34px 1px no-repeat,
+    linear-gradient(var(--vats), var(--vats)) left top / 1px 34px no-repeat,
+    linear-gradient(var(--vats), var(--vats)) right top / 34px 1px no-repeat,
+    linear-gradient(var(--vats), var(--vats)) right top / 1px 34px no-repeat,
+    linear-gradient(var(--vats), var(--vats)) left bottom / 34px 1px no-repeat,
+    linear-gradient(var(--vats), var(--vats)) left bottom / 1px 34px no-repeat,
+    linear-gradient(var(--vats), var(--vats)) right bottom / 34px 1px no-repeat,
+    linear-gradient(var(--vats), var(--vats)) right bottom / 1px 34px no-repeat;
+  opacity: 0.7;
+  pointer-events: none;
+  animation: vatsFrameIn 0.35s ease both;
+}
+
+.vats-scan {
+  position: fixed;
+  inset: 0;
+  z-index: 75;
+  background: repeating-linear-gradient(0deg, rgba(255, 200, 87, 0.055) 0, rgba(255, 200, 87, 0.055) 1px, transparent 1px, transparent 4px);
+  opacity: 0.22;
+  pointer-events: none;
+  animation: vatsScan 7s linear infinite;
+}
+
+.is-vats .scroll-progress {
+  opacity: 0;
+}
+
+/* Targeting HUD */
+.vats-hud {
+  position: fixed;
+  left: 50%;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  z-index: 76;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  align-items: center;
+  gap: 8px 18px;
+  width: min(960px, calc(100vw - 24px));
+  padding: 12px 16px;
+  border: 1px solid var(--vats-line);
+  background: linear-gradient(180deg, rgba(10, 20, 12, 0.97), rgba(4, 10, 5, 0.99));
+  box-shadow:
+    0 24px 70px -24px rgba(0, 0, 0, 0.95),
+    inset 0 0 42px rgba(255, 200, 87, 0.035);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
+  transform: translateX(-50%);
+  pointer-events: auto;
+  animation: vatsHudIn 0.35s 0.04s var(--ease) both;
+}
+
+.vats-hud::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--vats), transparent);
+  opacity: 0.8;
+}
+
+.vats-hud-brand {
+  display: flex;
+  grid-column: 1;
+  grid-row: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.vats-hud-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--vats-line);
+  background: rgba(255, 200, 87, 0.04);
+  color: var(--vats);
+}
+
+.vats-hud-mark svg {
+  width: 26px;
+  height: 26px;
+  animation: vatsHudSpin 30s linear infinite;
+}
+
+.vats-hud-name {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  line-height: 1;
+}
+
+.vats-hud-name b {
+  font-size: 18px;
+  letter-spacing: 0.14em;
+  color: var(--vats-bright);
+  text-shadow: 0 0 14px rgba(255, 200, 87, 0.35);
+}
+
+.vats-hud-name small {
+  font-size: 6.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted-2);
+}
+
+.vats-hud-readout {
+  display: flex;
+  grid-column: 2;
+  grid-row: 1;
+  align-items: center;
+  justify-self: center;
+  gap: 16px;
+  font-size: 7.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.vats-hud-count {
+  padding: 5px 8px;
+  border: 1px solid var(--vats-line);
+  background: var(--vats-soft);
+  color: var(--vats-bright);
+}
+
+.vats-hud-ap {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+}
+
+.vats-ap-track {
+  display: inline-block;
+  width: 56px;
+  height: 6px;
+  padding: 1px;
+  border: 1px solid rgba(255, 200, 87, 0.36);
+}
+
+.vats-ap-track i {
+  display: block;
+  width: 86%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--vats), var(--vats-bright));
+  box-shadow: 0 0 8px rgba(255, 200, 87, 0.4);
+}
+
+.vats-hud-status {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  min-width: 0;
+  padding-top: 7px;
+  border-top: 1px dashed rgba(255, 200, 87, 0.18);
+  font-size: 7.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--vats-bright);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vats-exit {
+  display: inline-flex;
+  grid-column: 3;
+  grid-row: 1;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--vats-line);
+  background: rgba(255, 200, 87, 0.06);
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--vats-bright);
+  cursor: pointer;
+  transition:
+    color 0.2s var(--ease),
+    background-color 0.2s var(--ease),
+    border-color 0.2s var(--ease);
+}
+
+.vats-exit kbd {
+  padding: 2px 4px;
+  border: 1px solid rgba(255, 200, 87, 0.32);
+  background: rgba(0, 0, 0, 0.18);
+  font: inherit;
+  font-size: 7px;
+  color: var(--vats);
+}
+
+.vats-exit:hover {
+  border-color: var(--vats);
+  background: var(--vats);
+  color: var(--vats-dark);
+}
+
+.vats-exit:hover kbd {
+  border-color: rgba(20, 15, 4, 0.35);
+  color: var(--vats-dark);
+}
+
+.vats-exit:focus-visible {
+  outline: 2px solid var(--vats);
+  outline-offset: 2px;
+}
+
+/* Raised cards and targets */
+.is-vats .project {
+  z-index: 70;
+  border-color: rgba(255, 200, 87, 0.34);
+  background: var(--surface);
+  box-shadow:
+    0 24px 70px -30px rgba(0, 0, 0, 0.92),
+    0 0 0 1px rgba(255, 200, 87, 0.07);
+  cursor: crosshair;
+}
+
+.is-vats .project:hover,
+.is-vats .project:focus-within {
+  transform: none;
+  border-color: rgba(255, 200, 87, 0.58);
+  background: var(--surface);
+}
+
+.is-vats .project::before {
+  width: 100%;
+  background: linear-gradient(90deg, var(--vats), transparent);
+  opacity: 0.6;
+}
+
+.is-vats .project .project-media img,
+.is-vats .project:hover .project-media img,
+.is-vats .project:focus-within .project-media img {
+  filter: grayscale(1) sepia(1) hue-rotate(52deg) saturate(1.35) brightness(0.58) contrast(1.18);
+}
+
+.is-vats .project-cta,
+.is-vats .project:hover .project-cta,
+.is-vats .project:focus-within .project-cta {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+.is-vats .project-stage,
+.is-vats .project-type {
+  opacity: 0.35;
+}
+
+.vats-target {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: block;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: crosshair;
+}
+
+.vats-target::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 40%, rgba(255, 200, 87, 0.08), transparent 58%),
+    linear-gradient(180deg, rgba(2, 6, 3, 0.18), transparent 45%, rgba(2, 6, 3, 0.22));
+  pointer-events: none;
+  transition: box-shadow 0.25s var(--ease), background-color 0.25s var(--ease);
+}
+
+.vats-target:hover::before,
+.vats-target:focus-visible::before {
+  box-shadow: inset 0 0 0 1px rgba(255, 200, 87, 0.42);
+}
+
+.vats-target:focus-visible {
+  outline: none;
+}
+
+.vats-target.is-hit {
+  animation: vatsTargetHit 0.16s steps(2, end) 1;
+}
+
+.vats-target-part {
+  --vats-target: var(--vats);
+  position: absolute;
+  width: clamp(54px, 7vw, 88px);
+  aspect-ratio: 1;
+  color: var(--vats-target);
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 0 7px rgba(255, 200, 87, 0.22));
+  animation: vatsTargetIn 0.45s var(--ease) var(--vats-stagger, 0ms) both;
+}
+
+.vats-target-part[data-tier="high"] {
+  --vats-target: #7dffa6;
+}
+
+.vats-target-part[data-tier="mid"] {
+  --vats-target: var(--vats);
+}
+
+.vats-target-part[data-tier="low"] {
+  --vats-target: #ff8a6b;
+}
+
+.vats-target-part--head {
+  top: 32%;
+  left: 27%;
+}
+
+.vats-target-part--torso {
+  top: 61%;
+  left: 61%;
+  animation-delay: calc(var(--vats-stagger, 0ms) + 60ms);
+}
+
+.vats-reticle,
+.vats-reticle svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.vats-reticle svg {
+  overflow: visible;
+}
+
+.vats-reticle-ring {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-dasharray: 3 6;
+  transform-origin: 50px 50px;
+  animation: vatsSpin 24s linear infinite;
+  opacity: 0.85;
+}
+
+.vats-reticle-ring2 {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 0.8;
+  stroke-dasharray: 1 3.5;
+  opacity: 0.42;
+}
+
+.vats-reticle-ticks {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  opacity: 0.8;
+}
+
+.vats-reticle-dot {
+  fill: currentColor;
+}
+
+.vats-target:hover .vats-reticle-ring,
+.vats-target:focus-visible .vats-reticle-ring {
+  animation-duration: 7s;
+  opacity: 1;
+}
+
+.vats-target-part::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.vats-target:hover .vats-target-part::after,
+.vats-target:focus-visible .vats-target-part::after {
+  animation: vatsPing 1.4s ease-out infinite;
+}
+
+.vats-tag {
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 16px);
+  display: grid;
+  gap: 4px;
+  min-width: 84px;
+  padding: 5px 7px;
+  border: 1px solid rgba(255, 200, 87, 0.32);
+  border-left: 2px solid currentColor;
+  background: rgba(4, 10, 5, 0.86);
+  color: var(--text);
+  text-align: left;
+  opacity: 0.86;
+  transform: translateY(-50%);
+  pointer-events: none;
+  transition: opacity 0.2s var(--ease), background-color 0.2s var(--ease);
+}
+
+.vats-target-part--torso .vats-tag {
+  left: auto;
+  right: calc(100% + 16px);
+  border-left: 1px solid rgba(255, 200, 87, 0.32);
+  border-right: 2px solid currentColor;
+}
+
+.vats-tag::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 100%;
+  width: 16px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, currentColor);
+  opacity: 0.65;
+}
+
+.vats-target-part--torso .vats-tag::before {
+  right: auto;
+  left: 100%;
+  background: linear-gradient(90deg, currentColor, transparent);
+}
+
+.vats-target:hover .vats-tag,
+.vats-target:focus-visible .vats-tag,
+.vats-target-part:hover .vats-tag {
+  background: rgba(7, 15, 9, 0.94);
+  opacity: 1;
+}
+
+.vats-tag-part {
+  font-size: 8px;
+  letter-spacing: 0.16em;
+  color: currentColor;
+}
+
+.vats-tag-row {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+}
+
+.vats-tag-label {
+  max-width: 96px;
+  overflow: hidden;
+  font-size: 8px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vats-chance {
+  flex: none;
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  color: currentColor;
+  text-shadow: 0 0 10px currentColor;
+}
+
+.vats-lock {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  padding: 4px 6px;
+  border: 1px solid rgba(255, 200, 87, 0.28);
+  background: rgba(4, 10, 5, 0.82);
+  font-size: 6.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--vats-bright);
+  opacity: 0;
+  transform: translateY(4px);
+  pointer-events: none;
+  transition: opacity 0.2s var(--ease), transform 0.2s var(--ease);
+}
+
+.vats-target:hover .vats-lock,
+.vats-target:focus-visible .vats-lock {
+  opacity: 1;
+  transform: none;
+}
+
+.is-vats .project.is-vats-hit {
+  animation: vatsCardHit 0.16s steps(2, end) 1;
+}
+
+@keyframes vatsVeilIn {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes vatsFrameIn {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes vatsHudIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 14px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+@keyframes vatsScan {
+  to {
+    background-position: 0 120px;
+  }
+}
+
+@keyframes vatsSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes vatsHudSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes vatsTargetIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.35);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@keyframes vatsPing {
+  0% {
+    opacity: 0.5;
+    transform: scale(0.9);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+}
+
+@keyframes vatsTargetHit {
+  50% {
+    background: rgba(255, 200, 87, 0.2);
+  }
+}
+
+@keyframes vatsCardHit {
+  50% {
+    background: rgba(255, 200, 87, 0.1);
+  }
+}
+
+@media (hover: none) {
+  .vats-lock {
+    opacity: 0.7;
+    transform: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .work-toolbar-side {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .vats-toggle {
+    margin-left: auto;
+  }
+
+  .vats-hud {
+    bottom: max(8px, env(safe-area-inset-bottom));
+    grid-template-columns: minmax(0, 1fr) auto;
+    width: calc(100vw - 16px);
+    padding: 9px 11px;
+    gap: 7px 10px;
+  }
+
+  .vats-hud-brand {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .vats-hud-readout {
+    display: none;
+  }
+
+  .vats-hud-status {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    padding-top: 6px;
+    font-size: 7px;
+  }
+
+  .vats-exit {
+    grid-column: 2;
+    grid-row: 1;
+    padding: 7px 8px;
+  }
+
+  .vats-hud-name small {
+    display: none;
+  }
+
+  .vats-hud-name b {
+    font-size: 15px;
+  }
+
+  .vats-hud-mark {
+    width: 30px;
+    height: 30px;
+  }
+
+  .vats-hud-mark svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .vats-frame {
+    inset: 8px;
+  }
+
+  .vats-target-part {
+    width: clamp(48px, 15vw, 72px);
+  }
+
+  .vats-target-part--head {
+    top: 32%;
+    left: 24%;
+  }
+
+  .vats-target-part--torso {
+    top: 62%;
+    left: 64%;
+  }
+
+  .vats-tag {
+    left: calc(100% + 10px);
+    min-width: 0;
+    padding: 4px 5px;
+    gap: 2px;
+  }
+
+  .vats-target-part--torso .vats-tag {
+    right: calc(100% + 10px);
+  }
+
+  .vats-tag::before,
+  .vats-target-part--torso .vats-tag::before {
+    width: 10px;
+  }
+
+  .vats-tag-part {
+    font-size: 6.5px;
+  }
+
+  .vats-tag-label {
+    max-width: 64px;
+    font-size: 6.5px;
+  }
+
+  .vats-chance {
+    font-size: 9px;
+  }
+
+  .vats-lock {
+    display: none;
+  }
+
+  .vats-veil {
+    -webkit-backdrop-filter: blur(1.5px) saturate(0.6);
+    backdrop-filter: blur(1.5px) saturate(0.6);
+  }
+}
+
+@media (max-width: 480px) {
+  .vats-toggle-sub,
+  .vats-toggle-key {
+    display: none;
+  }
+
+  .vats-toggle {
+    padding: 7px 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vats-veil,
+  .vats-frame,
+  .vats-hud,
+  .vats-scan,
+  .vats-target,
+  .vats-target-part,
+  .vats-target-part::after,
+  .vats-reticle-ring,
+  .vats-hud-mark svg,
+  .is-vats .project.is-vats-hit {
+    animation: none !important;
+  }
+
+  .vats-scan {
+    display: none;
+  }
+
+  .vats-target-part {
+    opacity: 1;
+    transform: translate(-50%, -50%);
   }
 }
