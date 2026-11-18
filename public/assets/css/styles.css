@@ -6186,3 +6186,525 @@ html.is-slide-change .hero-inner {
     transform: translate(-50%, -50%);
   }
 }
+
+/* ---------------------- 23. Large displays (2K+) ------------------------ */
+/* The base shell stops at 1280px. On 1600px+ screens the content starts
+   growing again, up to 1760px, and display type scales with it so the page
+   keeps its density instead of becoming a small island with wide gutters. */
+@media (min-width: 1600px) {
+  :root {
+    --header-row: 80px;
+    --system-bar-h: 28px;
+  }
+
+  .container {
+    width: min(1760px, 100% - 320px);
+  }
+
+  /* Header ------------------------------------------------------------- */
+  .system-bar-inner {
+    font-size: 13px;
+  }
+
+  .header-inner {
+    gap: 40px;
+  }
+
+  .site-nav {
+    gap: clamp(24px, 1.8vw, 40px);
+  }
+
+  .nav-link {
+    font-size: 10px;
+  }
+
+  .nav-index {
+    font-size: 8px;
+  }
+
+  .brand-name {
+    font-size: 1.05rem;
+  }
+
+  .brand-role {
+    font-size: 8.5px;
+  }
+
+  .header-cta {
+    gap: 14px;
+  }
+
+  .sound-toggle {
+    height: 38px;
+    padding-inline: 12px;
+    font-size: 9px;
+  }
+
+  .header-hire {
+    padding: 12px 18px;
+    font-size: 10.5px;
+  }
+
+  /* Hero --------------------------------------------------------------- */
+  .hero-inner {
+    gap: clamp(56px, 4vw, 96px);
+  }
+
+  .hero-copy {
+    max-width: 820px;
+  }
+
+  .hero-kicker {
+    font-size: 13px;
+  }
+
+  .hero-kicker-line {
+    width: 46px;
+  }
+
+  .status-pill {
+    margin-top: 22px;
+    padding: 9px 15px;
+    font-size: 13px;
+  }
+
+  .hero-title {
+    margin-top: 26px;
+    font-size: clamp(4.9rem, 4.9vw, 6.6rem);
+  }
+
+  .hero-lead {
+    max-width: 60ch;
+    margin-top: 30px;
+    font-size: clamp(1.06rem, 0.75vw, 1.2rem);
+  }
+
+  .hero-actions {
+    gap: 12px;
+    margin-top: 36px;
+  }
+
+  .hero-actions .btn {
+    padding: 15px 24px;
+    font-size: 11px;
+  }
+
+  .hero-stats {
+    margin-top: clamp(44px, 4.4vh, 64px);
+    gap: clamp(24px, 2.4vw, 40px);
+  }
+
+  .hero-stats > div {
+    padding-top: 16px;
+  }
+
+  .hero-stats dt {
+    font-size: 9.5px;
+  }
+
+  .hero-stats dd {
+    font-size: clamp(2rem, 1.9vw, 2.4rem);
+  }
+
+  .scroll-cue .mono {
+    font-size: 8.5px;
+  }
+
+  .scroll-line {
+    height: 44px;
+  }
+
+  /* Operator card ------------------------------------------------------ */
+  .player-card {
+    max-width: 680px;
+  }
+
+  .player-bar {
+    padding: 14px 22px;
+  }
+
+  .player-bar-label {
+    font-size: 9px;
+  }
+
+  .player-online {
+    font-size: 8.5px;
+  }
+
+  .player-dots i {
+    width: 7px;
+    height: 7px;
+  }
+
+  .player-body {
+    gap: 24px;
+    padding: 26px 26px 22px;
+  }
+
+  .player-avatar {
+    width: 118px;
+    height: 118px;
+  }
+
+  .player-name {
+    font-size: 1.68rem;
+  }
+
+  .player-class {
+    font-size: 10px;
+  }
+
+  .player-location {
+    font-size: 9.5px;
+  }
+
+  .player-skills {
+    gap: 12px;
+    padding: 0 26px 24px;
+  }
+
+  .skill {
+    grid-template-columns: 116px 1fr 62px;
+    gap: 11px;
+  }
+
+  .skill-name {
+    font-size: 9px;
+  }
+
+  .skill-value {
+    font-size: 7.6px;
+  }
+
+  .player-quest {
+    margin: 0 16px 16px;
+    padding: 16px 18px 14px;
+  }
+
+  .quest-label,
+  .quest-pct {
+    font-size: 8.5px;
+  }
+
+  .quest-name {
+    font-size: 1.06rem;
+  }
+
+  .quest-name span {
+    font-size: 0.9rem;
+  }
+
+  .quest-tags li {
+    font-size: 8px;
+  }
+
+  .quest-foot {
+    font-size: 8px;
+  }
+
+  .player-foot {
+    padding: 12px 22px;
+    font-size: 8px;
+  }
+
+  .pip-tabs {
+    padding: 9px 12px 0;
+  }
+
+  .pip-tab {
+    padding: 10px 4px 9px;
+    font-size: 9px;
+  }
+
+  /* Section chrome ----------------------------------------------------- */
+  .section {
+    padding-block: clamp(124px, 6vw, 140px);
+  }
+
+  .section-head {
+    gap: 40px;
+    margin-bottom: clamp(50px, 3.2vw, 64px);
+  }
+
+  .section-head .eyebrow {
+    margin-bottom: 18px;
+  }
+
+  .eyebrow {
+    font-size: 10.5px;
+  }
+
+  .section-title {
+    font-size: clamp(3.6rem, 3.6vw, 4.6rem);
+  }
+
+  .section-aside {
+    padding-right: 18px;
+    font-size: 9px;
+  }
+
+  .marquee {
+    padding-block: 17px;
+  }
+
+  .marquee-group span {
+    font-size: 10px;
+  }
+
+  /* Work --------------------------------------------------------------- */
+  .work-grid {
+    gap: clamp(24px, 1.6vw, 34px);
+  }
+
+  .work-toolbar {
+    margin-bottom: 28px;
+  }
+
+  .filter {
+    padding: 9px 15px;
+    font-size: 10px;
+  }
+
+  .filter span {
+    font-size: 8.5px;
+  }
+
+  .filter-status {
+    font-size: 9px;
+  }
+
+  .project-body {
+    padding: 24px 26px 26px;
+  }
+
+  .project-title {
+    font-size: clamp(1.42rem, 1.05vw, 1.65rem);
+  }
+
+  .project-year {
+    font-size: 9.5px;
+  }
+
+  .project-desc {
+    max-width: 54ch;
+    margin-top: 11px;
+    font-size: 0.96rem;
+  }
+
+  .project-stage,
+  .project-type {
+    padding: 6px 9px;
+    font-size: 8.5px;
+  }
+
+  .project-cta {
+    padding: 9px 12px;
+    font-size: 8.5px;
+  }
+
+  .tags li {
+    font-size: 8.5px;
+  }
+
+  .project-meta {
+    padding-top: 18px;
+    font-size: 8.5px;
+  }
+
+  /* About -------------------------------------------------------------- */
+  .about-grid {
+    gap: clamp(84px, 4.5vw, 104px);
+  }
+
+  .about-visual {
+    max-width: 480px;
+  }
+
+  .portrait-screen img {
+    max-width: 255px;
+  }
+
+  .portrait-id {
+    font-size: 9.5px;
+  }
+
+  .portrait-stats dt {
+    font-size: 8px;
+  }
+
+  .portrait-stats dd {
+    font-size: 0.88rem;
+  }
+
+  .portrait-term {
+    font-size: 16px;
+  }
+
+  .about-copy p {
+    font-size: 1.02rem;
+  }
+
+  .about-copy .about-intro {
+    font-size: 1.22rem;
+  }
+
+  .mini-heading {
+    margin-top: 42px;
+    font-size: 9.5px;
+  }
+
+  .timeline li {
+    grid-template-columns: 64px 1fr;
+    gap: 18px;
+    padding-block: 15px;
+  }
+
+  .timeline-year {
+    font-size: 9.5px;
+  }
+
+  .timeline-title {
+    font-size: 1rem;
+  }
+
+  .timeline-desc {
+    font-size: 0.9rem;
+  }
+
+  .skill-group-label {
+    font-size: 8.5px;
+  }
+
+  /* Devlog ------------------------------------------------------------- */
+  .log summary {
+    grid-template-columns: 96px minmax(0, 1fr) auto 108px 22px;
+    gap: 24px;
+    padding: 24px;
+  }
+
+  .log-date,
+  .log-time {
+    font-size: 9.5px;
+  }
+
+  .log-title {
+    font-size: clamp(1.18rem, 0.85vw, 1.4rem);
+  }
+
+  .log-tag {
+    padding: 5px 9px;
+    font-size: 8.5px;
+  }
+
+  .log-icon {
+    width: 20px;
+    height: 20px;
+  }
+
+  .log-body {
+    max-width: 900px;
+    padding: 0 48px 34px 144px;
+  }
+
+  .log-body p {
+    font-size: 1.2rem;
+  }
+
+  /* Contact ------------------------------------------------------------ */
+  .contact-panel {
+    padding: clamp(56px, 4.6vw, 96px);
+  }
+
+  .contact-panel::after {
+    right: clamp(48px, 6vw, 120px);
+    width: clamp(240px, 16vw, 320px);
+  }
+
+  .contact-kicker {
+    font-size: 14px;
+  }
+
+  .contact-title {
+    font-size: clamp(4rem, 4vw, 5.2rem);
+  }
+
+  .contact-copy {
+    max-width: 58ch;
+    font-size: 1.04rem;
+  }
+
+  .contact-actions {
+    margin-top: 34px;
+  }
+
+  .contact-actions .btn {
+    padding: 15px 24px;
+    font-size: 11px;
+  }
+
+  .contact-meta {
+    margin-top: 48px;
+    padding-top: 24px;
+  }
+
+  .availability {
+    font-size: 9px;
+  }
+
+  .socials a {
+    font-size: 9.5px;
+  }
+
+  /* Footer ------------------------------------------------------------- */
+  .site-footer {
+    padding-block: 30px;
+  }
+
+  .footer-brand {
+    font-size: 0.88rem;
+  }
+
+  .footer-note {
+    font-size: 8.5px;
+  }
+
+  .footer-top {
+    font-size: 9px;
+  }
+
+  /* Case dialog -------------------------------------------------------- */
+  .case-dialog {
+    width: min(1240px, calc(100vw - 64px));
+  }
+
+  .case-media {
+    height: clamp(260px, 34vh, 440px);
+  }
+}
+
+/* Short large screens (1600x900, 21:9): trim hero breathing room so the
+   whole hero still fits without the scroll cue crowding the stats. */
+@media (min-width: 1600px) and (max-height: 1120px) {
+  .hero {
+    padding-top: calc(var(--header-h) + 48px);
+    padding-bottom: 56px;
+  }
+
+  .hero-lead {
+    margin-top: 24px;
+  }
+
+  .hero-actions {
+    margin-top: 28px;
+  }
+
+  .hero-stats {
+    margin-top: 34px;
+  }
+}
+
+@media (min-width: 1600px) and (max-height: 1000px) {
+  .scroll-cue {
+    display: none;
+  }
+}
