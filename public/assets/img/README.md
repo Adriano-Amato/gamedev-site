@@ -72,7 +72,7 @@ trademark intact. Studio stills are portfolio evidence, not assets to relicense.
 ## 3. Naming
 
 ```
-assets/img/
+public/assets/img/
 ├── cover-<slug>.webp          # card + dialog hero
 ├── shots/
 │   ├── <slug>-01.webp         # capture reel, first shot
@@ -80,8 +80,7 @@ assets/img/
 │   └── ...
 ```
 
-`<slug>` is exactly the `data-project` value in `index.html` and the key in the
-`projects` object in `assets/js/main.js`: `gladiator-imperium`,
+`<slug>` is exactly the `id` in `src/data/projects.ts`: `gladiator-imperium`,
 `battle-rivals`, `golf-strike`, `baseball-home-run`, `golf-battle`,
 `bball-shootout`, `clumsy-spaceships`, `tower-of-color`, `medqueue`.
 
@@ -91,40 +90,24 @@ Number shots from `01` in the order you want them to appear.
 
 ## 4. Swapping a cover
 
-A cover lives in **two** places. Update both or the card and the dialog will
-disagree.
+A cover is defined **once** in `src/data/projects.ts`; the work card and the
+case-study dialog both read the same fields.
 
-**a. The card** in `index.html` (search for the project's comment):
-
-```html
-<img src="assets/img/cover-bball-shootout.webp"
-     alt="BBall Shootout: aiming line drawn from the ball to the hoop"
-     width="1920" height="1080" loading="lazy"
-     style="--media-focus: 50% 45%">
-```
-
-- Change `src`, `alt`, and the `width`/`height` pair to the real file's pixel
-  size. The ratio hint prevents layout shift.
-- `--media-focus` is an `object-position` value. `50% 45%` keeps the middle and
-  nudges slightly above centre, which suits most game captures. Use
-  `50% 60%` to favour the lower half, `35% 50%` to favour the left, and so on.
-
-**b. The case-study entry** in `assets/js/main.js` (only the four dialog
-projects: `bball-shootout`, `clumsy-spaceships`, `tower-of-color`, `medqueue`):
-
-```js
+```ts
 image: "assets/img/cover-bball-shootout.webp",
 imageAlt: "BBall Shootout: aiming line drawn from the ball to the hoop",
 imageFocus: "50% 45%",
 ```
 
-Keep `imageAlt` identical to the card `alt` so screen reader users hear the same
-description in both places. Studio projects have no `projects` entry — update the
-card only.
-
-`alt` should describe what is happening in the shot, not repeat the title. If a
-capture is purely decorative, prefer a real description anyway; it is the only
-thing a screen reader gets.
+- Drop the file into `public/assets/img/` and point `image` at it with an
+  `assets/img/...` path relative to the page.
+- `imageAlt` should describe what is happening in the shot, not repeat the
+  title. It is the only description a screen reader gets in both places.
+- `imageFocus` is an `object-position` value. `50% 45%` keeps the middle and
+  nudges slightly above centre, which suits most game captures. Use
+  `50% 60%` to favour the lower half, `35% 50%` to favour the left, and so on.
+- The rendered `<img>` always carries a 16:9 size hint, so `width` and `height`
+  do not need editing as long as the master is 16:9.
 
 ---
 
@@ -133,7 +116,7 @@ thing a screen reader gets.
 The dialog strip is driven by the project's `gallery` array. It hides itself
 when the array is empty, so nothing breaks while you fill it in.
 
-```js
+```ts
 gallery: [
   {
     src: "assets/img/shots/bball-01.webp",
@@ -172,7 +155,7 @@ the browser downsamples cleanly. Do not create separate tiny thumbnails.
 - Check the file size before committing. A 2 MB PNG cover defeats the point of a
   static site.
 - Keep masters out of the repo. If you want to retain full-resolution originals
-  for a press kit, store them outside `assets/` or in an ignored folder.
+  for a press kit, store them outside `public/assets/` or in an ignored folder.
 - If you keep `.jpg` files instead of `.webp`, use the same names with the other
   extension and update the paths accordingly.
 
@@ -184,8 +167,7 @@ the browser downsamples cleanly. Do not create separate tiny thumbnails.
 - [ ] No letterbox bars, device frames or marketing text overlays
 - [ ] Subject survives a centre-weighted crop
 - [ ] Named `cover-<slug>.webp` or `shots/<slug>-NN.webp`
-- [ ] Card `src`, `alt`, `width`, `height` and `--media-focus` updated
-- [ ] `image`, `imageAlt`, `imageFocus` updated for the four dialog projects
+- [ ] `image`, `imageAlt` and `imageFocus` updated in `src/data/projects.ts`
 - [ ] `gallery` entries added where a reel makes sense
 - [ ] File under ~250 KB and visually sharp at card size
 - [ ] Page reloaded at 390 px and 1440 px to confirm the crop still reads
