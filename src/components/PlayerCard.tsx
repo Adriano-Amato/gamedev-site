@@ -785,7 +785,9 @@ export function PlayerCard({
               data-fast-travel
               data-map-target={marker.id}
               aria-label={`Fast travel to ${marker.label}`}
-              aria-current={activeSection === marker.id ? "true" : undefined}
+              aria-current={
+                activeSection === marker.id ? "location" : undefined
+              }
               onClick={(event) =>
                 handleFastTravel(event, marker.id, marker.label)
               }
@@ -800,7 +802,7 @@ export function PlayerCard({
             data-fast-travel
             data-map-target="top"
             aria-label="Fast travel to Ascea, back to top"
-            aria-current={activeSection === "top" ? "true" : undefined}
+            aria-current={activeSection === "top" ? "location" : undefined}
             onClick={(event) => handleFastTravel(event, "top", "Ascea")}
           >
             <span className="map-pin" aria-hidden="true" />

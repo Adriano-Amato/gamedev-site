@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import type { CSSProperties, MouseEvent as ReactMouseEvent } from "react";
 import type { Project } from "../types";
 import { sound } from "../lib/audio";
@@ -40,6 +41,13 @@ export function ProjectCard({
   const { card } = project;
   const logNumber = String(index + 1).padStart(2, "0");
   const vats = project.vats;
+  const cardRef = useRef<HTMLElement>(null);
+
+  /* Reveal-on-scroll adds is-visible imperatively. Keep the hit flash out of
+     React's className so a re-render cannot wipe that class and hide the card. */
+  useEffect(() => {
+    cardRef.current?.classList.toggle("is-vats-hit", vatsHit);
+  }, [vatsHit]);
 
   const vatsSummary = vats
     ? (["head", "torso"] as const)
@@ -67,9 +75,8 @@ export function ProjectCard({
 
   return (
     <article
-      className={`project project--${card.size} reveal${
-        vatsHit ? " is-vats-hit" : ""
-      }`}
+      ref={cardRef}
+      className={`project project--${card.size} reveal`}
       data-status={card.status}
       data-project={project.id}
       style={
