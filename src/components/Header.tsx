@@ -199,7 +199,7 @@ export function Header({ activeSection, nudgeSignal }: HeaderProps) {
               key={item.id}
               className="nav-link"
               href={`#${item.id}`}
-              aria-current={activeSection === item.id ? "true" : undefined}
+              aria-current={activeSection === item.id ? "location" : undefined}
               onClick={() => setNavOpen(false)}
             >
               <span className="nav-index mono">{item.index}</span>

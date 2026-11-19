@@ -43,7 +43,7 @@ Open <http://localhost:5173>. The Vite dev server supports hot module replacemen
 | `npm run preview` | Serve the production build locally. |
 | `npm run typecheck` | Run `tsc -b` without emitting files. |
 
-`index.html` is the Vite entry document and holds only metadata, font links, the boot-state inline script, and the mount node. The page itself is rendered by `src/main.tsx` and `src/App.tsx`.
+`index.html` is the Vite entry document and holds metadata, font links, the boot-state inline script, a static `<noscript>` overview, and the mount node. The interactive page itself is rendered by `src/main.tsx` and `src/App.tsx`.
 
 ---
 
@@ -197,14 +197,13 @@ Design tokens are at the top of `public/assets/css/styles.css`:
   --muted: #9bc9a5;
   --accent: #4dff88;
   --amber: #ffc857;
-  --font-display: "Oswald", system-ui, sans-serif;
-  --font-body: "Space Grotesk", system-ui, sans-serif;
   --font-mono: "Share Tech Mono", ui-monospace, Consolas, monospace;
-  --font-terminal: "VT323", ui-monospace, Consolas, monospace;
+  --font-display: var(--font-mono);
+  --font-body: var(--font-mono);
 }
 ```
 
-The theme is a Pip-Boy terminal: near-black green surfaces, phosphor-green primary actions, amber telemetry and caution stripes, Oswald condensed headings, VT323 terminal readouts and Share Tech Mono data. Space Grotesk still carries the body copy. Buttons and tags use clipped corners, panels use corner brackets, and the hero keeps a perspective grid floor behind the particle field. A fixed `.crt` overlay adds scanlines, a vignette and a slow rolling beam; project covers are filtered to green phosphor and return to full colour on hover. A fixed system bar and a two-pixel scroll progress line complete the in-game framing.
+The theme is a Pip-Boy terminal: near-black green surfaces, phosphor-green primary actions, amber telemetry and caution stripes, all set in Share Tech Mono. Buttons and tags use clipped corners, panels use corner brackets, and the hero keeps a perspective grid floor behind the particle field. A fixed `.crt` overlay adds scanlines, a vignette and a slow rolling beam; project covers are filtered to green phosphor and return to full colour on hover. A fixed system bar and a two-pixel scroll progress line complete the in-game framing.
 
 Deeper terminal details sit in section 21 of the stylesheet: the boot sequence (`.boot`, `.hack-*`), HP/RAD/AP vitals (`.vitals`), the S.P.E.C.I.A.L. sheet (`.special`), and the stencilled Vault-Tec labels (`.vault-tag`, `.contact-form`). V.A.T.S. styling is section 22: the amber targeting palette, dim veil, HUD, reticles, target tags and their reduced-motion fallbacks. The boot class is set by the inline script in `<head>` and the overlay is rendered by `BootOverlay.tsx`; it replays on every full page load (including reloads). The first keypress or click starts the password crack with sound; if nobody interacts, the sequence starts silently after 2.2 seconds. Any later key or click skips to the end, and the sequence dismisses itself after the password is accepted.
 
@@ -212,7 +211,7 @@ The sound layer is gesture-gated. A persisted **master SFX switch** in the heade
 
 The page is an unofficial fan tribute to the *Fallout* series and is not affiliated with Bethesda Softworks. That note is repeated in the footer.
 
-The palette is intentionally dark-only. Fonts load from Google Fonts with system fallbacks, so an offline or blocked request degrades gracefully. To remove the third-party request entirely, download the font families and replace the Google Fonts `<link>` in `index.html` with local `@font-face` rules. The CRT animations and the boot sequence are disabled automatically under `prefers-reduced-motion`.
+The palette is intentionally dark-only. Share Tech Mono loads from Google Fonts with system fallbacks, so an offline or blocked request degrades gracefully. To remove the third-party request entirely, download the font and replace the Google Fonts `<link>` in `index.html` with a local `@font-face` rule. The CRT animations and the boot sequence are disabled automatically under `prefers-reduced-motion`. When JavaScript is unavailable, the static `<noscript>` block in `index.html` still exposes the name, role, selected projects, email, and social links.
 
 ### Artwork and project media
 
@@ -340,6 +339,7 @@ gamedev-site/
 ## Accessibility and behavior notes
 
 - Semantic landmarks, a skip link, and a single `h1`.
+- In-page section links and Pip-Boy fast-travel markers use `aria-current="location"`; the case-study thumbnail reel uses `aria-current="true"` because it selects one item from a set.
 - Case-study dialogs use the native `<dialog>` element with focus trapping, Escape/backdrop close, focus restoration, and a body scroll lock.
 - The dialog capture reel is optional; when present, each thumbnail is a real button with an `aria-label`, and the active shot is exposed with `aria-current`.
 - Internal links inside the dialog close it, move focus to the target section, and update the URL hash.
