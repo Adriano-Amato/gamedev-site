@@ -29,10 +29,9 @@
   --pink: #ff7a5c;
   --glow: 0 0 18px rgba(77, 255, 136, 0.4);
 
-  --font-display: "Oswald", "Space Grotesk", "Segoe UI", system-ui, sans-serif;
-  --font-body: "Space Grotesk", "Segoe UI", system-ui, -apple-system, sans-serif;
   --font-mono: "Share Tech Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
-  --font-terminal: "VT323", "Share Tech Mono", ui-monospace, Consolas, monospace;
+  --font-display: var(--font-mono);
+  --font-body: var(--font-mono);
 
   --radius: 3px;
   --radius-lg: 6px;
@@ -45,28 +44,11 @@
 }
 
 /* ============================================================
-   Share Tech Mono — site-wide typography override
+   Share Tech Mono — hierarchy and long-form rhythm
    ============================================================ */
 
-/* 1. Point every font token at Share Tech Mono */
-:root {
-  --font-mono: "Share Tech Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
-  --font-display: var(--font-mono);
-  --font-sans: var(--font-mono);
-  --font-body: var(--font-mono);
-  --font-heading: var(--font-mono);
-}
-
-/* 2. Force it everywhere, including rules with hard-coded stacks */
-body,
-body *,
-body *::before,
-body *::after {
-  font-family: var(--font-mono);
-}
-
-/* 3. Share Tech Mono only ships a 400 weight — let hierarchy come
-      from size, colour and spacing instead of faux bold */
+/* Share Tech Mono only ships a 400 weight — let hierarchy come
+   from size, colour and spacing instead of faux bold */
 h1, h2, h3, h4, h5, h6,
 .hero-title,
 .section-title,
@@ -85,13 +67,6 @@ h1, h2, h3, h4, h5, h6,
 .case-body p,
 .log-body p {
   line-height: 1.7;
-}
-
-body * { font-family: var(--font-mono) !important; }
-
-.boot-screen,
-.boot-screen * {
-  font-family: "VT323", monospace;
 }
 
 /* ------------------------------ 2. Reset -------------------------------- */
@@ -620,17 +595,17 @@ code {
 }
 
 .nav-link:hover,
-.nav-link[aria-current="true"] {
+.nav-link[aria-current="location"] {
   color: var(--text);
 }
 
 .nav-link:hover .nav-index,
-.nav-link[aria-current="true"] .nav-index {
+.nav-link[aria-current="location"] .nav-index {
   color: var(--accent);
 }
 
 .nav-link:hover::after,
-.nav-link[aria-current="true"]::after {
+.nav-link[aria-current="location"]::after {
   transform: scaleX(1);
 }
 
@@ -3507,7 +3482,6 @@ h4 {
 }
 
 .system-bar-inner {
-  font-family: var(--font-terminal);
   font-size: 12px;
   letter-spacing: 0.07em;
 }
@@ -3517,7 +3491,6 @@ h4 {
 }
 
 .hero-kicker {
-  font-family: var(--font-terminal);
   font-size: 12px;
   letter-spacing: 0.09em;
 }
@@ -3530,31 +3503,26 @@ h4 {
 }
 
 .status-pill {
-  font-family: var(--font-terminal);
   font-size: 12px;
   letter-spacing: 0.07em;
 }
 
 .portrait-term {
-  font-family: var(--font-terminal);
   font-size: 15px;
   line-height: 1.25;
 }
 
 .contact-kicker {
-  font-family: var(--font-terminal);
   font-size: 13px;
   letter-spacing: 0.06em;
 }
 
 .log-terminal-bar {
-  font-family: var(--font-terminal);
   font-size: 13px;
   letter-spacing: 0.05em;
 }
 
 .log-body p {
-  font-family: var(--font-terminal);
   font-size: 1.14rem;
   line-height: 1.55;
   letter-spacing: 0.01em;
@@ -3566,7 +3534,6 @@ h4 {
 }
 
 .log-body code {
-  font-family: var(--font-terminal);
   font-size: 1em;
   background: rgba(77, 255, 136, 0.1);
   color: var(--accent-bright);
@@ -4123,21 +4090,21 @@ h4 {
   background: var(--accent-soft);
 }
 
-.map-marker[aria-current="true"] {
+.map-marker[aria-current="location"] {
   color: var(--accent);
 }
 
-.map-marker[aria-current="true"] .map-label {
+.map-marker[aria-current="location"] .map-label {
   border-color: var(--line-strong);
   background: var(--accent-soft);
 }
 
 .map-marker--home,
-.map-marker--home[aria-current="true"] {
+.map-marker--home[aria-current="location"] {
   color: var(--amber);
 }
 
-.map-marker--home[aria-current="true"] .map-label {
+.map-marker--home[aria-current="location"] .map-label {
   border-color: rgba(255, 200, 87, 0.4);
   background: var(--amber-soft);
 }
@@ -4601,7 +4568,6 @@ html {
   background:
     radial-gradient(58% 48% at 50% 45%, rgba(77, 255, 136, 0.08), transparent 72%),
     radial-gradient(120% 120% at 50% 50%, #071009 0%, #030805 58%, #010302 100%);
-  font-family: var(--font-terminal);
   font-size: clamp(0.95rem, 1.8vw, 1.5rem);
   line-height: 1.45;
   letter-spacing: 0.04em;
@@ -5201,7 +5167,6 @@ html.is-slide-change .hero-inner {
   margin-top: 14px;
   padding-left: 12px;
   border-left: 2px solid rgba(255, 200, 87, 0.55);
-  font-family: var(--font-terminal);
   font-size: 1rem;
   line-height: 1.35;
   color: var(--muted);
@@ -6706,5 +6671,308 @@ html.is-slide-change .hero-inner {
 @media (min-width: 1600px) and (max-height: 1000px) {
   .scroll-cue {
     display: none;
+  }
+}
+
+/* ---------------------- 24. No-JS fallback ------------------------------ */
+.nojs {
+  min-height: 100svh;
+  padding-block: clamp(48px, 9vw, 112px);
+}
+
+.nojs-inner {
+  max-width: 780px;
+}
+
+.nojs-kicker {
+  margin-bottom: 18px;
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.nojs h1 {
+  max-width: 18ch;
+  font-size: clamp(2.6rem, 7vw, 4.6rem);
+  line-height: 0.98;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.nojs h2 {
+  margin-top: 36px;
+  margin-bottom: 12px;
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.nojs p,
+.nojs li {
+  max-width: 62ch;
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+.nojs p + p {
+  margin-top: 12px;
+}
+
+.nojs ul {
+  display: grid;
+  gap: 8px;
+  padding-left: 1.2em;
+  list-style: square;
+}
+
+.nojs strong {
+  font-weight: 400;
+  color: var(--text);
+}
+
+.nojs a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.nojs a:hover {
+  color: var(--accent-bright);
+}
+
+.nojs-note {
+  margin-top: 30px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--line-strong);
+}
+
+/* ---------------------- 25. Legibility floor ---------------------------- */
+/* Keep informational text at 11px or larger. Dense terminal chrome may sit
+   at 10px, but nothing that carries page content drops below that. */
+
+.nav-link,
+.btn,
+.btn--sm,
+.btn--lg,
+.eyebrow,
+.hero-stats dt,
+.player-bar-label,
+.player-online,
+.player-class,
+.player-location,
+.skill-name,
+.skill-value,
+.quest-label,
+.quest-pct,
+.quest-tags li,
+.quest-foot,
+.player-foot,
+.filter,
+.filter-status,
+.project-cta,
+.project-year,
+.tags li,
+.project-meta,
+.portrait-id,
+.mini-heading,
+.timeline-year,
+.skill-group-label,
+.log-date,
+.log-tag,
+.log-time,
+.availability,
+.socials a,
+.footer-top,
+.footer-legal,
+.case-subhead,
+.case-media-tag,
+.case-media-meta,
+.case-gallery-label,
+.case-thumb-label,
+.case-facts dt,
+.code-path,
+.code-lang,
+.pip-tab,
+.pip-item-note,
+.pip-timeline-desc {
+  font-size: 11px;
+}
+
+.brand-role,
+.nav-index,
+.sound-toggle,
+.sound-toggle-state,
+.scroll-cue .mono,
+.marquee-group span,
+.section-aside,
+.filter span,
+.project-stage,
+.project-type,
+.portrait-status,
+.portrait-badge,
+.portrait-stats dt,
+.footer-note,
+.pip-readout,
+.pip-block-title,
+.pip-block-meta,
+.pip-rarity,
+.pip-item-stats div,
+.pip-loot-rarity,
+.pip-loot-meta,
+.pip-loot-value,
+.pip-timeline-year,
+.pip-data-log-id,
+.pip-data-log-tag,
+.pip-map-head,
+.map-label,
+.pip-map-legend,
+.pip-radio-now,
+.pip-radio-sub,
+.pip-radio-toggle,
+.pip-station-freq,
+.pip-station-meta,
+.pip-station-signal,
+.pip-radio-note,
+.vital-head,
+.special-name,
+.special-value,
+.vault-tag,
+.contact-form,
+.vats-toggle-sub,
+.vats-toggle-key,
+.vats-hud-name small,
+.vats-hud-readout,
+.vats-hud-status,
+.vats-exit,
+.vats-exit kbd,
+.vats-tag-part,
+.vats-tag-label,
+.vats-lock,
+.vats-chance,
+.boot-model {
+  font-size: 10px;
+}
+
+@media (min-width: 1600px) {
+  .nav-link,
+  .btn,
+  .btn--sm,
+  .btn--lg,
+  .eyebrow,
+  .hero-stats dt,
+  .player-bar-label,
+  .player-online,
+  .player-class,
+  .player-location,
+  .skill-name,
+  .skill-value,
+  .quest-label,
+  .quest-pct,
+  .quest-tags li,
+  .quest-foot,
+  .player-foot,
+  .filter,
+  .filter-status,
+  .project-cta,
+  .project-year,
+  .tags li,
+  .project-meta,
+  .portrait-id,
+  .mini-heading,
+  .timeline-year,
+  .skill-group-label,
+  .log-date,
+  .log-tag,
+  .log-time,
+  .availability,
+  .socials a,
+  .footer-top,
+  .footer-legal,
+  .case-subhead,
+  .case-media-tag,
+  .case-media-meta,
+  .case-gallery-label,
+  .case-thumb-label,
+  .case-facts dt,
+  .code-path,
+  .code-lang,
+  .pip-tab,
+  .pip-item-note,
+  .pip-timeline-desc {
+    font-size: 12px;
+  }
+
+  .brand-role,
+  .nav-index,
+  .sound-toggle,
+  .sound-toggle-state,
+  .scroll-cue .mono,
+  .marquee-group span,
+  .section-aside,
+  .filter span,
+  .project-stage,
+  .project-type,
+  .portrait-status,
+  .portrait-badge,
+  .portrait-stats dt,
+  .footer-note,
+  .pip-readout,
+  .pip-block-title,
+  .pip-block-meta,
+  .pip-rarity,
+  .pip-item-stats div,
+  .pip-loot-rarity,
+  .pip-loot-meta,
+  .pip-loot-value,
+  .pip-timeline-year,
+  .pip-data-log-id,
+  .pip-data-log-tag,
+  .pip-map-head,
+  .map-label,
+  .pip-map-legend,
+  .pip-radio-now,
+  .pip-radio-sub,
+  .pip-radio-toggle,
+  .pip-station-freq,
+  .pip-station-meta,
+  .pip-station-signal,
+  .pip-radio-note,
+  .vital-head,
+  .special-name,
+  .special-value,
+  .vault-tag,
+  .contact-form,
+  .vats-toggle-sub,
+  .vats-toggle-key,
+  .vats-hud-name small,
+  .vats-hud-readout,
+  .vats-hud-status,
+  .vats-exit,
+  .vats-exit kbd,
+  .vats-tag-part,
+  .vats-tag-label,
+  .vats-lock,
+  .vats-chance,
+  .boot-model {
+    font-size: 11px;
+  }
+}
+
+/* The mobile drawer deliberately scales the nav up. The floor above must not
+   pull it back down. */
+@media (max-width: 900px) {
+  .nav-link {
+    font-size: 0.78rem;
+  }
+}
+
+/* Fixed body backgrounds are a known source of paint jank and broken
+   scaling on touch browsers. Keep the scroll-attached version there. */
+@media (max-width: 900px), (hover: none), (pointer: coarse) {
+  body {
+    background-attachment: scroll;
   }
 }
