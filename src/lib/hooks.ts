@@ -1,5 +1,11 @@
-import { useEffect, useSyncExternalStore, useState } from "react";
+import { useCallback, useEffect, useSyncExternalStore, useState } from "react";
 import { sound } from "./audio";
+import {
+  applyPhosphorTheme,
+  getPhosphorTheme,
+  nextPhosphorTheme,
+  type PhosphorTheme,
+} from "./theme";
 
 export function useSoundEnabled(): boolean {
   return useSyncExternalStore(
@@ -7,6 +13,20 @@ export function useSoundEnabled(): boolean {
     sound.isEnabled,
     sound.isEnabled,
   );
+}
+
+export function usePhosphorTheme(): [PhosphorTheme, () => void] {
+  const [theme, setTheme] = useState<PhosphorTheme>(getPhosphorTheme);
+
+  const cycle = useCallback(() => {
+    setTheme((current) => nextPhosphorTheme(current));
+  }, []);
+
+  useEffect(() => {
+    applyPhosphorTheme(theme);
+  }, [theme]);
+
+  return [theme, cycle];
 }
 
 export function usePrefersReducedMotion(): boolean {
