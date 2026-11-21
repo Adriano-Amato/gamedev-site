@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { PHOSPHOR_EVENT } from "../lib/theme";
 
 interface Particle {
   x: number;
@@ -13,12 +14,18 @@ interface Particle {
   color: string;
 }
 
-const palette = [
-  "rgba(216,255,225,",
-  "rgba(77,255,136,",
-  "rgba(255,200,87,",
-  "rgba(176,255,198,",
-];
+const readPalette = () => {
+  const styles = getComputedStyle(document.documentElement);
+  const channel = (token: string) =>
+    styles.getPropertyValue(token).trim().replace(/\s+/g, ",");
+
+  return [
+    `rgba(${channel("--text-rgb")},`,
+    `rgba(${channel("--accent-rgb")},`,
+    "rgba(255,200,87,",
+    `rgba(${channel("--accent-bright-rgb")},`,
+  ];
+};
 
 const random = (min: number, max: number) => Math.random() * (max - min) + min;
 
@@ -45,6 +52,7 @@ export function HeroCanvas() {
     let targetX = 0;
     let targetY = 0;
     let resizeTimer = 0;
+    let palette = readPalette();
 
     const buildParticles = () => {
       const count = Math.min(
@@ -160,6 +168,14 @@ export function HeroCanvas() {
       else start();
     };
 
+    const onThemeChange = () => {
+      palette = readPalette();
+      particles.forEach((particle) => {
+        particle.color = palette[Math.floor(Math.random() * palette.length)];
+      });
+      if (reduceMotion.matches) paintStatic();
+    };
+
     resize();
     start();
 
@@ -179,6 +195,7 @@ export function HeroCanvas() {
     document.addEventListener("visibilitychange", onVisibilityChange);
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     window.addEventListener("resize", onResize);
+    window.addEventListener(PHOSPHOR_EVENT, onThemeChange);
     reduceMotion.addEventListener("change", onReducedMotionChange);
 
     return () => {
@@ -188,6 +205,7 @@ export function HeroCanvas() {
       document.removeEventListener("visibilitychange", onVisibilityChange);
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("resize", onResize);
+      window.removeEventListener(PHOSPHOR_EVENT, onThemeChange);
       reduceMotion.removeEventListener("change", onReducedMotionChange);
     };
   }, []);

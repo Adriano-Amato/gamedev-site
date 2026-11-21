@@ -721,8 +721,16 @@ export function PlayerCard({
                 />
               </pattern>
               <radialGradient id="pipMapGlow" cx="50%" cy="50%" r="70%">
-                <stop offset="0%" stopColor="#4dff88" stopOpacity="0.07" />
-                <stop offset="100%" stopColor="#4dff88" stopOpacity="0" />
+                <stop
+                  offset="0%"
+                  style={{ stopColor: "var(--accent)" }}
+                  stopOpacity="0.07"
+                />
+                <stop
+                  offset="100%"
+                  style={{ stopColor: "var(--accent)" }}
+                  stopOpacity="0"
+                />
               </radialGradient>
             </defs>
             <rect width="400" height="260" fill="url(#pipMapGrid)" />

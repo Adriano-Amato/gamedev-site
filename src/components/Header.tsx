@@ -8,10 +8,12 @@ import {
 import { navItems } from "../data/site";
 import { sound } from "../lib/audio";
 import {
+  usePhosphorTheme,
   usePrefersReducedMotion,
   useScrolled,
   useSoundEnabled,
 } from "../lib/hooks";
+import { nextPhosphorTheme } from "../lib/theme";
 
 interface HeaderProps {
   activeSection: string;
@@ -25,6 +27,8 @@ export function Header({ activeSection, nudgeSignal }: HeaderProps) {
   const scrolled = useScrolled();
   const soundEnabled = useSoundEnabled();
   const reducedMotion = usePrefersReducedMotion();
+  const [theme, cycleTheme] = usePhosphorTheme();
+  const nextTheme = nextPhosphorTheme(theme);
   const [navOpen, setNavOpen] = useState(false);
   const [boop, setBoop] = useState(false);
   const navRef = useRef<HTMLElement>(null);
@@ -209,6 +213,20 @@ export function Header({ activeSection, nudgeSignal }: HeaderProps) {
         </nav>
 
         <div className="header-cta">
+          <button
+            className="theme-toggle"
+            type="button"
+            data-theme-toggle
+            aria-label={`Phosphor ${theme}. Switch to ${nextTheme}.`}
+            title={`Phosphor ${theme} — click for ${nextTheme}`}
+            onClick={cycleTheme}
+          >
+            <span className="theme-toggle-dot" aria-hidden="true" />
+            <span className="theme-toggle-label mono">Phosphor</span>
+            <span className="theme-toggle-state mono" aria-live="polite">
+              {theme}
+            </span>
+          </button>
           <button
             ref={soundToggleRef}
             className="sound-toggle"
