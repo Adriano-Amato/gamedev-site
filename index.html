@@ -26,6 +26,19 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <script>
+    /* Apply the saved phosphor theme before the first paint. */
+    (function () {
+      var theme = 'green';
+      try {
+        var saved = window.localStorage.getItem('aa-phosphor-theme');
+        if (saved === 'amber' || saved === 'blue') theme = saved;
+      } catch (error) {
+        /* Private browsing can reject storage access. */
+      }
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
   <link rel="stylesheet" href="assets/css/styles.css">
   <script>
     document.documentElement.classList.add('js');
