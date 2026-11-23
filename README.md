@@ -2,7 +2,7 @@
 
 A one-page portfolio for **Adriano Amato**, a game developer based in Ascea, Campania (Italy). Built with **React 19**, **TypeScript**, and **Vite**.
 
-The page includes a RobCo boot sequence that replays on every load — a Termlink password crack that starts on the first key or click — a Pip-Boy terminal-themed hero with a live system bar, an operator card with segmented engine meters plus HP/RAD/AP readouts, nine filterable work entries in 16:9 media frames, keyboard-accessible case-study dialogs with optional screenshot reels and source excerpts, a V.A.T.S. targeting overlay that puts body-part reticles on every project and opens its dossier, scroll-spy navigation, a terminal-style devlog, a S.P.E.C.I.A.L. sheet in the resident file, a persisted master sound switch with synthesized UI cues plus recorded Termlink, V.A.T.S. and Geiger cues, a radio panel with three local broadcasts, and a copy-to-clipboard contact action.
+The page includes a RobCo boot sequence that replays on every load — a Termlink password crack that starts on the first key or click — a Pip-Boy terminal-themed hero with a live system bar, an operator card with segmented engine meters, HP/RAD/AP readouts and a career-route map with stop dossiers, nine filterable work entries in 16:9 media frames, keyboard-accessible case-study dialogs with optional screenshot reels and source excerpts, a V.A.T.S. targeting overlay that puts body-part reticles on every project and opens its dossier, scroll-spy navigation, a terminal-style devlog, a S.P.E.C.I.A.L. sheet in the resident file, a persisted master sound switch with synthesized UI cues plus recorded Termlink, V.A.T.S. and Geiger cues, a radio panel with three local broadcasts, and a copy-to-clipboard contact action.
 
 ![Portfolio social preview](public/assets/img/og-card.png)
 
@@ -95,8 +95,9 @@ Content lives in typed data modules, not in the markup. Layout components read f
 | `src/data/about.ts` | Bio, career log, loadout groups and S.P.E.C.I.A.L. values. |
 | `src/data/devlog.ts` | The seven devlog entries and their paragraph segments. |
 | `src/data/site.ts` | Contact email, navigation items, radio stations and the scroll-spy section list. |
+| `src/data/careerRoute.ts` | The five map stops: place, role, organization, period, note, pin coordinates and related case studies. |
 | `index.html` | Title, description, Open Graph/Twitter metadata, canonical URL, theme color and JSON-LD `Person`. |
-| `src/types.ts` | Shared interfaces for projects, devlog entries and radio stations. |
+| `src/types.ts` | Shared interfaces for projects, devlog entries, radio stations and the career route. |
 
 Layout and behavior are split by section:
 
@@ -105,7 +106,8 @@ Layout and behavior are split by section:
 | `src/App.tsx` | Page shell, work filter state, global shortcuts, V.A.T.S. state, case-study selection and section wiring. |
 | `src/components/Header.tsx` | System bar, brand sprite animation, navigation, mobile menu and the master SFX switch. |
 | `src/components/Hero.tsx` | Hero copy and layout. |
-| `src/components/PlayerCard.tsx` | Pip-Boy tabs, inventory, map, career data, devlog links and the Geiger proximity meter. |
+| `src/components/PlayerCard.tsx` | Pip-Boy tabs, inventory, career data, devlog links and the Geiger proximity meter. |
+| `src/components/CareerMap.tsx` | Career-route map, numbered stop pins, stop dossier and case-study links. |
 | `src/components/RadioPanel.tsx` | Station list, tuning transition and radio playback state. |
 | `src/components/Work.tsx` | Filter toolbar, V.A.T.S. toggle and the project grid. |
 | `src/components/ProjectCard.tsx` | One work card, including its V.A.T.S. target layer. |
@@ -339,7 +341,7 @@ gamedev-site/
 ## Accessibility and behavior notes
 
 - Semantic landmarks, a skip link, and a single `h1`.
-- In-page section links and Pip-Boy fast-travel markers use `aria-current="location"`; the case-study thumbnail reel uses `aria-current="true"` because it selects one item from a set.
+- In-page section links use `aria-current="location"`; the Pip-Boy career-map pins use `aria-pressed` because they select one stop's dossier, and the case-study thumbnail reel uses `aria-current="true"` because it selects one item from a set.
 - Case-study dialogs use the native `<dialog>` element with focus trapping, Escape/backdrop close, focus restoration, and a body scroll lock.
 - The dialog capture reel is optional; when present, each thumbnail is a real button with an `aria-label`, and the active shot is exposed with `aria-current`.
 - Internal links inside the dialog close it, move focus to the target section, and update the URL hash.
@@ -373,7 +375,7 @@ These are the open items that still need input from Adriano. Nothing below is si
 - [ ] **Project media** — all nine covers are still placeholder SVGs. The frames, focal points and capture-reel plumbing are finished, but the real 16:9 stills are pending. Get them from press kits, official trailers or your own builds, then follow [`public/assets/img/README.md`](public/assets/img/README.md).
 - [ ] **Portrait** — no public headshot is used. The avatar is a monogram; swap in a photo if one becomes available, and update the `alt` text.
 - [ ] **Full job history** — only three roles are public (Youbiquo, Spicy Sparks, Miniclip). Older roles are omitted rather than guessed.
-- [ ] **Education dates** — the University of Salerno degree is mentioned without dates. The 2014–2018 technical diploma is listed only as “2018, 95/100”.
+- [ ] **Education dates** — the University of Salerno degree is mentioned without dates, so the MAP dossier labels its period “DATES UNLISTED”. The 2014–2018 technical diploma is listed only as “2018, 95/100”.
 - [ ] **Personal socials** — only GitHub and LinkedIn are confirmed. No itch.io, Bluesky, X, or personal site is linked.
 - [ ] **Domain** — GitHub Pages URL is the assumed canonical. Update metadata and `og-card.png` if a custom domain is added.
 - [ ] **Notes dates** — the seven notes are undated adaptations, not a historical devlog.
