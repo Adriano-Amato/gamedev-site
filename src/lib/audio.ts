@@ -4,7 +4,7 @@
    The AudioContext is only created or resumed from a real gesture.
    ========================================================================== */
 
-type ClipName = "vats" | "vatsLock" | "geiger";
+type ClipName = "vats" | "vatsLock" | "vatsHit" | "geiger";
 type SoundListener = (enabled: boolean) => void;
 type GeigerSlice = { offset: number; duration: number };
 
@@ -47,6 +47,7 @@ const AudioContextCtor: typeof AudioContext | undefined =
 const clips: Record<ClipName, string> = {
   vats: "assets/audio/fallout-vats.mp3",
   vatsLock: "assets/audio/fallout-vats-lock.mp3",
+  vatsHit: "assets/audio/VATS-Selected.mp3",
   geiger: "assets/audio/geiger-counter-clicking.mp3",
 };
 
@@ -389,10 +390,9 @@ const playVatsLock = () => {
 };
 
 const playVatsHit = () => {
-  playClip("vatsLock", {
+  playClip("vatsHit", {
     volume: 0.9,
-    rate: 0.88,
-    channel: "vatsLock",
+    channel: "vatsHit",
   });
 };
 
