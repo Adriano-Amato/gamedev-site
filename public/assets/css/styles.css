@@ -3775,6 +3775,10 @@ h4 {
   background: rgb(var(--accent-rgb) / 0.3);
 }
 
+.pip-panel--sheet.pip-panel--map {
+  max-height: 470px;
+}
+
 .pip-readout {
   display: flex;
   align-items: baseline;
@@ -4084,13 +4088,13 @@ h4 {
   outline-offset: 1px;
 }
 
-/* Map sheet: a wasteland chart with fast-travel markers. */
+/* Map sheet: a career route across Italy with stop dossiers. */
 .pip-map-head {
   display: flex;
   justify-content: space-between;
   gap: 10px;
-  margin-bottom: 9px;
-  font-size: 6.8px;
+  margin-bottom: 7px;
+  font-size: 10px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--muted-2);
@@ -4100,9 +4104,13 @@ h4 {
   color: var(--accent);
 }
 
+.pip-map-coords {
+  white-space: nowrap;
+}
+
 .pip-map {
   position: relative;
-  aspect-ratio: 400 / 260;
+  aspect-ratio: 400 / 205;
   border: 1px solid var(--line-strong);
   background:
     radial-gradient(circle at 50% 50%, rgb(var(--accent-rgb) / 0.06), transparent 70%),
@@ -4131,68 +4139,105 @@ h4 {
   color: var(--accent);
 }
 
+.pip-map-art .map-coast {
+  fill: rgb(var(--accent-rgb) / 0.035);
+  stroke: currentColor;
+  stroke-width: 0.9;
+  stroke-linejoin: round;
+  opacity: 0.55;
+}
+
+.pip-map-art .map-coast--main {
+  stroke-width: 1;
+  opacity: 0.65;
+}
+
 .pip-map-art .map-contour {
   fill: none;
   stroke: currentColor;
   stroke-width: 0.7;
-  opacity: 0.14;
-}
-
-.pip-map-art .map-region {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 0.8;
-  stroke-dasharray: 2 6;
-  opacity: 0.11;
-}
-
-.pip-map-art .map-road {
-  fill: none;
-  stroke: var(--amber);
-  stroke-width: 1.6;
-  stroke-dasharray: 5 4;
-  opacity: 0.36;
-}
-
-.pip-map-art .map-road--minor {
-  stroke-width: 1;
-  stroke-dasharray: 3 5;
-  opacity: 0.22;
+  opacity: 0.12;
 }
 
 .pip-map-art .map-river {
   fill: none;
   stroke: var(--accent-dim);
-  stroke-width: 2;
+  stroke-width: 1.4;
+  opacity: 0.35;
+}
+
+.pip-map-art .map-region-label {
+  fill: currentColor;
+  font-family: var(--font-mono);
+  font-size: 6px;
+  letter-spacing: 1.4px;
   opacity: 0.28;
 }
 
-.pip-map-art .map-ruins {
-  fill: currentColor;
-  opacity: 0.16;
-}
-
-.pip-map-art .map-crater {
+.pip-map-art .map-route-glow {
   fill: none;
   stroke: currentColor;
-  stroke-width: 0.9;
-  opacity: 0.16;
+  stroke-width: 5;
+  stroke-linecap: round;
+  opacity: 0.1;
+}
+
+.pip-map-art .map-route-line {
+  fill: none;
+  stroke: var(--amber);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+  stroke-linecap: round;
+  opacity: 0.72;
+}
+
+.pip-map-art .map-compass,
+.pip-map-art .map-scale {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 0.8;
+  opacity: 0.42;
+}
+
+.pip-map-art .map-compass-needle {
+  fill: currentColor;
+  stroke: none;
+}
+
+.pip-map-art .map-compass-label,
+.pip-map-art .map-scale-label {
+  fill: currentColor;
+  stroke: none;
+  font-family: var(--font-mono);
+  font-size: 6.5px;
+  letter-spacing: 1px;
 }
 
 .map-marker {
   position: absolute;
   z-index: 2;
-  display: grid;
-  justify-items: center;
-  transform: translate(-50%, -50%);
+  display: block;
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  border: 0;
+  background: none;
   color: var(--muted);
   cursor: pointer;
+  transform: translate(-50%, -50%);
+}
+
+.map-marker::before {
+  content: "";
+  position: absolute;
+  inset: -9px;
 }
 
 .map-pin {
   position: relative;
-  width: 13px;
-  height: 13px;
+  display: block;
+  width: 14px;
+  height: 14px;
   border: 1px solid currentColor;
   border-radius: 50%;
   background: #031008;
@@ -4210,22 +4255,77 @@ h4 {
   box-shadow: 0 0 8px currentColor;
 }
 
+.map-marker--current .map-pin::before {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  animation: mapPing 2.4s ease-out infinite;
+}
+
+@keyframes mapPing {
+  0% {
+    opacity: 0.75;
+    transform: scale(0.7);
+  }
+
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(1.55);
+  }
+}
+
 .map-label {
-  margin-top: 4px;
-  padding: 1px 4px;
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 50%;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 2px 5px;
   border: 1px solid transparent;
-  background: rgba(3, 16, 8, 0.86);
-  font-size: 6.4px;
-  letter-spacing: 0.12em;
-  line-height: 1.2;
+  background: rgba(3, 16, 8, 0.9);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  line-height: 1.15;
   text-transform: uppercase;
   white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.map-label-step {
+  color: var(--accent);
+}
+
+.map-label-place {
+  color: inherit;
+}
+
+.map-marker[data-label="left"] .map-label {
+  top: 50%;
+  left: auto;
+  right: calc(100% + 6px);
+  transform: translateY(-50%);
+}
+
+.map-marker[data-label="right"] .map-label {
+  top: 50%;
+  left: calc(100% + 6px);
+  transform: translateY(-50%);
+}
+
+.map-marker[data-label="top"] .map-label {
+  top: auto;
+  bottom: calc(100% + 5px);
+  transform: translateX(-50%);
 }
 
 .map-marker:hover,
 .map-marker:focus-visible {
   z-index: 3;
-  color: var(--accent);
+  color: var(--accent-bright);
 }
 
 .map-marker:hover .map-label,
@@ -4234,48 +4334,30 @@ h4 {
   background: var(--accent-soft);
 }
 
-.map-marker[aria-current="location"] {
-  color: var(--accent);
+.map-marker[aria-pressed="true"] {
+  z-index: 3;
+  color: var(--accent-bright);
 }
 
-.map-marker[aria-current="location"] .map-label {
+.map-marker[aria-pressed="true"] .map-label {
   border-color: var(--line-strong);
   background: var(--accent-soft);
+  color: var(--accent-bright);
 }
 
 .map-marker--home,
-.map-marker--home[aria-current="location"] {
+.map-marker--home[aria-pressed="true"] {
   color: var(--amber);
 }
 
-.map-marker--home[aria-current="location"] .map-label {
+.map-marker--home[aria-pressed="true"] .map-label {
   border-color: rgba(255, 200, 87, 0.4);
   background: var(--amber-soft);
+  color: var(--amber);
 }
 
-.map-marker--work {
-  left: 17%;
-  top: 72%;
-}
-
-.map-marker--about {
-  left: 45%;
-  top: 46%;
-}
-
-.map-marker--devlog {
-  left: 70%;
-  top: 23%;
-}
-
-.map-marker--contact {
-  left: 84%;
-  top: 52%;
-}
-
-.map-marker--ascea {
-  left: 55%;
-  top: 78%;
+.map-marker--current {
+  color: var(--accent-bright);
 }
 
 .pip-map-legend {
@@ -4283,8 +4365,8 @@ h4 {
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 12px;
-  margin-top: 8px;
-  font-size: 6.4px;
+  margin-top: 6px;
+  font-size: 10px;
   letter-spacing: 0.07em;
   text-transform: uppercase;
   color: var(--muted-2);
@@ -4294,6 +4376,13 @@ h4 {
   display: inline-flex;
   align-items: center;
   gap: 5px;
+}
+
+.pip-map-line {
+  width: 14px;
+  height: 0;
+  border-top: 1px dashed var(--amber);
+  opacity: 0.72;
 }
 
 .pip-map-dot {
@@ -4309,8 +4398,129 @@ h4 {
   background: var(--amber-soft);
 }
 
+.pip-map-dot--current {
+  border-color: var(--accent-bright);
+  background: var(--accent);
+  box-shadow: 0 0 6px var(--accent);
+}
+
 .pip-map-hint {
   margin-left: auto;
+}
+
+.pip-map-dossier {
+  margin-top: 7px;
+  padding: 7px 10px 6px;
+  border: 1px solid var(--line);
+  border-left: 2px solid var(--accent);
+  background: rgb(var(--accent-rgb) / 0.03);
+}
+
+.pip-map-dossier[data-kind="home"] {
+  border-left-color: var(--amber);
+}
+
+.pip-map-dossier[data-kind="current"] {
+  border-left-color: var(--accent-bright);
+}
+
+.pip-map-dossier-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  color: var(--muted-2);
+}
+
+.pip-map-dossier-step {
+  color: var(--accent);
+}
+
+.pip-map-dossier-status {
+  flex: none;
+  color: var(--accent-bright);
+}
+
+.pip-map-dossier-place {
+  margin-top: 4px;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+.pip-map-dossier-role {
+  margin-top: 2px;
+  font-size: 11px;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+}
+
+.pip-map-dossier-role span {
+  color: var(--accent);
+}
+
+.pip-map-dossier-note {
+  margin-top: 4px;
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--muted-2);
+}
+
+.pip-map-dossier-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px 10px;
+  margin-top: 5px;
+  padding-top: 5px;
+  border-top: 1px dashed var(--line);
+  font-size: 10px;
+  letter-spacing: 0.07em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  color: var(--muted-2);
+}
+
+.pip-map-dossier-period {
+  white-space: nowrap;
+}
+
+.pip-map-dossier-projects {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.pip-map-dossier-projects-label {
+  color: var(--muted-2);
+}
+
+.pip-map-project {
+  padding: 2px 5px;
+  border: 1px solid rgb(var(--accent-rgb) / 0.32);
+  background: rgb(var(--accent-rgb) / 0.07);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  color: var(--accent-bright);
+  cursor: pointer;
+}
+
+.pip-map-project:hover,
+.pip-map-project:focus-visible {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
 }
 
 /* Radio sheet: station list and broadcast signal. */
@@ -4681,7 +4891,7 @@ html {
     gap: 6px;
   }
 
-  .pip-map-hint {
+  .pip-map-legend .pip-map-hint {
     display: none;
   }
 }
@@ -4689,12 +4899,17 @@ html {
 @media (prefers-reduced-motion: reduce) {
   .crt::after,
   .crt-sweep,
-  .hero-kicker::after {
+  .hero-kicker::after,
+  .map-marker--current .map-pin::before {
     animation: none;
   }
 
   .crt-sweep {
     display: none;
+  }
+
+  .map-marker--current .map-pin::before {
+    opacity: 0.45;
   }
 }
 
@@ -6943,7 +7158,12 @@ html.is-slide-change .hero-inner {
 .code-lang,
 .pip-tab,
 .pip-item-note,
-.pip-timeline-desc {
+.pip-timeline-desc,
+.pip-map-dossier-role,
+.pip-map-dossier-note,
+.pip-map-dossier-foot,
+.pip-map-project,
+.map-label {
   font-size: 11px;
 }
 
@@ -6975,8 +7195,9 @@ html.is-slide-change .hero-inner {
 .pip-data-log-id,
 .pip-data-log-tag,
 .pip-map-head,
-.map-label,
+.pip-map-coords,
 .pip-map-legend,
+.pip-map-dossier-head,
 .pip-radio-now,
 .pip-radio-sub,
 .pip-radio-toggle,
@@ -7049,7 +7270,11 @@ html.is-slide-change .hero-inner {
   .code-lang,
   .pip-tab,
   .pip-item-note,
-  .pip-timeline-desc {
+  .pip-timeline-desc,
+  .pip-map-dossier-role,
+  .pip-map-dossier-note,
+  .pip-map-dossier-foot,
+  .pip-map-project {
     font-size: 12px;
   }
 
@@ -7081,8 +7306,10 @@ html.is-slide-change .hero-inner {
   .pip-data-log-id,
   .pip-data-log-tag,
   .pip-map-head,
+  .pip-map-coords,
   .map-label,
   .pip-map-legend,
+  .pip-map-dossier-head,
   .pip-radio-now,
   .pip-radio-sub,
   .pip-radio-toggle,

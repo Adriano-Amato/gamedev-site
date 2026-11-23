@@ -88,3 +88,29 @@ export interface RadioStation {
   signal: string;
   src: string;
 }
+
+export type CareerStopKind = "home" | "study" | "studio" | "current";
+
+export interface CareerRouteProject {
+  id: string;
+  label: string;
+}
+
+export interface CareerRouteStop {
+  id: string;
+  step: string;
+  place: string;
+  mapLabel: string;
+  region: string;
+  coords: string;
+  role: string;
+  org: string;
+  period: string;
+  status: string;
+  kind: CareerStopKind;
+  note: string;
+  x: number;
+  y: number;
+  labelSide: "left" | "right" | "top" | "bottom";
+  projects?: CareerRouteProject[];
+}

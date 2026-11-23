@@ -8,11 +8,10 @@ import {
 } from "react";
 import { devlogEntries } from "../data/devlog";
 import { sound } from "../lib/audio";
-import { scrollToSection } from "../lib/dom";
+import { CareerMap } from "./CareerMap";
 import { RadioPanel } from "./RadioPanel";
 
 interface PlayerCardProps {
-  activeSection: string;
   onOpenProject: (projectId: string, trigger: HTMLElement) => void;
   onOpenLog: (logId: string) => void;
   onSoundNudge: () => void;
@@ -188,21 +187,12 @@ const career = [
   },
 ];
 
-const mapMarkers = [
-  { id: "work", label: "Work" },
-  { id: "about", label: "About" },
-  { id: "devlog", label: "Devlog" },
-  { id: "contact", label: "Contact" },
-];
-
 export function PlayerCard({
-  activeSection,
   onOpenProject,
   onOpenLog,
   onSoundNudge,
 }: PlayerCardProps) {
   const [activeTab, setActiveTab] = useState<PipTabId>("stat");
-  const [mapStatus, setMapStatus] = useState("SELECT DESTINATION");
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const radMeterRef = useRef<HTMLDivElement>(null);
 
@@ -332,29 +322,6 @@ export function PlayerCard({
       window.removeEventListener("pagehide", onPageHide);
     };
   }, []);
-
-  const handleFastTravel = (
-    event: MouseEvent<HTMLAnchorElement>,
-    targetId: string,
-    label: string,
-  ) => {
-    if (
-      event.defaultPrevented ||
-      event.button !== 0 ||
-      event.metaKey ||
-      event.ctrlKey ||
-      event.shiftKey ||
-      event.altKey
-    ) {
-      return;
-    }
-
-    if (!document.getElementById(targetId)) return;
-    event.preventDefault();
-
-    setMapStatus(`FAST TRAVEL // ${label.toUpperCase()}`);
-    scrollToSection(targetId);
-  };
 
   const handleQuickLog = (
     event: MouseEvent<HTMLAnchorElement>,
@@ -680,155 +647,10 @@ export function PlayerCard({
         </section>
       </div>
 
-      <div
-        className="pip-panel pip-panel--sheet pip-panel--map"
-        id="pip-panel-map"
-        role="tabpanel"
-        aria-labelledby="pip-tab-map"
-        tabIndex={0}
+      <CareerMap
         hidden={activeTab !== "map"}
-      >
-        <div className="pip-map-head mono">
-          <span className="pip-map-status" aria-live="polite">
-            {mapStatus}
-          </span>
-          <span className="pip-map-coords" aria-hidden="true">
-            36.9°N / 15.2°E
-          </span>
-        </div>
-
-        <div className="pip-map">
-          <svg
-            className="pip-map-art"
-            viewBox="0 0 400 260"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-            focusable="false"
-          >
-            <defs>
-              <pattern
-                id="pipMapGrid"
-                width="20"
-                height="20"
-                patternUnits="userSpaceOnUse"
-              >
-                <path
-                  d="M20 0H0V20"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeOpacity="0.08"
-                  strokeWidth="0.7"
-                />
-              </pattern>
-              <radialGradient id="pipMapGlow" cx="50%" cy="50%" r="70%">
-                <stop
-                  offset="0%"
-                  style={{ stopColor: "var(--accent)" }}
-                  stopOpacity="0.07"
-                />
-                <stop
-                  offset="100%"
-                  style={{ stopColor: "var(--accent)" }}
-                  stopOpacity="0"
-                />
-              </radialGradient>
-            </defs>
-            <rect width="400" height="260" fill="url(#pipMapGrid)" />
-            <rect width="400" height="260" fill="url(#pipMapGlow)" />
-            <path
-              className="map-region"
-              d="M32 52 150 30 250 44 350 24 388 110 370 210 280 238 160 224 60 238 20 152Z"
-            />
-            <path
-              className="map-contour"
-              d="M-10 216C62 178 102 196 152 168S244 126 310 150S366 172 414 142"
-            />
-            <path
-              className="map-contour"
-              d="M-12 178C50 148 96 174 138 142S222 94 284 122S352 128 414 104"
-            />
-            <path
-              className="map-contour"
-              d="M-18 112C52 82 94 108 142 78S244 36 306 62S370 72 414 48"
-            />
-            <path
-              className="map-contour"
-              d="M-14 60C48 36 88 52 126 34S200 12 260 28S342 34 414 8"
-            />
-            <path
-              className="map-river"
-              d="M-10 150C52 142 82 164 126 150S196 120 252 138S338 158 414 134"
-            />
-            <path
-              className="map-road"
-              d="M40 230C62 212 62 204 68 188C84 166 148 138 180 120C220 102 250 80 280 60C304 44 344 38 376 42"
-            />
-            <path
-              className="map-road map-road--minor"
-              d="M180 120C236 124 292 130 336 135"
-            />
-            <path
-              className="map-road map-road--minor"
-              d="M180 120C192 156 200 182 220 203"
-            />
-            <path
-              className="map-road map-road--minor"
-              d="M68 188C104 214 154 218 220 203"
-            />
-            <g className="map-ruins">
-              <path d="M58 76h9v9h-9zM70 84h5v5h-5zM84 70h6v6h-6z" />
-              <path d="M316 216h9v9h-9zM330 208h6v6h-6zM342 220h5v5h-5z" />
-              <path d="M268 148h7v7h-7zM280 154h4v4h-4z" />
-            </g>
-            <circle className="map-crater" cx="106" cy="100" r="13" />
-            <circle className="map-crater" cx="356" cy="192" r="10" />
-            <circle className="map-crater" cx="240" cy="210" r="7" />
-          </svg>
-
-          {mapMarkers.map((marker) => (
-            <a
-              key={marker.id}
-              className={`map-marker map-marker--${marker.id}`}
-              href={`#${marker.id}`}
-              data-fast-travel
-              data-map-target={marker.id}
-              aria-label={`Fast travel to ${marker.label}`}
-              aria-current={
-                activeSection === marker.id ? "location" : undefined
-              }
-              onClick={(event) =>
-                handleFastTravel(event, marker.id, marker.label)
-              }
-            >
-              <span className="map-pin" aria-hidden="true" />
-              <span className="map-label mono">{marker.label}</span>
-            </a>
-          ))}
-          <a
-            className="map-marker map-marker--ascea map-marker--home"
-            href="#top"
-            data-fast-travel
-            data-map-target="top"
-            aria-label="Fast travel to Ascea, back to top"
-            aria-current={activeSection === "top" ? "location" : undefined}
-            onClick={(event) => handleFastTravel(event, "top", "Ascea")}
-          >
-            <span className="map-pin" aria-hidden="true" />
-            <span className="map-label mono">Ascea</span>
-          </a>
-        </div>
-
-        <div className="pip-map-legend mono">
-          <span>
-            <i className="pip-map-dot" aria-hidden="true" /> Destination
-          </span>
-          <span>
-            <i className="pip-map-dot pip-map-dot--home" aria-hidden="true" />{" "}
-            Home
-          </span>
-          <span className="pip-map-hint">Select a marker</span>
-        </div>
-      </div>
+        onOpenProject={onOpenProject}
+      />
 
       <RadioPanel hidden={activeTab !== "radio"} onSoundNudge={onSoundNudge} />
 

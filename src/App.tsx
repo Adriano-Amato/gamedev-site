@@ -446,7 +446,6 @@ export function App() {
 
       <main id="main" tabIndex={-1}>
         <Hero
-          activeSection={activeSection}
           onOpenProject={openProject}
           onOpenLog={openLog}
           onSoundNudge={nudgeSound}
