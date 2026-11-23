@@ -2,14 +2,12 @@ import { HeroCanvas } from "./HeroCanvas";
 import { PlayerCard } from "./PlayerCard";
 
 interface HeroProps {
-  activeSection: string;
   onOpenProject: (projectId: string, trigger: HTMLElement) => void;
   onOpenLog: (logId: string) => void;
   onSoundNudge: () => void;
 }
 
 export function Hero({
-  activeSection,
   onOpenProject,
   onOpenLog,
   onSoundNudge,
@@ -89,7 +87,6 @@ export function Hero({
         </div>
 
         <PlayerCard
-          activeSection={activeSection}
           onOpenProject={onOpenProject}
           onOpenLog={onOpenLog}
           onSoundNudge={onSoundNudge}
