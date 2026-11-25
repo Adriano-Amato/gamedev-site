@@ -7,8 +7,13 @@ import {
   type MouseEvent,
 } from "react";
 import { devlogEntries } from "../data/devlog";
+import { easterEggs } from "../data/easterEggs";
 import { sound } from "../lib/audio";
+import { pad2 } from "../lib/dom";
+import { openEasterEggTerminal } from "../lib/easterEggs";
+import { useDiscoveredEggs } from "../lib/hooks";
 import { CareerMap } from "./CareerMap";
+import { OptionsPanel } from "./OptionsPanel";
 import { RadioPanel } from "./RadioPanel";
 
 interface PlayerCardProps {
@@ -17,7 +22,7 @@ interface PlayerCardProps {
   onSoundNudge: () => void;
 }
 
-type PipTabId = "stat" | "inv" | "data" | "map" | "radio";
+type PipTabId = "stat" | "inv" | "data" | "map" | "radio" | "options";
 
 const pipTabs: Array<{ id: PipTabId; label: string; panelId: string }> = [
   { id: "stat", label: "STAT", panelId: "pip-panel-stat" },
@@ -25,6 +30,7 @@ const pipTabs: Array<{ id: PipTabId; label: string; panelId: string }> = [
   { id: "data", label: "DATA", panelId: "pip-panel-data" },
   { id: "map", label: "MAP", panelId: "pip-panel-map" },
   { id: "radio", label: "RADIO", panelId: "pip-panel-radio" },
+  { id: "options", label: "OPTIONS", panelId: "pip-panel-options" },
 ];
 
 const skills = [
@@ -195,6 +201,10 @@ export function PlayerCard({
   const [activeTab, setActiveTab] = useState<PipTabId>("stat");
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const radMeterRef = useRef<HTMLDivElement>(null);
+  const discoveredEggs = useDiscoveredEggs();
+  const discoveredEggCount = easterEggs.filter((egg) =>
+    discoveredEggs.has(egg.id),
+  ).length;
 
   const activateTab = (tabId: PipTabId, moveFocus = false) => {
     sound.geigerStop();
@@ -645,6 +655,32 @@ export function PlayerCard({
             ))}
           </ul>
         </section>
+
+        <section className="pip-block" aria-labelledby="pip-data-morale">
+          <div className="pip-block-head">
+            <h3 className="pip-block-title mono" id="pip-data-morale">
+              Morale archive
+            </h3>
+            <span className="pip-block-meta mono">
+              {pad2(discoveredEggCount)} / {pad2(easterEggs.length)}
+            </span>
+          </div>
+          <button
+            className="pip-data-log pip-data-log--button"
+            type="button"
+            aria-haspopup="dialog"
+            onClick={openEasterEggTerminal}
+          >
+            <span className="pip-data-log-id mono">SECRET</span>
+            <span className="pip-data-log-title">
+              Vault-Tec morale subroutine
+            </span>
+            <span className="pip-data-log-tag mono">OPEN</span>
+          </button>
+          <p className="pip-morale-note mono">
+            Holotapes, companion reactions and one very lucky lottery winner.
+          </p>
+        </section>
       </div>
 
       <CareerMap
@@ -653,6 +689,8 @@ export function PlayerCard({
       />
 
       <RadioPanel hidden={activeTab !== "radio"} onSoundNudge={onSoundNudge} />
+
+      <OptionsPanel hidden={activeTab !== "options"} />
 
       <div className="player-foot mono">
         <span>VAULT-TEC // C# · UNREAL · GODOT</span>

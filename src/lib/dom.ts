@@ -6,6 +6,7 @@ export const isTypingTarget = (target: EventTarget | null): boolean =>
     /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
 
 export const prefersReducedMotion = () =>
+  document.documentElement.dataset.motion === "reduced" ||
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export const scrollToSection = (id: string) => {

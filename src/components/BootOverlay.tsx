@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { prefersReducedMotion } from "../lib/dom";
 
 type BootPhase = "booting" | "done" | "removed";
 
@@ -28,9 +29,7 @@ export function BootOverlay() {
       setPhase("done");
       document.documentElement.classList.remove("is-booting");
 
-      if (
-        !window.matchMedia("(prefers-reduced-motion: reduce)").matches
-      ) {
+      if (!prefersReducedMotion()) {
         document.documentElement.classList.add("is-slide-change");
         slideTimer = window.setTimeout(() => {
           document.documentElement.classList.remove("is-slide-change");

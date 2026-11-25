@@ -1,3 +1,5 @@
+import { openEasterEggTerminal } from "../lib/easterEggs";
+
 export function Footer() {
   return (
     <footer className="site-footer">
@@ -53,8 +55,18 @@ export function Footer() {
       </div>
       <div className="container footer-legal-row">
         <p className="footer-legal mono">
-          <span aria-hidden="true">☢</span> Unofficial fan tribute to Fallout.
-          Not affiliated with Bethesda Softworks.
+          <button
+            className="footer-egg"
+            type="button"
+            aria-label="Open the Vault-Tec morale archive"
+            aria-haspopup="dialog"
+            title="Vault-Tec morale archive"
+            onClick={openEasterEggTerminal}
+          >
+            <span aria-hidden="true">☢</span>
+          </button>{" "}
+          Unofficial fan tribute to Fallout. Not affiliated with Bethesda
+          Softworks.
         </p>
       </div>
     </footer>

@@ -27,23 +27,42 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
   <script>
-    /* Apply the saved phosphor theme before the first paint. */
+    /* Apply saved theme and display preferences before the first paint. */
     (function () {
+      var root = document.documentElement;
       var theme = 'green';
+      var crt = 100;
+      var reduced = false;
+
       try {
-        var saved = window.localStorage.getItem('aa-phosphor-theme');
-        if (saved === 'amber' || saved === 'blue') theme = saved;
+        var savedTheme = window.localStorage.getItem('aa-phosphor-theme');
+        if (savedTheme === 'amber' || savedTheme === 'blue') theme = savedTheme;
+
+        var savedCrt = window.localStorage.getItem('aa-crt-intensity');
+        if (savedCrt !== null) {
+          var parsedCrt = Number(savedCrt);
+          if (!isNaN(parsedCrt)) crt = Math.min(Math.max(parsedCrt, 0), 100);
+        }
+
+        reduced = window.localStorage.getItem('aa-reduced-motion') === '1';
       } catch (error) {
         /* Private browsing can reject storage access. */
       }
-      document.documentElement.dataset.theme = theme;
+
+      root.dataset.theme = theme;
+      root.style.setProperty('--crt-strength', String(crt / 100));
+      if (crt <= 0) root.dataset.crt = 'off';
+      if (reduced) root.dataset.motion = 'reduced';
     })();
   </script>
   <link rel="stylesheet" href="assets/css/styles.css">
   <script>
     document.documentElement.classList.add('js');
     /* Replay the RobCo boot on every full page load, but never under reduced motion. */
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (
+      !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
+      document.documentElement.dataset.motion !== 'reduced'
+    ) {
       document.documentElement.classList.add('is-booting');
     }
   </script>

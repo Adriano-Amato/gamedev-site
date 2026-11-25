@@ -1,4 +1,6 @@
 import { useEffect, useRef } from "react";
+import { prefersReducedMotion } from "../lib/dom";
+import { subscribePreferences } from "../lib/preferences";
 import { PHOSPHOR_EVENT } from "../lib/theme";
 
 interface Particle {
@@ -39,6 +41,7 @@ export function HeroCanvas() {
     if (!context) return;
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let reduced = prefersReducedMotion();
 
     let width = 0;
     let height = 0;
@@ -93,7 +96,7 @@ export function HeroCanvas() {
       canvas.height = Math.round(height * dpr);
       context.setTransform(dpr, 0, 0, dpr, 0, 0);
       buildParticles();
-      if (reduceMotion.matches) paintStatic();
+      if (reduced) paintStatic();
     };
 
     const frame = (time: number) => {
@@ -135,7 +138,7 @@ export function HeroCanvas() {
     };
 
     const start = () => {
-      if (frameId !== null || reduceMotion.matches) return;
+      if (frameId !== null || reduced) return;
       lastTime = performance.now();
       frameId = window.requestAnimationFrame(frame);
     };
@@ -163,8 +166,11 @@ export function HeroCanvas() {
     };
 
     const onReducedMotionChange = () => {
+      const next = prefersReducedMotion();
+      if (next === reduced) return;
+      reduced = next;
       stop();
-      if (reduceMotion.matches) paintStatic();
+      if (reduced) paintStatic();
       else start();
     };
 
@@ -173,7 +179,7 @@ export function HeroCanvas() {
       particles.forEach((particle) => {
         particle.color = palette[Math.floor(Math.random() * palette.length)];
       });
-      if (reduceMotion.matches) paintStatic();
+      if (reduced) paintStatic();
     };
 
     resize();
@@ -197,6 +203,9 @@ export function HeroCanvas() {
     window.addEventListener("resize", onResize);
     window.addEventListener(PHOSPHOR_EVENT, onThemeChange);
     reduceMotion.addEventListener("change", onReducedMotionChange);
+    const unsubscribePreferences = subscribePreferences(
+      onReducedMotionChange,
+    );
 
     return () => {
       stop();
@@ -207,6 +216,7 @@ export function HeroCanvas() {
       window.removeEventListener("resize", onResize);
       window.removeEventListener(PHOSPHOR_EVENT, onThemeChange);
       reduceMotion.removeEventListener("change", onReducedMotionChange);
+      unsubscribePreferences();
     };
   }, []);
 

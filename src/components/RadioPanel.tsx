@@ -6,7 +6,7 @@ import {
 } from "react";
 import { radioStations } from "../data/site";
 import { sound } from "../lib/audio";
-import { useSoundEnabled } from "../lib/hooks";
+import { usePreferences, useSoundEnabled } from "../lib/hooks";
 
 interface RadioPanelProps {
   hidden: boolean;
@@ -26,8 +26,8 @@ interface Readout {
   station: string;
 }
 
-const RADIO_VOLUME = 0.25;
-const TRANSITION_VOLUME = 0.3;
+const RADIO_MAX_VOLUME = 0.5;
+const TRANSITION_MAX_VOLUME = 0.6;
 const TRANSITION_MS = 850;
 const TRANSITION_FADE_MS = 320;
 
@@ -52,6 +52,7 @@ const readoutText = ({ mode, station }: Readout) => {
 
 export function RadioPanel({ hidden, onSoundNudge }: RadioPanelProps) {
   const soundEnabled = useSoundEnabled();
+  const { radioVolume } = usePreferences();
   const soundEnabledRef = useRef(soundEnabled);
   soundEnabledRef.current = soundEnabled;
 
@@ -64,6 +65,7 @@ export function RadioPanel({ hidden, onSoundNudge }: RadioPanelProps) {
 
   const stationRef = useRef(station);
   const radioOnRef = useRef(radioOn);
+  const radioVolumeRef = useRef(radioVolume);
   const radioAttemptRef = useRef(0);
   const audioRef = useRef<HTMLAudioElement>(null);
   const transitionRef = useRef<HTMLAudioElement>(null);
@@ -72,6 +74,13 @@ export function RadioPanel({ hidden, onSoundNudge }: RadioPanelProps) {
 
   stationRef.current = station;
   radioOnRef.current = radioOn;
+  radioVolumeRef.current = radioVolume;
+
+  const radioOutput = (max: number) =>
+    Math.min(Math.max((radioVolumeRef.current / 100) * max, 0), 1);
+
+  const ambientLevel = () =>
+    Math.min(Math.max(radioVolumeRef.current / 50, 0), 1.5);
 
   const resetTransition = () => {
     window.clearTimeout(transitionTimerRef.current);
@@ -86,7 +95,7 @@ export function RadioPanel({ hidden, onSoundNudge }: RadioPanelProps) {
     if (!transition) return;
 
     transition.pause();
-    transition.volume = TRANSITION_VOLUME;
+    transition.volume = radioOutput(TRANSITION_MAX_VOLUME);
     try {
       transition.currentTime = 0;
     } catch {
@@ -115,7 +124,7 @@ export function RadioPanel({ hidden, onSoundNudge }: RadioPanelProps) {
 
       transition.pause();
       transition.currentTime = 0;
-      transition.volume = TRANSITION_VOLUME;
+      transition.volume = radioOutput(TRANSITION_MAX_VOLUME);
       transitionFrameRef.current = 0;
     };
 
@@ -140,6 +149,7 @@ export function RadioPanel({ hidden, onSoundNudge }: RadioPanelProps) {
     const audio = audioRef.current;
     if (!audio) return;
 
+    audio.volume = radioOutput(RADIO_MAX_VOLUME);
     void audio.play().catch(() => {
       if (attempt !== radioAttemptRef.current) return;
       failRadio();
@@ -168,7 +178,7 @@ export function RadioPanel({ hidden, onSoundNudge }: RadioPanelProps) {
     radioAttemptRef.current = attempt;
     radioOnRef.current = true;
     setRadioOn(true);
-    sound.ambientStart();
+    sound.ambientStart(ambientLevel());
     setReadout({ mode: "tuning", station: nextStation.name });
 
     audio.pause();
@@ -227,8 +237,8 @@ export function RadioPanel({ hidden, onSoundNudge }: RadioPanelProps) {
   useEffect(() => {
     const audio = audioRef.current;
     const transition = transitionRef.current;
-    if (audio) audio.volume = RADIO_VOLUME;
-    if (transition) transition.volume = TRANSITION_VOLUME;
+    if (audio) audio.volume = radioOutput(RADIO_MAX_VOLUME);
+    if (transition) transition.volume = radioOutput(TRANSITION_MAX_VOLUME);
 
     return () => {
       window.clearTimeout(transitionTimerRef.current);
@@ -240,6 +250,23 @@ export function RadioPanel({ hidden, onSoundNudge }: RadioPanelProps) {
       sound.ambientStop(0.2);
     };
   }, []);
+
+  /* Volume changes apply live without restarting the broadcast. */
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (audio) audio.volume = radioOutput(RADIO_MAX_VOLUME);
+
+    const transition = transitionRef.current;
+    if (transition && transition.paused) {
+      transition.volume = radioOutput(TRANSITION_MAX_VOLUME);
+    }
+
+    if (radioOnRef.current) {
+      const level = ambientLevel();
+      if (level <= 0) sound.ambientStop(0.2);
+      else sound.ambientStart(level);
+    }
+  }, [radioVolume]);
 
   useEffect(() => {
     if (!soundEnabled && radioOnRef.current) {
