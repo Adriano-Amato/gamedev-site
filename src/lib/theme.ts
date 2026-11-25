@@ -10,7 +10,10 @@ export type PhosphorTheme = (typeof PHOSPHOR_THEMES)[number];
 
 export const PHOSPHOR_EVENT = "aa-phosphor-change";
 
+type ThemeListener = (theme: PhosphorTheme) => void;
+
 const STORAGE_KEY = "aa-phosphor-theme";
+const listeners = new Set<ThemeListener>();
 
 const isTheme = (value: unknown): value is PhosphorTheme =>
   typeof value === "string" &&
@@ -30,16 +33,42 @@ export function getPhosphorTheme(): PhosphorTheme {
   return "green";
 }
 
-export function applyPhosphorTheme(theme: PhosphorTheme): void {
+export function subscribePhosphorTheme(
+  listener: ThemeListener,
+): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+const commit = (theme: PhosphorTheme, persist: boolean) => {
   document.documentElement.dataset.theme = theme;
 
   try {
-    window.localStorage.setItem(STORAGE_KEY, theme);
+    if (persist) window.localStorage.setItem(STORAGE_KEY, theme);
+    else window.localStorage.removeItem(STORAGE_KEY);
   } catch {
     /* Preference still applies for this page view. */
   }
 
+  listeners.forEach((listener) => {
+    try {
+      listener(theme);
+    } catch {
+      /* A broken listener must not stop the others. */
+    }
+  });
+
   window.dispatchEvent(new CustomEvent(PHOSPHOR_EVENT, { detail: theme }));
+};
+
+export function applyPhosphorTheme(theme: PhosphorTheme): void {
+  commit(theme, true);
+}
+
+export function resetPhosphorTheme(): void {
+  commit("green", false);
 }
 
 export function nextPhosphorTheme(theme: PhosphorTheme): PhosphorTheme {

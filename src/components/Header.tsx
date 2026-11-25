@@ -7,6 +7,7 @@ import {
 } from "react";
 import { navItems } from "../data/site";
 import { sound } from "../lib/audio";
+import { triggerEasterEgg } from "../lib/easterEggs";
 import {
   usePhosphorTheme,
   usePrefersReducedMotion,
@@ -27,7 +28,7 @@ export function Header({ activeSection, nudgeSignal }: HeaderProps) {
   const scrolled = useScrolled();
   const soundEnabled = useSoundEnabled();
   const reducedMotion = usePrefersReducedMotion();
-  const [theme, cycleTheme] = usePhosphorTheme();
+  const { theme, cycleTheme } = usePhosphorTheme();
   const nextTheme = nextPhosphorTheme(theme);
   const [navOpen, setNavOpen] = useState(false);
   const [boop, setBoop] = useState(false);
@@ -37,6 +38,8 @@ export function Header({ activeSection, nudgeSignal }: HeaderProps) {
   const brandRef = useRef<HTMLAnchorElement>(null);
   const brandMarkRef = useRef<HTMLSpanElement>(null);
   const frameTimerRef = useRef(0);
+  const brandEggClicksRef = useRef(0);
+  const brandEggTimerRef = useRef(0);
 
   /* Mobile navigation. */
   useEffect(() => {
@@ -141,6 +144,28 @@ export function Header({ activeSection, nudgeSignal }: HeaderProps) {
 
   const handleBrandClick = () => {
     playFrames();
+
+    /* Five quick taps on the lucky Vault Boy open the lottery holotape. */
+    const blocked =
+      document.documentElement.classList.contains("is-booting") ||
+      document.body.classList.contains("is-vats") ||
+      document.body.classList.contains("is-modal-open") ||
+      document.body.classList.contains("is-locked");
+
+    if (!blocked) {
+      brandEggClicksRef.current += 1;
+      window.clearTimeout(brandEggTimerRef.current);
+      brandEggTimerRef.current = window.setTimeout(() => {
+        brandEggClicksRef.current = 0;
+      }, 2200);
+
+      if (brandEggClicksRef.current >= 5) {
+        brandEggClicksRef.current = 0;
+        window.clearTimeout(brandEggTimerRef.current);
+        triggerEasterEgg("lottery");
+      }
+    }
+
     if (reducedMotion) return;
     setBoop(false);
     window.requestAnimationFrame(() => setBoop(true));
@@ -150,7 +175,13 @@ export function Header({ activeSection, nudgeSignal }: HeaderProps) {
     if (event.animationName === "brandClick") setBoop(false);
   };
 
-  useEffect(() => () => stopFrames(), []);
+  useEffect(
+    () => () => {
+      stopFrames();
+      window.clearTimeout(brandEggTimerRef.current);
+    },
+    [],
+  );
 
   return (
     <header

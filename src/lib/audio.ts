@@ -4,6 +4,11 @@
    The AudioContext is only created or resumed from a real gesture.
    ========================================================================== */
 
+import {
+  getPreferences,
+  subscribePreferences,
+} from "./preferences";
+
 type ClipName = "vats" | "vatsLock" | "vatsHit" | "geiger";
 type SoundListener = (enabled: boolean) => void;
 type GeigerSlice = { offset: number; duration: number };
@@ -56,6 +61,7 @@ const listeners = new Set<SoundListener>();
 let enabled = true;
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
+let ambientMaster: GainNode | null = null;
 let noiseBuffer: AudioBuffer | null = null;
 let hoverNote = 0;
 let ambient: AmbientNode | null = null;
@@ -82,6 +88,9 @@ try {
 }
 
 const clamp01 = (value: number) => Math.min(Math.max(value, 0), 1);
+
+let uiVolume = clamp01(getPreferences().uiVolume / 100);
+let fileGeigerLevel = 0;
 
 const getFileAudio = (name: ClipName): HTMLAudioElement => {
   if (!fileAudio.has(name)) {
@@ -154,7 +163,7 @@ const ensureContext = (): AudioContext | null => {
     }
 
     master = ctx.createGain();
-    master.gain.value = enabled ? 1 : 0;
+    master.gain.value = enabled ? uiVolume : 0;
 
     /* A gentle limiter keeps layered cues from clipping. */
     const compressor = ctx.createDynamicsCompressor();
@@ -166,6 +175,12 @@ const ensureContext = (): AudioContext | null => {
 
     master.connect(compressor);
     compressor.connect(ctx.destination);
+
+    /* Radio ambience gets its own bus so the UI volume does not also
+       turn the broadcast static down. */
+    ambientMaster = ctx.createGain();
+    ambientMaster.gain.value = enabled ? 1 : 0;
+    ambientMaster.connect(compressor);
   }
 
   preloadClips();
@@ -208,7 +223,7 @@ const playFileClip = (
     /* The source may not be seekable yet. */
   }
   audio.muted = false;
-  audio.volume = Math.min(Math.max(volume, 0), 1);
+  audio.volume = clamp01(volume * uiVolume);
   audio.playbackRate = Math.min(Math.max(rate, 0.25), 4);
   audio.play().catch(() => {});
 };
@@ -377,6 +392,53 @@ const playTab = () => {
   });
 };
 
+/* A short three-note morale sting for recovered holotapes, plus a
+   deliberately deflated version for the disliked survey response. */
+const playMorale = (mood: "liked" | "disliked" = "liked") => {
+  if (!enabled || !ctx) return;
+
+  if (mood === "disliked") {
+    tone({
+      freq: 392,
+      endFreq: 196,
+      duration: 0.09,
+      type: "square",
+      volume: 0.022,
+    });
+    tone({
+      freq: 196,
+      endFreq: 130.81,
+      duration: 0.16,
+      type: "triangle",
+      volume: 0.026,
+      delay: 0.1,
+    });
+    noiseBurst({
+      duration: 0.04,
+      volume: 0.014,
+      frequency: 500,
+      type: "lowpass",
+    });
+    return;
+  }
+
+  tone({ freq: 523.25, duration: 0.06, type: "triangle", volume: 0.026 });
+  tone({
+    freq: 659.25,
+    duration: 0.06,
+    type: "triangle",
+    volume: 0.026,
+    delay: 0.07,
+  });
+  tone({
+    freq: 783.99,
+    duration: 0.12,
+    type: "triangle",
+    volume: 0.03,
+    delay: 0.14,
+  });
+};
+
 const playVatsEnter = () => {
   playClip("vats", { volume: 0.62, channel: "vats" });
 };
@@ -500,7 +562,8 @@ const startFileGeiger = (intensity: number) => {
 
   audio.loop = true;
   audio.muted = false;
-  audio.volume = 0.18 + intensity * 0.42;
+  fileGeigerLevel = 0.18 + intensity * 0.42;
+  audio.volume = clamp01(fileGeigerLevel * uiVolume);
   audio.playbackRate = 0.65 + intensity * 1.05;
 
   if (audio.paused) {
@@ -598,8 +661,28 @@ const stopGeiger = () => {
   }
 };
 
-const startAmbient = () => {
-  if (!enabled || !ctx || ambient) return;
+const startAmbient = (level = 1) => {
+  const normalized = Math.min(Math.max(level, 0), 1.5);
+
+  if (normalized <= 0) {
+    stopAmbient(0.2);
+    return;
+  }
+
+  if (!enabled || !ctx) return;
+
+  const target = Math.max(0.6 * normalized, 0.0001);
+
+  if (ambient) {
+    const now = ctx.currentTime;
+    ambient.bus.gain.cancelScheduledValues(now);
+    ambient.bus.gain.setValueAtTime(
+      Math.max(ambient.bus.gain.value, 0.0001),
+      now,
+    );
+    ambient.bus.gain.exponentialRampToValueAtTime(target, now + 0.12);
+    return;
+  }
 
   const buffer = getNoiseBuffer();
   if (!buffer || !ctx) return;
@@ -607,8 +690,8 @@ const startAmbient = () => {
   const now = ctx.currentTime;
   const bus = ctx.createGain();
   bus.gain.setValueAtTime(0.0001, now);
-  bus.gain.exponentialRampToValueAtTime(0.6, now + 0.7);
-  bus.connect(master as GainNode);
+  bus.gain.exponentialRampToValueAtTime(target, now + 0.7);
+  bus.connect(ambientMaster as GainNode);
 
   const hiss = ctx.createBufferSource();
   hiss.buffer = buffer;
@@ -707,7 +790,11 @@ const setEnabled = (next: boolean) => {
     if (master && context) {
       const now = context.currentTime;
       master.gain.cancelScheduledValues(now);
-      master.gain.setTargetAtTime(1, now, 0.02);
+      master.gain.setTargetAtTime(uiVolume, now, 0.02);
+      if (ambientMaster) {
+        ambientMaster.gain.cancelScheduledValues(now);
+        ambientMaster.gain.setTargetAtTime(1, now, 0.02);
+      }
     }
     fileAudio.forEach((audio) => {
       audio.muted = false;
@@ -741,6 +828,10 @@ const setEnabled = (next: boolean) => {
       const now = ctx.currentTime;
       master.gain.cancelScheduledValues(now);
       master.gain.setTargetAtTime(0, now, 0.02);
+      if (ambientMaster) {
+        ambientMaster.gain.cancelScheduledValues(now);
+        ambientMaster.gain.setTargetAtTime(0, now, 0.02);
+      }
     }
   }
 
@@ -760,6 +851,25 @@ const onChange = (listener: SoundListener) => {
   };
 };
 
+const applyUiVolume = () => {
+  if (ctx && master) {
+    const now = ctx.currentTime;
+    master.gain.cancelScheduledValues(now);
+    master.gain.setTargetAtTime(enabled ? uiVolume : 0, now, 0.02);
+  }
+
+  if (fileGeiger) {
+    fileGeiger.volume = clamp01(fileGeigerLevel * uiVolume);
+  }
+};
+
+subscribePreferences((preferences) => {
+  const next = clamp01(preferences.uiVolume / 100);
+  if (next === uiVolume) return;
+  uiVolume = next;
+  applyUiVolume();
+});
+
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) stopGeiger();
 });
@@ -775,6 +885,7 @@ export const sound = {
   hover: playHover,
   click: playClick,
   tab: playTab,
+  morale: playMorale,
   vatsEnter: playVatsEnter,
   vatsExit: playVatsExit,
   vatsLock: playVatsLock,

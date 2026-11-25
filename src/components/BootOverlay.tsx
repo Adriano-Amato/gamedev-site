@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { sound } from "../lib/audio";
+import { prefersReducedMotion } from "../lib/dom";
+import { getPreferences } from "../lib/preferences";
 
 type BootPhase = "booting" | "done" | "removed";
 type HackPhase = "standby" | "scanning" | "accessed";
@@ -118,7 +120,7 @@ export function BootOverlay() {
     const overlay = overlayRef.current;
     const cue = new Audio(BOOT_CUE);
     cue.preload = "auto";
-    cue.volume = 0.5;
+    cue.volume = 0.5 * (getPreferences().uiVolume / 100);
 
     const resetCue = () => {
       try {
@@ -145,7 +147,7 @@ export function BootOverlay() {
       setBootPhase("done");
       document.documentElement.classList.remove("is-booting");
 
-      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      if (!prefersReducedMotion()) {
         document.documentElement.classList.add("is-slide-change");
         endTimers.push(
           window.setTimeout(

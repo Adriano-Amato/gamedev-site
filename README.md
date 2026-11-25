@@ -2,7 +2,7 @@
 
 A one-page portfolio for **Adriano Amato**, a game developer based in Ascea, Campania (Italy). Built with **React 19**, **TypeScript**, and **Vite**.
 
-The page includes a RobCo boot sequence that replays on every load — a Termlink password crack that starts on the first key or click — a Pip-Boy terminal-themed hero with a live system bar, an operator card with segmented engine meters, HP/RAD/AP readouts and a career-route map with stop dossiers, nine filterable work entries in 16:9 media frames, keyboard-accessible case-study dialogs with optional screenshot reels and source excerpts, a V.A.T.S. targeting overlay that puts body-part reticles on every project and opens its dossier, scroll-spy navigation, a terminal-style devlog, a S.P.E.C.I.A.L. sheet in the resident file, a persisted master sound switch with synthesized UI cues plus recorded Termlink, V.A.T.S. and Geiger cues, a radio panel with three local broadcasts, and a copy-to-clipboard contact action.
+The page includes a RobCo boot sequence that replays on every load — a Termlink password crack that starts on the first key or click — a Pip-Boy terminal-themed hero with a live system bar, an operator card with segmented engine meters, HP/RAD/AP readouts and a career-route map with stop dossiers, nine filterable work entries in 16:9 media frames, keyboard-accessible case-study dialogs with optional screenshot reels and source excerpts, a V.A.T.S. targeting overlay that puts body-part reticles on every project and opens its dossier, scroll-spy navigation, a terminal-style devlog, a S.P.E.C.I.A.L. sheet in the resident file, a persisted master sound switch with synthesized UI cues plus recorded Termlink, V.A.T.S. and Geiger cues, a radio panel with three local broadcasts, an OPTIONS tab for separate UI/radio volume, phosphor theme, CRT intensity and reduced effects, a copy-to-clipboard contact action, and a hidden Vault-Tec morale archive with Fallout-style notifications.
 
 ![Portfolio social preview](public/assets/img/og-card.png)
 
@@ -19,7 +19,7 @@ The page includes a RobCo boot sequence that replays on every load — a Termlin
 | Build/dev server | Vite 8 |
 | Styling | Hand-written CSS in `public/assets/css/styles.css` |
 | Audio | Web Audio API plus bundled MP3 cues |
-| Persistence | `localStorage` for the master SFX preference |
+| Persistence | `localStorage` for sound, audio levels, phosphor theme, CRT intensity and motion preferences |
 
 The only runtime dependencies are React and React DOM. There is no CSS framework, state library, router, or analytics script.
 
@@ -43,7 +43,7 @@ Open <http://localhost:5173>. The Vite dev server supports hot module replacemen
 | `npm run preview` | Serve the production build locally. |
 | `npm run typecheck` | Run `tsc -b` without emitting files. |
 
-`index.html` is the Vite entry document and holds metadata, font links, the boot-state inline script, a static `<noscript>` overview, and the mount node. The interactive page itself is rendered by `src/main.tsx` and `src/App.tsx`.
+`index.html` is the Vite entry document and holds metadata, font links, the pre-paint preference and boot-state inline scripts, a static `<noscript>` overview, and the mount node. The interactive page itself is rendered by `src/main.tsx` and `src/App.tsx`.
 
 ---
 
@@ -106,20 +106,27 @@ Layout and behavior are split by section:
 | `src/App.tsx` | Page shell, work filter state, global shortcuts, V.A.T.S. state, case-study selection and section wiring. |
 | `src/components/Header.tsx` | System bar, brand sprite animation, navigation, mobile menu and the master SFX switch. |
 | `src/components/Hero.tsx` | Hero copy and layout. |
-| `src/components/PlayerCard.tsx` | Pip-Boy tabs, inventory, career data, devlog links and the Geiger proximity meter. |
+| `src/components/PlayerCard.tsx` | Pip-Boy tabs, inventory, career data, devlog links, radio and options panels, and the Geiger proximity meter. |
 | `src/components/CareerMap.tsx` | Career-route map, numbered stop pins, stop dossier and case-study links. |
 | `src/components/RadioPanel.tsx` | Station list, tuning transition and radio playback state. |
+| `src/components/OptionsPanel.tsx` | OPTIONS sheet: audio levels, phosphor theme, CRT intensity, motion preference and reset. |
 | `src/components/Work.tsx` | Filter toolbar, V.A.T.S. toggle and the project grid. |
 | `src/components/ProjectCard.tsx` | One work card, including its V.A.T.S. target layer. |
 | `src/components/CaseStudyDialog.tsx` | Native `<dialog>` dossier, gallery preview, code notes and focus restoration. |
+| `src/components/EasterEggs.tsx` | Hidden key/click triggers, Fallout-style notifications and the morale archive mount. |
+| `src/components/EasterEggTerminal.tsx` | Native `<dialog>` morale archive of holotapes and survey reactions. |
+| `src/components/EggIcons.tsx` | Shared thumbs-up/thumbs-down icon for notifications and the survey. |
 | `src/components/About.tsx` | Resident file, portrait card, career log and loadout. |
 | `src/components/Devlog.tsx` | Terminal-style `<details>` log and quick-link targets. |
 | `src/components/Contact.tsx` | Contact panel and copy-email action. |
 | `src/components/BootOverlay.tsx` | Termlink password-cracking boot sequence. |
 | `src/components/HeroCanvas.tsx` | Animated particle field with reduced-motion fallback. |
 | `src/components/VatsOverlay.tsx` | V.A.T.S. HUD, veil and exit control. |
-| `src/lib/audio.ts` | Web Audio sound layer and persisted master switch. |
-| `src/lib/hooks.ts` | Scroll spy, reveal-on-scroll, reduced-motion and sound-state hooks. |
+| `src/lib/audio.ts` | Web Audio sound layer, persisted master switch and UI volume. |
+| `src/lib/hooks.ts` | Scroll spy, reveal-on-scroll, preference, reduced-motion, sound-state and theme hooks. |
+| `src/lib/preferences.ts` | Persisted UI/radio volume, CRT intensity and motion preferences, applied to the document root. |
+| `src/lib/theme.ts` | Phosphor theme store shared by the header toggle and OPTIONS tab. |
+| `src/lib/easterEggs.ts` | Morale-archive event bus, discovered-program state and cross-tab sync. |
 
 ### Case studies
 
@@ -174,6 +181,39 @@ Accessibility and implementation notes:
 
 All percentages are part of the joke. They are not telemetry, difficulty, or a ranking of the projects.
 
+### Easter eggs
+
+The hidden morale archive is a small, data-driven easter-egg system. Content lives in `src/data/easterEggs.ts`; the event bus, discovery persistence and cross-tab sync live in `src/lib/easterEggs.ts`.
+
+| Program | How to find it |
+| --- | --- |
+| *Who won the lottery? I did!* — Oliver Swanick | Tap the header Vault Boy five times in a row, or type `lottery` while the page has focus. |
+| *Patrolling the Mojave almost makes you wish for a nuclear winter.* — NCR Trooper | Enter the Konami sequence: ↑ ↑ ↓ ↓ ← → ← → B A. |
+| *Okie dokie!* — Lucy MacLean | Type `okie dokie` (the space is ignored) while the page has focus. |
+| *[Everyone liked that]* | Open the morale archive and choose the approval response. |
+| *[Everyone disliked that]* | Open the morale archive and choose the disapproval response. |
+
+Open the archive from the Pip-Boy **DATA** tab (`Vault-Tec morale subroutine`) or the tiny radiation glyph in the footer. It is a native `<dialog>`, so focus trapping, Escape and focus restoration come from the browser. The archive is modal: close it before entering the key sequences or clicking the header. Discovered programs persist in `localStorage` under `aa-easter-eggs`; the archive count and the Pip-Boy counter stay in sync, including across tabs. The survey reactions replay with a deliberately deflated cue and a coral accent.
+
+Triggers are ignored while an input is focused, during the boot sequence, inside another dialog, with the mobile nav open, and in V.A.T.S. The global listener also ignores the single-key `M` and `V` shortcuts and does not consume keypresses.
+
+**Adding an egg:** append an entry to the `easterEggs` array:
+
+```ts
+{
+  id: "my-egg",
+  code: "MY EGG",
+  kind: "quote", // or "reaction" with tone: "liked" | "disliked"
+  quote: "…",
+  speaker: "…",
+  source: "…",
+  hint: "Shown until the program is played.",
+  note: "Optional flavour line.",
+}
+```
+
+It appears in the archive and counters automatically. Trigger it from a component with `triggerEasterEgg("my-egg")`, or add a typed sequence to `TYPED_EGGS` in `EasterEggs.tsx`. The archive's own buttons call the same path, so discovery, the notification, the sound and the persisted state are handled once. If an egg needs a dedicated location, call `openEasterEggTerminal()` for the archive itself.
+
 ### Code notes
 
 `code` is an array of `{ path, label, language, note, snippet }` entries rendered inside the dialog as `<figure>` blocks. `label` is the short tag on the right of the file path and falls back to `language`. `codeIntro` is an optional paragraph above them. Both are optional; Tower of Color and MedQueue have no code notes.
@@ -207,13 +247,27 @@ Design tokens are at the top of `public/assets/css/styles.css`:
 
 The theme is a Pip-Boy terminal: near-black green surfaces, phosphor-green primary actions, amber telemetry and caution stripes, all set in Share Tech Mono. Buttons and tags use clipped corners, panels use corner brackets, and the hero keeps a perspective grid floor behind the particle field. A fixed `.crt` overlay adds scanlines, a vignette and a slow rolling beam; project covers are filtered to green phosphor and return to full colour on hover. A fixed system bar and a two-pixel scroll progress line complete the in-game framing.
 
-Deeper terminal details sit in section 21 of the stylesheet: the boot sequence (`.boot`, `.hack-*`), HP/RAD/AP vitals (`.vitals`), the S.P.E.C.I.A.L. sheet (`.special`), and the stencilled Vault-Tec labels (`.vault-tag`, `.contact-form`). V.A.T.S. styling is section 22: the amber targeting palette, dim veil, HUD, reticles, target tags and their reduced-motion fallbacks. The boot class is set by the inline script in `<head>` and the overlay is rendered by `BootOverlay.tsx`; it replays on every full page load (including reloads). The first keypress or click starts the password crack with sound; if nobody interacts, the sequence starts silently after 2.2 seconds. Any later key or click skips to the end, and the sequence dismisses itself after the password is accepted.
+Deeper terminal details sit in section 21 of the stylesheet: the boot sequence (`.boot`, `.hack-*`), HP/RAD/AP vitals (`.vitals`), the S.P.E.C.I.A.L. sheet (`.special`), and the stencilled Vault-Tec labels (`.vault-tag`, `.contact-form`). V.A.T.S. styling is section 22: the amber targeting palette, dim veil, HUD, reticles, target tags and their reduced-motion fallbacks. The boot class is set by the inline script in `<head>` and the overlay is rendered by `BootOverlay.tsx`; it replays on every full page load (including reloads) unless reduced motion is requested. The first keypress or click starts the password crack with sound; if nobody interacts, the sequence starts silently after 2.2 seconds. Any later key or click skips to the end, and the sequence dismisses itself after the password is accepted.
 
-The sound layer is gesture-gated. A persisted **master SFX switch** in the header (also bound to `M`) controls all audio. It starts enabled, but the AudioContext is only created from a real gesture, so nothing autoplays on load. Hover, click and Pip-Boy tab changes get short synthesized blips; pointer proximity to the RAD meter drives a Geiger counter whose clicks get denser as you approach it, sampled from `assets/audio/geiger-counter-clicking.mp3`; the Termlink boot plays a recorded success cue when the password is accepted, but only if the sequence was started by a gesture; V.A.T.S. adds enter, lock, hit and exit cues from `fallout-vats.mp3`, `fallout-vats-lock.mp3` and `VATS-Selected.mp3`; and the RADIO tab adds a synthesized hiss and mains hum under a broadcast whenever the radio switch is on (off by default). Muting stops any running radio, clip or ambient layer and is remembered in `localStorage` (`aa-sound-enabled`). The cue recordings live in `public/assets/audio/`; the remaining cues are synthesized in `src/lib/audio.ts`.
+The sound layer is gesture-gated. A persisted **master SFX switch** in the header (also bound to `M`) controls all audio. It starts enabled, but the AudioContext is only created from a real gesture, so nothing autoplays on load. Hover, click and Pip-Boy tab changes get short synthesized blips; pointer proximity to the RAD meter drives a Geiger counter whose clicks get denser as you approach it, sampled from `assets/audio/geiger-counter-clicking.mp3`; the Termlink boot plays a recorded success cue when the password is accepted, but only if the sequence was started by a gesture; V.A.T.S. adds enter, lock, hit and exit cues from `fallout-vats.mp3`, `fallout-vats-lock.mp3` and `VATS-Selected.mp3`; and the RADIO tab adds a synthesized hiss and mains hum under a broadcast whenever the radio switch is on (off by default). Muting stops any running radio, clip or ambient layer and is remembered in `localStorage` (`aa-sound-enabled`). The OPTIONS tab's UI volume scales synthesized and recorded cues below that switch; radio volume has its own level. The cue recordings live in `public/assets/audio/`; the remaining cues are synthesized in `src/lib/audio.ts`.
 
 The page is an unofficial fan tribute to the *Fallout* series and is not affiliated with Bethesda Softworks. That note is repeated in the footer.
 
-The palette is intentionally dark-only. Share Tech Mono loads from Google Fonts with system fallbacks, so an offline or blocked request degrades gracefully. To remove the third-party request entirely, download the font and replace the Google Fonts `<link>` in `index.html` with a local `@font-face` rule. The CRT animations and the boot sequence are disabled automatically under `prefers-reduced-motion`. When JavaScript is unavailable, the static `<noscript>` block in `index.html` still exposes the name, role, selected projects, email, and social links.
+The palette is intentionally dark-only. Share Tech Mono loads from Google Fonts with system fallbacks, so an offline or blocked request degrades gracefully. To remove the third-party request entirely, download the font and replace the Google Fonts `<link>` in `index.html` with a local `@font-face` rule. The CRT animations and the boot sequence are disabled automatically under `prefers-reduced-motion` or when the OPTIONS tab's **Reduce motion** switch is on. When JavaScript is unavailable, the static `<noscript>` block in `index.html` still exposes the name, role, selected projects, email, and social links.
+
+### Terminal preferences
+
+The OPTIONS tab on the operator card collects the display and audio settings:
+
+| Setting | Default | Storage key | Effect |
+| --- | --- | --- | --- |
+| UI volume | 100% | `aa-ui-volume` | Scales synthesized blips, recorded V.A.T.S./Geiger clips and the boot cue. The header SFX switch remains the global mute. |
+| Radio volume | 50% | `aa-radio-volume` | Scales the broadcast, tuning sweep and synthesized static/hum. 50% reproduces the original 0.25 broadcast and 0.3 sweep levels. |
+| Phosphor theme | Green | `aa-phosphor-theme` | Applies P1 green, P3 amber or P4 blue. The header theme control and the OPTIONS tab share the same store. |
+| CRT intensity | 100% | `aa-crt-intensity` | Sets `--crt-strength`; the fixed `.crt` overlay fades with it and is hidden at 0%. |
+| Reduce motion | Off | `aa-reduced-motion` | Sets `data-motion="reduced"` on `<html>`, pausing particles, flicker, the rolling beam, V.A.T.S. animation and the boot replay. The OS `prefers-reduced-motion` setting still applies when this is off. |
+
+The inline script in `<head>` applies the saved theme, CRT strength and motion flag before first paint; volumes are read when the sound layer and radio mount. Every control persists immediately. **Reset preferences** clears the five keys above and restores the defaults, but deliberately leaves the header SFX master mute (`aa-sound-enabled`) untouched, so resetting does not turn sound back on.
 
 ### Artwork and project media
 
@@ -280,7 +334,7 @@ Canonical and Open Graph URLs currently point at `https://adriano-amato.github.i
 
 ```text
 gamedev-site/
-├── index.html                  # Vite entry, metadata, boot-state script
+├── index.html                  # Vite entry, metadata, pre-paint and boot scripts
 ├── package.json
 ├── vite.config.ts
 ├── tsconfig.json
@@ -313,11 +367,15 @@ gamedev-site/
     │   ├── CaseStudyDialog.tsx
     │   ├── Contact.tsx
     │   ├── Devlog.tsx
+    │   ├── EasterEggs.tsx
+    │   ├── EasterEggTerminal.tsx
+    │   ├── EggIcons.tsx
     │   ├── Footer.tsx
     │   ├── Header.tsx
     │   ├── Hero.tsx
     │   ├── HeroCanvas.tsx
     │   ├── Marquee.tsx
+    │   ├── OptionsPanel.tsx
     │   ├── PlayerCard.tsx
     │   ├── ProjectCard.tsx
     │   ├── RadioPanel.tsx
@@ -328,12 +386,16 @@ gamedev-site/
     ├── data/
     │   ├── about.ts
     │   ├── devlog.ts
+    │   ├── easterEggs.ts
     │   ├── projects.ts
     │   └── site.ts
     └── lib/
         ├── audio.ts
         ├── dom.ts
-        └── hooks.ts
+        ├── easterEggs.ts
+        ├── hooks.ts
+        ├── preferences.ts
+        └── theme.ts
 ```
 
 ---
@@ -347,16 +409,18 @@ gamedev-site/
 - Internal links inside the dialog close it, move focus to the target section, and update the URL hash.
 - Project filters expose `aria-pressed` and announce the result count through a live region.
 - V.A.T.S. is keyboard-operable: `V` enters or leaves, `Esc` exits, and Tab reaches every visible target plus the HUD Exit button. While it is open the rest of the page is `inert`, the toolbar toggle reports `aria-pressed`, the target count is announced politely, and focus returns to the toggle or the originating card link.
-- V.A.T.S. reticles, labels and percentages are decorative; the target buttons carry the same information in their accessible names, and `prefers-reduced-motion` removes the reticle, flash and HUD animations.
+- V.A.T.S. reticles, labels and percentages are decorative; the target buttons carry the same information in their accessible names, and `prefers-reduced-motion` or the in-page Reduce motion switch removes the reticle, flash and HUD animations.
 - The fixed scroll-progress line and HUD corner brackets are decorative and `aria-hidden`.
 - Code notes are labelled `role="region"` scroll areas with a visible focus ring, and snippets are rendered as text so markup in code cannot break the page.
 - Mobile navigation exposes `aria-expanded`, closes on link selection and Escape, and locks background scrolling while open.
-- `prefers-reduced-motion` disables reveals, smooth scrolling, the boot sequence, and the animated hero canvas, painting a static starfield instead.
+- The OS `prefers-reduced-motion` setting or the in-page Reduce motion switch disables reveals, smooth scrolling, the boot sequence, and the animated hero canvas, painting a static starfield instead.
 - The boot overlay is `aria-hidden`; the first key or click starts the Termlink crack, any later key or click skips it, and it is skipped entirely when scripts are blocked (React renders nothing).
-- The master SFX switch exposes `aria-pressed` and a visible on/off state, is keyboard reachable, and can be toggled with `M`. Its preference is persisted; audio never starts without a gesture, and muting stops the radio, bundled clips and synthesized ambience.
-- No cookies, analytics, or tracking scripts. The only stored value is the sound preference in `localStorage`.
+- The OPTIONS tab uses native range inputs with labels and value text, a `role="switch"` button with `aria-checked`, and a polite status region. **Reset preferences** announces the restored defaults, and every change saves immediately.
+- The morale archive is a native `<dialog>` with focus trapping and restoration; its comeback notifications are announced through a polite live region, and their dismiss timers pause while the pointer or keyboard focus is inside them. Reduced-motion preferences skip the decryption animation and smooth scroll.
+- The master SFX switch exposes `aria-pressed` and a visible on/off state, is keyboard reachable, and can be toggled with `M`. Its preference is persisted; audio never starts without a gesture, and muting stops the radio, bundled clips and synthesized ambience. The OPTIONS tab's UI volume scales cues separately from radio volume.
+- No cookies, analytics, or tracking scripts. Preferences (sound, UI/radio volume, theme, CRT intensity and motion) and easter-egg discoveries are stored in `localStorage`; nothing is sent anywhere.
 
-The layout uses modern CSS (custom properties, `clamp()`, `svh`), the native `<dialog>` API, and `IntersectionObserver`; evergreen browsers are required for the full experience. The React conversion was smoke-tested at 1440 px in Chromium-based Edge, covering boot dismissal, filtering, the V.A.T.S. handoff, dialog open/close and focus restoration, Pip-Boy tab switching, and scroll-spy updates. The original vanilla-JS layout was tested at 320, 390, 820, 1024, 1440, and 1920 px widths.
+The layout uses modern CSS (custom properties, `clamp()`, `svh`), the native `<dialog>` API, and `IntersectionObserver`; evergreen browsers are required for the full experience. The React conversion was smoke-tested at 1440 px in Chromium-based Edge, covering boot dismissal, filtering, the V.A.T.S. handoff, dialog open/close and focus restoration, Pip-Boy tab switching, the OPTIONS controls and reset, the morale archive and its hidden triggers, and scroll-spy updates. The original vanilla-JS layout was tested at 320, 390, 820, 1024, 1440, and 1920 px widths.
 
 ---
 
