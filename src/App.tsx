@@ -13,6 +13,7 @@ import { BootOverlay } from "./components/BootOverlay";
 import { CaseStudyDialog } from "./components/CaseStudyDialog";
 import { Contact } from "./components/Contact";
 import { Devlog, type DevlogOpenRequest } from "./components/Devlog";
+import { EasterEggs } from "./components/EasterEggs";
 import { Footer } from "./components/Footer";
 import { Header } from "./components/Header";
 import { Hero } from "./components/Hero";
@@ -342,10 +343,10 @@ export function App() {
       }
 
       if (event.key === "Escape") {
-        const dialog = document.querySelector<HTMLDialogElement>(
-          "#projectDialog",
+        const dialogOpen = Boolean(
+          document.querySelector<HTMLDialogElement>("dialog[open]"),
         );
-        if (!vatsActive || dialog?.open) return;
+        if (!vatsActive || dialogOpen) return;
         event.preventDefault();
         exitVats();
         return;
@@ -360,7 +361,7 @@ export function App() {
       }
 
       if (
-        document.querySelector<HTMLDialogElement>("#projectDialog")?.open ||
+        document.querySelector("dialog[open]") ||
         document.body.classList.contains("is-locked") ||
         document.documentElement.classList.contains("is-booting")
       ) {
@@ -469,6 +470,8 @@ export function App() {
       </main>
 
       <Footer />
+
+      <EasterEggs />
 
       {vatsActive ? (
         <VatsOverlay
