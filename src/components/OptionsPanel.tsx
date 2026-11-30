@@ -34,7 +34,7 @@ const sliderStyle = (value: number) =>
   ({ "--pip-value": `${value}%` }) as CSSProperties;
 
 export function OptionsPanel({ hidden }: OptionsPanelProps) {
-  const { uiVolume, radioVolume, crtIntensity, reducedMotion } =
+  const { uiVolume, radioVolume, crtIntensity, reducedMotion, targetCursor } =
     usePreferences();
   const { theme, setTheme } = usePhosphorTheme();
   const soundEnabled = useSoundEnabled();
@@ -45,7 +45,8 @@ export function OptionsPanel({ hidden }: OptionsPanelProps) {
     uiVolume === DEFAULT_PREFERENCES.uiVolume &&
     radioVolume === DEFAULT_PREFERENCES.radioVolume &&
     crtIntensity === DEFAULT_PREFERENCES.crtIntensity &&
-    reducedMotion === DEFAULT_PREFERENCES.reducedMotion;
+    reducedMotion === DEFAULT_PREFERENCES.reducedMotion &&
+    targetCursor === DEFAULT_PREFERENCES.targetCursor;
 
   const handleReset = () => {
     resetPreferences();
@@ -196,6 +197,38 @@ export function OptionsPanel({ hidden }: OptionsPanelProps) {
             clean panel.
           </span>
         </label>
+
+        <button
+          className="pip-option-switch pip-option-switch--cursor"
+          type="button"
+          role="switch"
+          aria-checked={targetCursor}
+          aria-labelledby="pip-options-cursor-label"
+          aria-describedby="pip-options-cursor-hint"
+          onClick={() =>
+            setPreferences({ targetCursor: !targetCursor })
+          }
+        >
+          <span className="pip-option-switch-main">
+            <span
+              className="pip-option-switch-label"
+              id="pip-options-cursor-label"
+            >
+              V.A.T.S. target cursor
+            </span>
+            <span
+              className="pip-option-switch-hint"
+              id="pip-options-cursor-hint"
+            >
+              Replaces the pointer with target brackets while V.A.T.S. is
+              open. The normal pointer stays everywhere else, including touch
+              screens and when Reduce motion is on.
+            </span>
+          </span>
+          <span className="pip-option-switch-state mono" aria-hidden="true">
+            {targetCursor ? "on" : "off"}
+          </span>
+        </button>
       </section>
 
       <section className="pip-block" aria-labelledby="pip-options-motion">

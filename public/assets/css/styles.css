@@ -14,6 +14,7 @@
   /* Phosphor channels. Themes only swap these token groups. */
   --accent-rgb: 77 255 136;
   --accent-bright-rgb: 176 255 198;
+  --accent-ink-rgb: 3 18 10;
   --line-rgb: 120 255 165;
   --text-rgb: 216 255 225;
 
@@ -28,7 +29,7 @@
   --accent: rgb(var(--accent-rgb));
   --accent-bright: rgb(var(--accent-bright-rgb));
   --accent-dim: #1f9e4d;
-  --accent-ink: #03120a;
+  --accent-ink: rgb(var(--accent-ink-rgb));
   --accent-soft: rgb(var(--accent-rgb) / 0.11);
   --amber: #ffc857;
   --amber-soft: rgba(255, 200, 87, 0.1);
@@ -67,12 +68,12 @@
 :root[data-theme="amber"] {
   --accent-rgb: 255 180 60;
   --accent-bright-rgb: 255 224 163;
+  --accent-ink-rgb: 28 15 0;
   --line-rgb: 255 200 120;
   --text-rgb: 255 240 208;
   --muted: #d8b878;
   --muted-2: #9b7c4e;
   --accent-dim: #b37412;
-  --accent-ink: #1c0f00;
   --media-hue: 0deg;
   --avatar-hue: -100deg;
   --glass-1: #3a260d;
@@ -83,12 +84,12 @@
 :root[data-theme="blue"] {
   --accent-rgb: 82 196 255;
   --accent-bright-rgb: 191 233 255;
+  --accent-ink-rgb: 0 16 24;
   --line-rgb: 140 214 255;
   --text-rgb: 217 243 255;
   --muted: #93bed2;
   --muted-2: #628b9f;
   --accent-dim: #1f7fb3;
-  --accent-ink: #001018;
   --media-hue: 160deg;
   --avatar-hue: 70deg;
   --glass-1: #0d2a3a;
@@ -1500,7 +1501,7 @@ html:not(.js) .theme-toggle {
 }
 
 .filter.is-active span {
-  color: rgba(3, 18, 10, 0.6);
+  color: rgb(var(--accent-ink-rgb) / 0.72);
 }
 
 .filter:focus-visible {
@@ -1584,6 +1585,7 @@ html:not(.js) .theme-toggle {
 }
 
 .project-media {
+  --scan-radius: clamp(110px, 10vw, 180px);
   position: relative;
   flex: none;
   aspect-ratio: 16 / 9;
@@ -1605,7 +1607,129 @@ html:not(.js) .theme-toggle {
 
 .project:hover .project-media img {
   transform: scale(1.04);
-  filter: saturate(1.04) contrast(1.04);
+}
+
+/* Scanner spotlight: the green cover stays put underneath a full-colour copy
+   that is revealed inside a soft circle following the pointer. */
+.project-scan {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  opacity: 0;
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(
+    circle var(--scan-radius) at var(--scan-x, 50%) var(--scan-y, 50%),
+    #000 0 54%,
+    rgba(0, 0, 0, 0.82) 68%,
+    transparent 86%
+  );
+  mask-image: radial-gradient(
+    circle var(--scan-radius) at var(--scan-x, 50%) var(--scan-y, 50%),
+    #000 0 54%,
+    rgba(0, 0, 0, 0.82) 68%,
+    transparent 86%
+  );
+  transition: opacity 0.18s var(--ease);
+}
+
+.project-scan-ring {
+  position: absolute;
+  z-index: 2;
+  top: var(--scan-y, 50%);
+  left: var(--scan-x, 50%);
+  width: calc(var(--scan-radius) * 0.94);
+  height: calc(var(--scan-radius) * 0.94);
+  margin: calc(var(--scan-radius) * -0.47) 0 0
+    calc(var(--scan-radius) * -0.47);
+  border: 1px solid rgba(255, 250, 240, 0.92);
+  border-radius: 50%;
+  opacity: 0;
+  transform: scale(0.92);
+  pointer-events: none;
+  transition:
+    opacity 0.18s var(--ease),
+    transform 0.18s var(--ease);
+  box-shadow:
+    0 0 0 1px rgba(2, 8, 4, 0.55),
+    0 0 24px rgba(255, 250, 240, 0.18),
+    inset 0 0 20px rgba(255, 250, 240, 0.1);
+}
+
+.project-scan-ring::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border: 1px dashed rgba(255, 250, 240, 0.62);
+  border-radius: 50%;
+}
+
+.project-scan-ring::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 13px;
+  height: 13px;
+  transform: translate(-50%, -50%);
+  background:
+    linear-gradient(#fffaf0, #fffaf0) center / 1px 100% no-repeat,
+    linear-gradient(#fffaf0, #fffaf0) center / 100% 1px no-repeat;
+  filter: drop-shadow(0 0 1px rgba(2, 8, 4, 0.9));
+  opacity: 0.92;
+}
+
+.project-scan-label {
+  position: absolute;
+  z-index: 2;
+  bottom: 14px;
+  left: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 8px;
+  border-left: 2px solid var(--amber);
+  background: rgba(4, 12, 6, 0.92);
+  font-size: 7.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--amber);
+  opacity: 0;
+  transform: translateY(4px);
+  pointer-events: none;
+  transition:
+    opacity 0.18s var(--ease),
+    transform 0.18s var(--ease);
+}
+
+.project-scan-label span {
+  color: var(--muted-2);
+}
+
+.project.is-scanning .project-scan {
+  opacity: 1;
+}
+
+.project.is-scanning .project-scan-ring {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.project.is-scanning .project-scan-label {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Keyboard users get the whole colour frame; there is no pointer to track. */
+.project:has(:focus-visible) .project-scan {
+  opacity: 1;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.project:has(:focus-visible) .project-scan-ring,
+.project:has(:focus-visible) .project-scan-label {
+  opacity: 0;
 }
 
 /* Fine scanline texture over captures. */
@@ -3519,6 +3643,19 @@ html:not(.js) .theme-toggle {
   .hero-grid {
     opacity: 0.22;
   }
+
+  .project-scan,
+  .project-scan-ring,
+  .project-scan-label {
+    display: none;
+  }
+
+  /* Without the scanner, hovering or focusing simply restores colour. */
+  .project:hover .project-media img,
+  .project:focus-within .project-media img {
+    filter: grayscale(0) sepia(0) hue-rotate(0deg) saturate(1.05) brightness(1)
+      contrast(1.04);
+  }
 }
 
 /* The OPTIONS tab exposes the same reduction as a stored, in-page choice. */
@@ -3559,6 +3696,18 @@ html:not(.js) .theme-toggle {
 
 :root[data-motion="reduced"] .hero-grid {
   opacity: 0.22;
+}
+
+:root[data-motion="reduced"] .project-scan,
+:root[data-motion="reduced"] .project-scan-ring,
+:root[data-motion="reduced"] .project-scan-label {
+  display: none;
+}
+
+:root[data-motion="reduced"] .project:hover .project-media img,
+:root[data-motion="reduced"] .project:focus-within .project-media img {
+  filter: grayscale(0) sepia(0) hue-rotate(0deg) saturate(1.05) brightness(1)
+    contrast(1.04);
 }
 
 /* --------------------- 20. Fallout / Pip-Boy theme ---------------------- */
@@ -4954,6 +5103,10 @@ h4 {
     background-color 0.2s var(--ease);
 }
 
+.pip-option-switch--cursor {
+  margin-top: 9px;
+}
+
 .pip-option-switch:hover {
   border-color: var(--line-strong);
   background: rgb(var(--accent-rgb) / 0.05);
@@ -5050,16 +5203,16 @@ h4 {
   outline-offset: 2px;
 }
 
-/* Green-phosphor captures; colour returns on hover like a terminal scan. */
+/* Green-phosphor captures; the scanner reveals a full-colour copy. */
 .project-media img,
 .case-media img,
 .case-thumb img {
   filter: grayscale(1) sepia(1) hue-rotate(var(--media-hue)) saturate(2.35) brightness(0.84) contrast(1.06);
 }
 
-.project:hover .project-media img,
-.project:focus-within .project-media img {
-  filter: grayscale(0) sepia(0) hue-rotate(0deg) saturate(1.05) brightness(1) contrast(1.04);
+/* The duplicate under .project-scan stays in colour; only its mask reveals it. */
+.project-scan img {
+  filter: grayscale(0) sepia(0) hue-rotate(0deg) saturate(1.06) brightness(1.01) contrast(1.05);
 }
 
 .case-thumb:hover img,
@@ -5796,28 +5949,92 @@ html.is-slide-change .hero-inner {
 
 .vital--rad .vital-head dd {
   color: var(--amber);
+  color: color-mix(
+    in oklab,
+    var(--amber),
+    var(--accent) calc(var(--rad-mix, 0) * 100%)
+  );
 }
 
-.vital--rad .vital-fill {
-  background: var(--amber);
-  box-shadow: 0 0 10px rgba(255, 200, 87, 0.4);
-  animation: radTick 5s steps(1) infinite;
+/* RAD bar: a horizontal adaptation of the Slosh Gauge. RadGauge.tsx paints the
+   level and surface angle; the styles keep the liquid inside the existing
+   vital track. */
+.rad-gauge {
+  position: relative;
+  background:
+    linear-gradient(90deg, rgba(255, 200, 87, 0.07), transparent 58%),
+    #061008;
+  box-shadow: inset 0 0 4px rgba(0, 0, 0, 0.55);
+}
+
+.rad-gauge__liquid {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    #ffe6a6 0%,
+    var(--amber) 48%,
+    #c98f2a 100%
+  );
+  clip-path: polygon(0 0, 14% 0, 14% 100%, 0 100%);
+  box-shadow: inset 0 0 6px rgba(255, 230, 166, 0.36);
+  will-change: clip-path;
+}
+
+/* Theme phosphor layer. RadGauge.tsx raises --rad-mix toward 1 as the tank
+   fills, so the amber liquid turns green (or the active phosphor) up top. */
+.rad-gauge__liquid::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    var(--accent) 0%,
+    var(--accent) 58%,
+    var(--accent-dim) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgb(var(--accent-bright-rgb) / 0.85),
+    inset 0 0 6px rgb(var(--accent-bright-rgb) / 0.4);
+  opacity: var(--rad-mix, 0);
+}
+
+.rad-gauge__surface {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 14%;
+  width: 1px;
+  background: #fff3c9;
+  box-shadow: 0 0 5px rgba(255, 230, 166, 0.85);
+  transform-origin: 50% 50%;
+  pointer-events: none;
+  will-change: left, transform;
+}
+
+.rad-gauge__surface::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--accent-bright);
+  box-shadow: 0 0 5px rgb(var(--accent-bright-rgb) / 0.8);
+  opacity: var(--rad-mix, 0);
+}
+
+.rad-gauge::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.16),
+    transparent 55%
+  );
+  pointer-events: none;
 }
 
 .vital--ap .vital-fill {
   background: linear-gradient(90deg, var(--accent-dim), var(--accent));
-}
-
-@keyframes radTick {
-  0%,
-  88%,
-  92%,
-  100% {
-    opacity: 1;
-  }
-  90% {
-    opacity: 0.55;
-  }
 }
 
 /* S.P.E.C.I.A.L. sheet in the resident file. */
@@ -5992,18 +6209,10 @@ html.is-slide-change .hero-inner {
   .boot {
     display: none !important;
   }
-
-  .vital--rad .vital-fill {
-    animation: none;
-  }
 }
 
 :root[data-motion="reduced"] .boot {
   display: none !important;
-}
-
-:root[data-motion="reduced"] .vital--rad .vital-fill {
-  animation: none;
 }
 
 /* ---------------------- 22. V.A.T.S. targeting mode --------------------- */
@@ -6400,6 +6609,12 @@ html.is-slide-change .hero-inner {
   filter: grayscale(1) sepia(1) hue-rotate(52deg) saturate(1.35) brightness(0.58) contrast(1.18);
 }
 
+.is-vats .project-scan,
+.is-vats .project-scan-ring,
+.is-vats .project-scan-label {
+  display: none;
+}
+
 .is-vats .project-cta,
 .is-vats .project:hover .project-cta,
 .is-vats .project:focus-within .project-cta {
@@ -6455,7 +6670,9 @@ html.is-slide-change .hero-inner {
   aspect-ratio: 1;
   color: var(--vats-target);
   transform: translate(-50%, -50%);
-  filter: drop-shadow(0 0 7px rgba(255, 200, 87, 0.22));
+  filter:
+    drop-shadow(0 0 1px rgba(2, 8, 4, 0.78))
+    drop-shadow(0 0 7px rgba(255, 200, 87, 0.22));
   animation: vatsTargetIn 0.45s var(--ease) var(--vats-stagger, 0ms) both;
 }
 
@@ -8522,4 +8739,86 @@ html.is-slide-change .hero-inner {
 
 :root[data-motion="reduced"] .egg-toast-caret {
   opacity: 1;
+}
+
+/* ----------------------- 27. V.A.T.S. target cursor --------------------- */
+/* A V.A.T.S.-style reticle replaces the native pointer only while V.A.T.S.
+   is open. Four corner brackets track the cursor, then snap around the
+   hovered target or HUD control. The idle reticle stays static: no spin. */
+
+.target-cursor {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  color: var(--vats);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.target-cursor.is-locked {
+  color: var(--vats-bright);
+}
+
+.target-cursor__corner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  width: 10px;
+  height: 10px;
+  border-style: solid;
+  border-width: 1.5px 0 0 1.5px;
+  border-color: currentColor;
+  transform-origin: 0 0;
+  will-change: transform;
+  filter:
+    drop-shadow(0 0 1px rgba(2, 8, 4, 0.95))
+    drop-shadow(0 0 3px rgba(2, 8, 4, 0.7))
+    drop-shadow(0 0 3px rgba(255, 200, 87, 0.4));
+  transition:
+    border-color 0.18s var(--ease),
+    filter 0.18s var(--ease);
+}
+
+.target-cursor.is-locked .target-cursor__corner {
+  filter:
+    drop-shadow(0 0 1px rgba(2, 8, 4, 0.95))
+    drop-shadow(0 0 4px rgba(2, 8, 4, 0.65))
+    drop-shadow(0 0 6px rgba(255, 230, 166, 0.55));
+}
+
+.target-cursor__dot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow:
+    0 0 0 1px rgba(2, 8, 4, 0.8),
+    0 0 7px currentColor;
+  will-change: transform;
+}
+
+/* The reticle only replaces the pointer while it is actually tracking. */
+@media (hover: hover) and (pointer: fine) {
+  html.has-target-cursor,
+  html.has-target-cursor * {
+    cursor: none !important;
+  }
+}
+
+/* The reticle is decorative motion; leave the native pointer in place when
+   it is off, over a native dialog, or on a touch/coarse device. */
+:root[data-motion="reduced"] .target-cursor,
+body.is-modal-open .target-cursor,
+html.is-booting .target-cursor {
+  display: none;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .target-cursor {
+    display: none;
+  }
 }

@@ -19,6 +19,7 @@ import { Header } from "./components/Header";
 import { Hero } from "./components/Hero";
 import { Marquee } from "./components/Marquee";
 import { ScrollProgress } from "./components/ScrollProgress";
+import { TargetCursor } from "./components/TargetCursor";
 import { VatsOverlay } from "./components/VatsOverlay";
 import { Work } from "./components/Work";
 
@@ -472,6 +473,8 @@ export function App() {
       <Footer />
 
       <EasterEggs />
+
+      <TargetCursor vatsActive={vatsActive} />
 
       {vatsActive ? (
         <VatsOverlay

@@ -2,7 +2,7 @@
 
 A one-page portfolio for **Adriano Amato**, a game developer based in Ascea, Campania (Italy). Built with **React 19**, **TypeScript**, and **Vite**.
 
-The page includes a RobCo boot sequence that replays on every load, a Pip-Boy terminal-themed hero with a live system bar, an operator card with segmented engine meters, HP/RAD/AP readouts and a career-route map with stop dossiers, nine filterable work entries in 16:9 media frames, keyboard-accessible case-study dialogs with optional screenshot reels and source excerpts, a V.A.T.S. targeting overlay that puts body-part reticles on every project and opens its dossier, scroll-spy navigation, a terminal-style devlog, a S.P.E.C.I.A.L. sheet in the resident file, a persisted master sound switch with synthesized UI cues plus recorded V.A.T.S. and Geiger cues, a radio panel with three local broadcasts, an OPTIONS tab for separate UI/radio volume, phosphor theme, CRT intensity and reduced effects, a copy-to-clipboard contact action, and a hidden Vault-Tec morale archive with Fallout-style notifications.
+The page includes a RobCo boot sequence that replays on every load, a Pip-Boy terminal-themed hero with a live system bar, an operator card with segmented engine meters, HP/RAD/AP readouts and a career-route map with stop dossiers, nine filterable work entries in 16:9 media frames, keyboard-accessible case-study dialogs with optional screenshot reels and source excerpts, a V.A.T.S. targeting overlay that puts body-part reticles on every project and opens its dossier, a V.A.T.S.-only target cursor that snaps brackets around the hovered card, scroll-spy navigation, a terminal-style devlog, a S.P.E.C.I.A.L. sheet in the resident file, a persisted master sound switch with synthesized UI cues plus recorded V.A.T.S. and Geiger cues, a radio panel with three local broadcasts, an OPTIONS tab for separate UI/radio volume, phosphor theme, CRT intensity, a V.A.T.S.-only target cursor and reduced effects, a copy-to-clipboard contact action, and a hidden Vault-Tec morale archive with Fallout-style notifications.
 
 ![Portfolio social preview](public/assets/img/og-card.png)
 
@@ -19,7 +19,7 @@ The page includes a RobCo boot sequence that replays on every load, a Pip-Boy te
 | Build/dev server | Vite 8 |
 | Styling | Hand-written CSS in `public/assets/css/styles.css` |
 | Audio | Web Audio API plus bundled MP3 cues |
-| Persistence | `localStorage` for sound, audio levels, phosphor theme, CRT intensity and motion preferences |
+| Persistence | `localStorage` for sound, audio levels, phosphor theme, CRT intensity, motion and V.A.T.S. cursor preferences |
 
 The only runtime dependencies are React and React DOM. There is no CSS framework, state library, router, or analytics script.
 
@@ -81,7 +81,7 @@ Battle Rivals was sunset by Miniclip on 11 March 2026 and its store listing is g
 
 All nine cards have a public dossier. The five studio entries use short summaries built from the card copy and the public store, trailer, or role-history links; they deliberately avoid team sizes, individual outcomes, and studio code. V.A.T.S. is the only path to a studio dossier, so a normal whole-card click still goes to the external link.
 
-Each card's media frame uses `aspect-ratio: 16 / 9` with `object-fit: cover`; the `--media-focus` custom property on the `<img>` sets the crop's focal point (for example `50% 35%`). The grid reads as a terminal file index: every card carries a `Log 01–09` label and a studio/personal/university badge over its cover.
+Each card's media frame uses `aspect-ratio: 16 / 9` with `object-fit: cover`; the `--media-focus` custom property on the `<img>` sets the crop's focal point (for example `50% 35%`). The grid reads as a terminal file index: every card carries a `Log 01–09` label and a studio/personal/university badge over its cover. Pointing at a cover runs a scanner: a soft circle follows the pointer and reveals the full-colour capture under the green phosphor, with an amber reticle and a `Scan 01 // spectrum` readout. Keyboard focus reveals the whole colour frame instead, and touch devices keep the green cover.
 
 ---
 
@@ -170,6 +170,8 @@ vats: {
 
 The target layer is rendered by `ProjectCard.tsx`; the overlay state, global `V`/`Esc` handling and inert management live in `App.tsx`. A 160 ms hit flash plays before the dialog unless `prefers-reduced-motion` is set. On close, focus returns to the card's original `.project-hit`.
 
+While the overlay is open, `TargetCursor.tsx` replaces the native pointer on fine-pointer devices with the same language: a static square of amber brackets follows the mouse, then springs out and snaps around the hovered target card or the HUD Exit control. It is deliberately scoped to V.A.T.S. — it is never mounted on the normal page. The reticle is skipped on touch/coarse pointers, when the OS or in-page Reduce motion setting is on, and when the OPTIONS switch is off; leaving the mode or opening a native dialog restores the native pointer immediately.
+
 Accessibility and implementation notes:
 
 - The toolbar button is a real button with `aria-pressed` and `aria-keyshortcuts="V"`; the HUD exposes an Exit button.
@@ -245,9 +247,9 @@ Design tokens are at the top of `public/assets/css/styles.css`:
 }
 ```
 
-The theme is a Pip-Boy terminal: near-black green surfaces, phosphor-green primary actions, amber telemetry and caution stripes, all set in Share Tech Mono. Buttons and tags use clipped corners, panels use corner brackets, and the hero keeps a perspective grid floor behind the particle field. A fixed `.crt` overlay adds scanlines, a vignette and a slow rolling beam; project covers are filtered to green phosphor and return to full colour on hover. A fixed system bar and a two-pixel scroll progress line complete the in-game framing.
+The theme is a Pip-Boy terminal: near-black green surfaces, phosphor-green primary actions, amber telemetry and caution stripes, all set in Share Tech Mono. Buttons and tags use clipped corners, panels use corner brackets, and the hero keeps a perspective grid floor behind the particle field. A fixed `.crt` overlay adds scanlines, a vignette and a slow rolling beam; project covers stay green phosphor until a pointer scanner reveals the full-colour capture under an amber reticle. A fixed system bar and a two-pixel scroll progress line complete the in-game framing.
 
-Deeper terminal details sit in section 21 of the stylesheet: the boot sequence (`.boot`), HP/RAD/AP vitals (`.vitals`), the S.P.E.C.I.A.L. sheet (`.special`), and the stencilled Vault-Tec labels (`.vault-tag`, `.contact-form`). V.A.T.S. styling is section 22: the amber targeting palette, dim veil, HUD, reticles, target tags and their reduced-motion fallbacks. The boot class is set by the inline script in `<head>` and the overlay is rendered by `BootOverlay.tsx`; it replays on every full page load (including reloads) unless reduced motion is requested. Any keypress, click, or a 2.4-second timeout dismisses it.
+Deeper terminal details sit in section 21 of the stylesheet: the boot sequence (`.boot`), HP/RAD/AP vitals (`.vitals`), the S.P.E.C.I.A.L. sheet (`.special`), and the stencilled Vault-Tec labels (`.vault-tag`, `.contact-form`). V.A.T.S. styling is section 22: the amber targeting palette, dim veil, HUD, reticles, target tags and their reduced-motion fallbacks. The V.A.T.S.-only target cursor is section 27: the fixed bracket layer, snap geometry and its native-pointer fallbacks. The boot class is set by the inline script in `<head>` and the overlay is rendered by `BootOverlay.tsx`; it replays on every full page load (including reloads) unless reduced motion is requested. Any keypress, click, or a 2.4-second timeout dismisses it.
 
 The sound layer is gesture-gated. A persisted **master SFX switch** in the header (also bound to `M`) controls all audio. It starts enabled, but the AudioContext is only created from a real gesture, so nothing autoplays on load. Hover, click and Pip-Boy tab changes get short synthesized blips; pointer proximity to the RAD meter drives a Geiger counter whose clicks get denser as you approach it, sampled from `assets/audio/geiger-counter-clicking.mp3`; V.A.T.S. adds enter, lock, hit and exit cues from `fallout-vats.mp3`, `fallout-vats-lock.mp3` and `VATS-Selected.mp3`; and the RADIO tab adds a synthesized hiss and mains hum under a broadcast whenever the radio switch is on (off by default). Muting stops any running radio, clip or ambient layer and is remembered in `localStorage` (`aa-sound-enabled`). The OPTIONS tab's UI volume scales synthesized and recorded cues below that switch; radio volume has its own level. The cue recordings live in `public/assets/audio/`; the remaining cues are synthesized in `src/lib/audio.ts`.
 
@@ -265,9 +267,10 @@ The OPTIONS tab on the operator card collects the display and audio settings:
 | Radio volume | 50% | `aa-radio-volume` | Scales the broadcast, tuning sweep and synthesized static/hum. 50% reproduces the original 0.25 broadcast and 0.3 sweep levels. |
 | Phosphor theme | Green | `aa-phosphor-theme` | Applies P1 green, P3 amber or P4 blue. The header theme control and the OPTIONS tab share the same store. |
 | CRT intensity | 100% | `aa-crt-intensity` | Sets `--crt-strength`; the fixed `.crt` overlay fades with it and is hidden at 0%. |
+| V.A.T.S. target cursor | On | `aa-target-cursor` | Replaces the native pointer with target brackets only while V.A.T.S. is open. The normal pointer stays everywhere else; skipped on touch/coarse pointers and when Reduce motion is on. |
 | Reduce motion | Off | `aa-reduced-motion` | Sets `data-motion="reduced"` on `<html>`, pausing particles, flicker, the rolling beam, V.A.T.S. animation and the boot replay. The OS `prefers-reduced-motion` setting still applies when this is off. |
 
-The inline script in `<head>` applies the saved theme, CRT strength and motion flag before first paint; volumes are read when the sound layer and radio mount. Every control persists immediately. **Reset preferences** clears the five keys above and restores the defaults, but deliberately leaves the header SFX master mute (`aa-sound-enabled`) untouched, so resetting does not turn sound back on.
+The inline script in `<head>` applies the saved theme, CRT strength and motion flag before first paint; volumes are read when the sound layer and radio mount. Every control persists immediately. **Reset preferences** clears the six keys above and restores the defaults, but deliberately leaves the header SFX master mute (`aa-sound-enabled`) untouched, so resetting does not turn sound back on.
 
 ### Artwork and project media
 
@@ -284,7 +287,7 @@ All artwork is local and in `public/assets/img/`. The current project covers are
 
 To swap a cover, drop the new file into `public/assets/img/` and update the project's `image`, `imageAlt` and `imageFocus` in `src/data/projects.ts`. The card and dialog both read those fields. To add a capture reel, add entries to that project's `gallery` array. Both places are documented in the media guide.
 
-The theme applies a green-phosphor filter to covers and case-study media in CSS (`.project-media img`, `.case-media img`, `.case-thumb img`). Card covers return to their original colours on hover/focus, so new artwork needs no per-image treatment. The social preview `og-card.png` uses the same terminal palette; regenerate it if the theme or domain changes.
+The theme applies a green-phosphor filter to covers and case-study media in CSS (`.project-media img`, `.case-media img`, `.case-thumb img`). Card covers carry a second, unfiltered copy that the pointer scanner masks in, so new artwork needs no per-image treatment. Keyboard focus reveals the full colour frame and reduced motion keeps the old full-colour hover; touch devices leave the green cover intact. The social preview `og-card.png` uses the same terminal palette; regenerate it if the theme or domain changes.
 
 ### Devlog notes
 
@@ -380,6 +383,7 @@ gamedev-site/
     │   ├── ProjectCard.tsx
     │   ├── RadioPanel.tsx
     │   ├── ScrollProgress.tsx
+    │   ├── TargetCursor.tsx
     │   ├── VatsOverlay.tsx
     │   ├── VatsReticle.tsx
     │   └── Work.tsx
@@ -410,15 +414,17 @@ gamedev-site/
 - Project filters expose `aria-pressed` and announce the result count through a live region.
 - V.A.T.S. is keyboard-operable: `V` enters or leaves, `Esc` exits, and Tab reaches every visible target plus the HUD Exit button. While it is open the rest of the page is `inert`, the toolbar toggle reports `aria-pressed`, the target count is announced politely, and focus returns to the toggle or the originating card link.
 - V.A.T.S. reticles, labels and percentages are decorative; the target buttons carry the same information in their accessible names, and `prefers-reduced-motion` or the in-page Reduce motion switch removes the reticle, flash and HUD animations.
+- The V.A.T.S. target cursor is decorative and only mounted while V.A.T.S. is open. The native pointer stays in place outside the mode, on touch/coarse devices, with Reduce motion on, and when the OPTIONS switch is off. The reticle layer is `aria-hidden`; target buttons keep their full accessible names and the existing V.A.T.S. readouts.
+- The project-cover scanner is decorative and pointer-driven. Its reticle and readout are `aria-hidden`, keyboard focus reveals the full-colour cover without the scanner, reduced motion falls back to the old full-colour hover, and touch devices leave the green cover in place.
 - The fixed scroll-progress line and HUD corner brackets are decorative and `aria-hidden`.
 - Code notes are labelled `role="region"` scroll areas with a visible focus ring, and snippets are rendered as text so markup in code cannot break the page.
 - Mobile navigation exposes `aria-expanded`, closes on link selection and Escape, and locks background scrolling while open.
 - The OS `prefers-reduced-motion` setting or the in-page Reduce motion switch disables reveals, smooth scrolling, the boot sequence, and the animated hero canvas, painting a static starfield instead.
 - The boot overlay is `aria-hidden`, dismisses on any key or click, and is skipped entirely when scripts are blocked (React renders nothing).
-- The OPTIONS tab uses native range inputs with labels and value text, a `role="switch"` button with `aria-checked`, and a polite status region. **Reset preferences** announces the restored defaults, and every change saves immediately.
+- The OPTIONS tab uses native range inputs with labels and value text, `role="switch"` buttons with `aria-checked` for the V.A.T.S. cursor and Reduce motion, and a polite status region. **Reset preferences** announces the restored defaults, and every change saves immediately.
 - The morale archive is a native `<dialog>` with focus trapping and restoration; its comeback notifications are announced through a polite live region, and their dismiss timers pause while the pointer or keyboard focus is inside them. Reduced-motion preferences skip the decryption animation and smooth scroll.
 - The master SFX switch exposes `aria-pressed` and a visible on/off state, is keyboard reachable, and can be toggled with `M`. Its preference is persisted; audio never starts without a gesture, and muting stops the radio, bundled clips and synthesized ambience. The OPTIONS tab's UI volume scales cues separately from radio volume.
-- No cookies, analytics, or tracking scripts. Preferences (sound, UI/radio volume, theme, CRT intensity and motion) and easter-egg discoveries are stored in `localStorage`; nothing is sent anywhere.
+- No cookies, analytics, or tracking scripts. Preferences (sound, UI/radio volume, theme, CRT intensity, motion and the V.A.T.S. target cursor) and easter-egg discoveries are stored in `localStorage`; nothing is sent anywhere.
 
 The layout uses modern CSS (custom properties, `clamp()`, `svh`), the native `<dialog>` API, and `IntersectionObserver`; evergreen browsers are required for the full experience. The React conversion was smoke-tested at 1440 px in Chromium-based Edge, covering boot dismissal, filtering, the V.A.T.S. handoff, dialog open/close and focus restoration, Pip-Boy tab switching, the OPTIONS controls and reset, the morale archive and its hidden triggers, and scroll-spy updates. The original vanilla-JS layout was tested at 320, 390, 820, 1024, 1440, and 1920 px widths.
 
