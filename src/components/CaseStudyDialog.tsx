@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
 import type { Project } from "../types";
-import { CONTACT_EMAIL } from "../data/site";
 import { prefersReducedMotion } from "../lib/dom";
 
 interface CaseStudyDialogProps {
   project: Project | null;
   trigger: HTMLElement | null;
   onClose: () => void;
+  onAskAboutProject: (projectTitle: string) => void;
 }
 
 interface PreviewImage {
@@ -20,14 +20,18 @@ export function CaseStudyDialog({
   project,
   trigger,
   onClose,
+  onAskAboutProject,
 }: CaseStudyDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const lastTriggerRef = useRef<HTMLElement | null>(null);
   const pendingHashRef = useRef<string | null>(null);
+  const pendingAskRef = useRef<string | null>(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
+  const onAskAboutProjectRef = useRef(onAskAboutProject);
+  onAskAboutProjectRef.current = onAskAboutProject;
 
   const [preview, setPreview] = useState<PreviewImage | null>(null);
 
@@ -40,6 +44,8 @@ export function CaseStudyDialog({
 
       const hashTarget = pendingHashRef.current;
       pendingHashRef.current = null;
+      const askProject = pendingAskRef.current;
+      pendingAskRef.current = null;
 
       if (hashTarget) {
         const target = document.getElementById(hashTarget);
@@ -58,6 +64,9 @@ export function CaseStudyDialog({
             /* file:// and other opaque origins may disallow history updates. */
           }
         }
+      } else if (askProject) {
+        /* The contact form takes focus and scrolls itself. */
+        onAskAboutProjectRef.current(askProject);
       } else {
         lastTriggerRef.current?.focus({ preventScroll: true });
       }
@@ -113,6 +122,12 @@ export function CaseStudyDialog({
   const handleReadDevlog = (event: MouseEvent<HTMLAnchorElement>) => {
     event.preventDefault();
     pendingHashRef.current = "devlog";
+    closeDialog();
+  };
+
+  const handleAskAboutProject = () => {
+    if (!project) return;
+    pendingAskRef.current = project.title;
     closeDialog();
   };
 
@@ -349,15 +364,14 @@ export function CaseStudyDialog({
                     Read the notes
                   </a>
                 ) : null}
-                <a
+                <button
                   className="btn btn--ghost"
-                  href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(
-                    `Question about ${activeProject.title}`,
-                  )}`}
+                  type="button"
                   data-case-ask
+                  onClick={handleAskAboutProject}
                 >
                   Ask me about it
-                </a>
+                </button>
               </div>
             </div>
           </>

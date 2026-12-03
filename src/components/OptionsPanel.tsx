@@ -34,8 +34,13 @@ const sliderStyle = (value: number) =>
   ({ "--pip-value": `${value}%` }) as CSSProperties;
 
 export function OptionsPanel({ hidden }: OptionsPanelProps) {
-  const { uiVolume, radioVolume, crtIntensity, reducedMotion } =
-    usePreferences();
+  const {
+    uiVolume,
+    radioVolume,
+    crtIntensity,
+    reducedMotion,
+    pipCursor,
+  } = usePreferences();
   const { theme, setTheme } = usePhosphorTheme();
   const soundEnabled = useSoundEnabled();
   const [status, setStatus] = useState("Preferences save automatically.");
@@ -45,7 +50,8 @@ export function OptionsPanel({ hidden }: OptionsPanelProps) {
     uiVolume === DEFAULT_PREFERENCES.uiVolume &&
     radioVolume === DEFAULT_PREFERENCES.radioVolume &&
     crtIntensity === DEFAULT_PREFERENCES.crtIntensity &&
-    reducedMotion === DEFAULT_PREFERENCES.reducedMotion;
+    reducedMotion === DEFAULT_PREFERENCES.reducedMotion &&
+    pipCursor === DEFAULT_PREFERENCES.pipCursor;
 
   const handleReset = () => {
     resetPreferences();
@@ -196,6 +202,36 @@ export function OptionsPanel({ hidden }: OptionsPanelProps) {
             clean panel.
           </span>
         </label>
+
+        <button
+          className="pip-option-switch pip-option-switch--cursor"
+          type="button"
+          role="switch"
+          aria-checked={pipCursor}
+          aria-labelledby="pip-options-pip-cursor-label"
+          aria-describedby="pip-options-pip-cursor-hint"
+          onClick={() => setPreferences({ pipCursor: !pipCursor })}
+        >
+          <span className="pip-option-switch-main">
+            <span
+              className="pip-option-switch-label"
+              id="pip-options-pip-cursor-label"
+            >
+              Pip-Boy pointer
+            </span>
+            <span
+              className="pip-option-switch-hint"
+              id="pip-options-pip-cursor-hint"
+            >
+              Swaps the native pointer for a phosphor arrow across the
+              terminal. Text fields keep the I-beam; touch screens and Reduce
+              motion keep the native pointer.
+            </span>
+          </span>
+          <span className="pip-option-switch-state mono" aria-hidden="true">
+            {pipCursor ? "on" : "off"}
+          </span>
+        </button>
       </section>
 
       <section className="pip-block" aria-labelledby="pip-options-motion">
@@ -231,8 +267,8 @@ export function OptionsPanel({ hidden }: OptionsPanelProps) {
               id="pip-options-motion-hint"
             >
               Pauses particles, flicker, the rolling beam, V.A.T.S. animation
-              and the boot replay. The OS reduced-motion setting still applies
-              when this is off.
+              and the boot replay, and restores the native pointer. The OS
+              reduced-motion setting still applies when this is off.
             </span>
           </span>
           <span className="pip-option-switch-state mono" aria-hidden="true">

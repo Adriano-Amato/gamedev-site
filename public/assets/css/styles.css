@@ -14,6 +14,7 @@
   /* Phosphor channels. Themes only swap these token groups. */
   --accent-rgb: 77 255 136;
   --accent-bright-rgb: 176 255 198;
+  --accent-ink-rgb: 3 18 10;
   --line-rgb: 120 255 165;
   --text-rgb: 216 255 225;
 
@@ -28,7 +29,7 @@
   --accent: rgb(var(--accent-rgb));
   --accent-bright: rgb(var(--accent-bright-rgb));
   --accent-dim: #1f9e4d;
-  --accent-ink: #03120a;
+  --accent-ink: rgb(var(--accent-ink-rgb));
   --accent-soft: rgb(var(--accent-rgb) / 0.11);
   --amber: #ffc857;
   --amber-soft: rgba(255, 200, 87, 0.1);
@@ -56,6 +57,14 @@
   --header-row: 74px;
   --system-bar-h: 26px;
   --header-h: calc(var(--header-row) + var(--system-bar-h));
+
+  /* Fixed RobCo bezel: these reserve the room the terminal frame covers. */
+  --frame-top: clamp(20px, 2.4vw, 34px);
+  --frame-right: clamp(8px, 1.6vw, 24px);
+  --frame-bottom: clamp(48px, 5vw, 72px);
+  --frame-left: clamp(8px, 1.6vw, 24px);
+  --frame-radius: clamp(8px, 1vw, 14px);
+
   --cut: 11px;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --shadow-card: 0 30px 80px -35px rgba(0, 0, 0, 0.92);
@@ -67,12 +76,12 @@
 :root[data-theme="amber"] {
   --accent-rgb: 255 180 60;
   --accent-bright-rgb: 255 224 163;
+  --accent-ink-rgb: 28 15 0;
   --line-rgb: 255 200 120;
   --text-rgb: 255 240 208;
   --muted: #d8b878;
   --muted-2: #9b7c4e;
   --accent-dim: #b37412;
-  --accent-ink: #1c0f00;
   --media-hue: 0deg;
   --avatar-hue: -100deg;
   --glass-1: #3a260d;
@@ -83,12 +92,12 @@
 :root[data-theme="blue"] {
   --accent-rgb: 82 196 255;
   --accent-bright-rgb: 191 233 255;
+  --accent-ink-rgb: 0 16 24;
   --line-rgb: 140 214 255;
   --text-rgb: 217 243 255;
   --muted: #93bed2;
   --muted-2: #628b9f;
   --accent-dim: #1f7fb3;
-  --accent-ink: #001018;
   --media-hue: 160deg;
   --avatar-hue: 70deg;
   --glass-1: #0d2a3a;
@@ -136,7 +145,7 @@ h1, h2, h3, h4, h5, h6,
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: calc(var(--header-h) + 26px);
+  scroll-padding-top: calc(var(--frame-top) + var(--header-h) + 26px);
   scrollbar-gutter: stable;
   background-color: var(--bg);
   -webkit-text-size-adjust: 100%;
@@ -144,6 +153,8 @@ html {
 
 body {
   min-height: 100svh;
+  padding: var(--frame-top) var(--frame-right) var(--frame-bottom)
+    var(--frame-left);
   font-family: var(--font-body);
   font-size: 16px;
   line-height: 1.6;
@@ -263,8 +274,8 @@ code {
 
 .skip-link {
   position: fixed;
-  top: 12px;
-  left: 12px;
+  top: calc(var(--frame-top) + 8px);
+  left: calc(var(--frame-left) + 8px);
   z-index: 200;
   padding: 10px 16px;
   border: 1px solid var(--accent);
@@ -275,7 +286,7 @@ code {
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  transform: translateY(-180%);
+  transform: translateY(calc(-100% - var(--frame-top) - 12px));
   transition: transform 0.25s var(--ease);
 }
 
@@ -417,7 +428,7 @@ code {
 /* ---------------------------- 5. Header --------------------------------- */
 .scroll-progress {
   position: fixed;
-  inset: 0 0 auto;
+  inset: var(--frame-top) var(--frame-right) auto var(--frame-left);
   z-index: 80;
   height: 2px;
   pointer-events: none;
@@ -436,7 +447,7 @@ code {
 
 .site-header {
   position: fixed;
-  inset: 0 0 auto;
+  inset: var(--frame-top) var(--frame-right) auto var(--frame-left);
   z-index: 60;
   border-bottom: 1px solid transparent;
   transition:
@@ -850,7 +861,7 @@ html:not(.js) .theme-toggle {
   position: relative;
   display: flex;
   align-items: center;
-  min-height: 100svh;
+  min-height: calc(100svh - var(--frame-top) - var(--frame-bottom));
   padding-top: calc(var(--header-h) + clamp(42px, 7vh, 88px));
   padding-bottom: clamp(78px, 10vh, 126px);
   overflow: hidden;
@@ -1831,7 +1842,7 @@ html:not(.js) .theme-toggle {
 
 .about-visual {
   position: sticky;
-  top: calc(var(--header-h) + 28px);
+  top: calc(var(--frame-top) + var(--header-h) + 28px);
   width: 100%;
   min-width: 0;
   max-width: 440px;
@@ -2479,6 +2490,359 @@ html:not(.js) .theme-toggle {
 
 .socials a:hover {
   color: var(--text);
+}
+
+/* Contact requisition form. The relay endpoint is configured at build time;
+   the destination address never appears in the client bundle. */
+.contact-comms {
+  position: relative;
+  max-width: 760px;
+  margin-top: 34px;
+  padding: clamp(20px, 3vw, 30px);
+  border: 1px solid var(--line-strong);
+  background:
+    linear-gradient(180deg, rgb(var(--accent-rgb) / 0.04), transparent 42%),
+    rgba(2, 9, 5, 0.64);
+  box-shadow: inset 0 0 42px rgb(var(--accent-rgb) / 0.03);
+}
+
+.contact-comms::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: linear-gradient(90deg, var(--accent), transparent 72%);
+  opacity: 0.75;
+}
+
+.comms-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 24px;
+  margin-bottom: 20px;
+  padding-bottom: 14px;
+  border-bottom: 1px dashed var(--line-strong);
+}
+
+.comms-title {
+  font-size: 0.95rem;
+  letter-spacing: 0.08em;
+  color: var(--text);
+}
+
+.comms-title span {
+  color: var(--amber);
+}
+
+.comms-meta {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted-2);
+}
+
+.comms-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 18px;
+}
+
+.comms-field {
+  margin-bottom: 16px;
+}
+
+.comms-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 7px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.comms-label-meta {
+  flex: none;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: var(--muted-2);
+}
+
+.comms-input,
+.comms-textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 0;
+  background: rgba(1, 6, 3, 0.72);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  line-height: 1.5;
+  caret-color: var(--accent);
+  transition:
+    border-color 0.2s var(--ease),
+    box-shadow 0.2s var(--ease),
+    background-color 0.2s var(--ease);
+}
+
+.comms-input {
+  min-height: 46px;
+}
+
+.comms-textarea {
+  min-height: 150px;
+  resize: vertical;
+}
+
+.comms-input::placeholder,
+.comms-textarea::placeholder {
+  color: var(--muted-2);
+  opacity: 1;
+}
+
+.comms-input:hover,
+.comms-textarea:hover {
+  border-color: rgb(var(--accent-rgb) / 0.45);
+}
+
+.comms-input:focus,
+.comms-textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: rgba(2, 10, 5, 0.9);
+  box-shadow:
+    0 0 0 1px var(--accent),
+    0 0 20px rgb(var(--accent-rgb) / 0.14);
+}
+
+.comms-input[aria-invalid="true"],
+.comms-textarea[aria-invalid="true"] {
+  border-color: var(--pink);
+  box-shadow: 0 0 0 1px var(--pink);
+}
+
+.comms-error {
+  margin-top: 6px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.03em;
+  color: var(--pink);
+}
+
+.comms-project {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding: 6px 8px 6px 10px;
+  border: 1px solid rgba(255, 200, 87, 0.32);
+  background: var(--amber-soft);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+
+.comms-project-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 18px;
+  padding-left: 8px;
+  border-left: 1px solid rgba(255, 200, 87, 0.28);
+  color: var(--amber);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  transition: color 0.2s var(--ease);
+}
+
+.comms-project-clear:hover {
+  color: var(--text);
+}
+
+.comms-honeypot {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.comms-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px 24px;
+  margin-top: 4px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--line);
+}
+
+.comms-note {
+  max-width: 44ch;
+  font-size: 10px;
+  line-height: 1.55;
+  color: var(--muted-2);
+}
+
+.comms-submit {
+  flex: none;
+  min-width: 210px;
+}
+
+.comms-submit:disabled {
+  opacity: 0.55;
+  cursor: wait;
+  transform: none;
+}
+
+.comms-status {
+  min-height: 1.4em;
+  margin-top: 12px;
+  font-size: 10px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+
+.comms-status--error {
+  color: var(--pink);
+}
+
+/* These are programmatically focused, non-interactive announcements. Keep the
+   focus move for screen readers without drawing an input-like box. */
+.comms-receipt-title:focus-visible,
+.comms-status:focus-visible {
+  outline: none;
+}
+
+.comms-receipt {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  padding: 6px 0 2px;
+}
+
+.comms-stamp-boy {
+  flex: none;
+  width: 76px;
+  height: 76px;
+  border: 1px solid var(--line-strong);
+  background-color: var(--accent-soft);
+  background-image: url("../img/vaultboy-thumbsup.png");
+  background-repeat: no-repeat;
+  background-size: 700% 100%;
+  background-position: 0 0;
+  box-shadow: inset 0 0 20px rgb(var(--accent-rgb) / 0.08);
+  animation: commsCheer 0.9s steps(6) forwards;
+}
+
+.comms-receipt-copy {
+  min-width: 0;
+}
+
+.comms-receipt-kicker {
+  margin-bottom: 6px;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+
+.comms-receipt-title {
+  margin-bottom: 8px;
+  font-size: clamp(1.35rem, 3vw, 1.9rem);
+  color: var(--accent);
+  text-shadow: 0 0 18px rgb(var(--accent-rgb) / 0.35);
+}
+
+.comms-receipt-copy > p:not(.comms-receipt-kicker, .comms-receipt-id) {
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.comms-receipt-id {
+  margin-top: 10px;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted-2);
+}
+
+.comms-receipt-id span {
+  color: var(--amber);
+}
+
+.comms-receipt .btn {
+  margin-top: 16px;
+}
+
+@keyframes commsCheer {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 100% 0;
+  }
+}
+
+@media (max-width: 680px) {
+  .comms-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .comms-head,
+  .comms-foot {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .comms-submit {
+    width: 100%;
+  }
+
+  .comms-receipt {
+    flex-direction: column;
+  }
+
+  .comms-stamp-boy {
+    width: 64px;
+    height: 64px;
+  }
+}
+
+@media (min-width: 1600px) {
+  .comms-label,
+  .comms-label-meta,
+  .comms-meta,
+  .comms-note,
+  .comms-status,
+  .comms-project,
+  .comms-receipt-kicker,
+  .comms-receipt-id {
+    font-size: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .comms-stamp-boy {
+    animation: none;
+  }
+}
+
+:root[data-motion="reduced"] .comms-stamp-boy {
+  animation: none;
 }
 
 /* ---------------------------- 14. Footer -------------------------------- */
@@ -3136,9 +3500,9 @@ html:not(.js) .theme-toggle {
 
   .site-nav {
     position: fixed;
-    top: var(--header-h);
-    left: 0;
-    right: 0;
+    top: calc(var(--frame-top) + var(--header-h));
+    left: var(--frame-left);
+    right: var(--frame-right);
     display: flex;
     flex-direction: column;
     align-items: stretch;
@@ -3564,11 +3928,13 @@ html:not(.js) .theme-toggle {
 /* --------------------- 20. Fallout / Pip-Boy theme ---------------------- */
 /* A phosphor-green terminal shell over the existing HUD layout. */
 
-/* CRT glass: scanlines, vignette and a slow rolling beam. */
+/* CRT glass: scanlines, RF noise, vignette, edge bloom and a rolling beam. */
 .crt {
   position: fixed;
-  inset: 0;
+  inset: var(--frame-top) var(--frame-right) var(--frame-bottom)
+    var(--frame-left);
   z-index: 90;
+  border-radius: var(--frame-radius);
   pointer-events: none;
   overflow: hidden;
   opacity: var(--crt-strength, 1);
@@ -3600,6 +3966,7 @@ html:not(.js) .theme-toggle {
   background:
     radial-gradient(115% 92% at 50% 48%, transparent 54%, rgba(0, 0, 0, 0.58) 100%),
     radial-gradient(70% 55% at 50% 50%, rgb(var(--accent-rgb) / 0.035), transparent 72%);
+  box-shadow: inset 0 0 clamp(28px, 3.6vw, 58px) rgb(var(--accent-rgb) / 0.18);
   animation: crtFlicker 6s steps(2, end) infinite;
 }
 
@@ -3609,8 +3976,35 @@ html:not(.js) .theme-toggle {
   left: 0;
   right: 0;
   height: 14%;
-  background: linear-gradient(180deg, transparent, rgb(var(--accent-rgb) / 0.05), transparent);
+  background:
+    linear-gradient(
+      180deg,
+      transparent 0%,
+      rgb(var(--accent-rgb) / 0.05) 38%,
+      rgb(var(--accent-bright-rgb) / 0.12) 50%,
+      rgb(var(--accent-rgb) / 0.05) 62%,
+      transparent 100%
+    ),
+    linear-gradient(180deg, transparent, rgb(var(--accent-rgb) / 0.03), transparent);
+  mix-blend-mode: screen;
   animation: crtSweep 10s linear infinite;
+}
+
+/* RF noise: a tiled grey grain tinted by the active phosphor. */
+.crt-noise {
+  position: absolute;
+  top: -5%;
+  left: -5%;
+  width: 110%;
+  height: 110%;
+  background-color: rgb(var(--accent-rgb));
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0.33,0.33,0.33,0,0,0.33,0.33,0.33,0,0,0.33,0.33,0.33,0,0,0,0,0,0,1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  background-blend-mode: multiply;
+  mix-blend-mode: screen;
+  opacity: 0.13;
+  animation: crtNoise 0.45s steps(1, end) infinite;
+  will-change: transform;
 }
 
 @keyframes crtFlicker {
@@ -3632,6 +4026,22 @@ html:not(.js) .theme-toggle {
 @keyframes crtSweep {
   to {
     transform: translateY(850%);
+  }
+}
+
+@keyframes crtNoise {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  25% {
+    transform: translate3d(-2%, 1.5%, 0);
+  }
+  50% {
+    transform: translate3d(1.5%, -2%, 0);
+  }
+  75% {
+    transform: translate3d(-1%, -1%, 0);
   }
 }
 
@@ -4954,6 +5364,10 @@ h4 {
     background-color 0.2s var(--ease);
 }
 
+.pip-option-switch--cursor {
+  margin-top: 9px;
+}
+
 .pip-option-switch:hover {
   border-color: var(--line-strong);
   background: rgb(var(--accent-rgb) / 0.05);
@@ -5149,27 +5563,17 @@ h4 {
   color: var(--amber);
 }
 
-/* Green scrollbar, because the whole page is a terminal now. */
+/* The RobCo bezel owns the edge of the screen now. Hide the native bar and
+   let the rail gauge report scroll position instead. */
 html {
-  scrollbar-color: var(--accent-dim) var(--bg);
+  scrollbar-width: none;
+  scrollbar-gutter: auto;
 }
 
 ::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
-}
-
-::-webkit-scrollbar-track {
-  background: var(--bg);
-}
-
-::-webkit-scrollbar-thumb {
-  border: 2px solid var(--bg);
-  background: rgb(var(--accent-rgb) / 0.22);
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: var(--accent-dim);
+  width: 0;
+  height: 0;
+  display: none;
 }
 
 @media (max-width: 900px) {
@@ -5248,6 +5652,7 @@ html {
 @media (prefers-reduced-motion: reduce) {
   .crt::after,
   .crt-sweep,
+  .crt-noise,
   .hero-kicker::after,
   .map-marker--current .map-pin::before {
     animation: none;
@@ -5264,6 +5669,7 @@ html {
 
 :root[data-motion="reduced"] .crt::after,
 :root[data-motion="reduced"] .crt-sweep,
+:root[data-motion="reduced"] .crt-noise,
 :root[data-motion="reduced"] .hero-kicker::after,
 :root[data-motion="reduced"] .map-marker--current .map-pin::before {
   animation: none;
@@ -6394,8 +6800,10 @@ html.is-slide-change .hero-inner {
 
 .vats-veil {
   position: fixed;
-  inset: 0;
+  inset: var(--frame-top) var(--frame-right) var(--frame-bottom)
+    var(--frame-left);
   z-index: 65;
+  border-radius: var(--frame-radius);
   background:
     radial-gradient(120% 100% at 50% 34%, rgba(3, 10, 6, 0.52), rgba(1, 4, 2, 0.9) 72%),
     repeating-linear-gradient(0deg, rgba(255, 200, 87, 0.025) 0, rgba(255, 200, 87, 0.025) 1px, transparent 1px, transparent 4px);
@@ -6407,7 +6815,8 @@ html.is-slide-change .hero-inner {
 
 .vats-frame {
   position: fixed;
-  inset: 12px;
+  inset: calc(var(--frame-top) + 12px) calc(var(--frame-right) + 12px)
+    calc(var(--frame-bottom) + 12px) calc(var(--frame-left) + 12px);
   z-index: 74;
   border: 1px solid rgba(255, 200, 87, 0.14);
   background:
@@ -6426,8 +6835,10 @@ html.is-slide-change .hero-inner {
 
 .vats-scan {
   position: fixed;
-  inset: 0;
+  inset: var(--frame-top) var(--frame-right) var(--frame-bottom)
+    var(--frame-left);
   z-index: 75;
+  border-radius: var(--frame-radius);
   background: repeating-linear-gradient(0deg, rgba(255, 200, 87, 0.055) 0, rgba(255, 200, 87, 0.055) 1px, transparent 1px, transparent 4px);
   opacity: 0.22;
   pointer-events: none;
@@ -6442,14 +6853,17 @@ html.is-slide-change .hero-inner {
 .vats-hud {
   position: fixed;
   left: 50%;
-  bottom: max(14px, env(safe-area-inset-bottom));
+  bottom: calc(var(--frame-bottom) + 14px);
   z-index: 76;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   grid-template-rows: auto auto;
   align-items: center;
   gap: 8px 18px;
-  width: min(960px, calc(100vw - 24px));
+  width: min(
+    960px,
+    calc(100vw - var(--frame-left) - var(--frame-right) - 24px)
+  );
   padding: 12px 16px;
   border: 1px solid var(--vats-line);
   background: linear-gradient(180deg, rgba(10, 20, 12, 0.97), rgba(4, 10, 5, 0.99));
@@ -7673,6 +8087,33 @@ html.is-slide-change .hero-inner {
   }
 }
 
+/* Short desktop screens: the RobCo chin eats the bottom of the viewport, so
+   the hero tightens up and the stats land on the glass instead of peeking
+   out from under the bezel. */
+@media (min-width: 961px) and (max-height: 940px) {
+  .hero {
+    padding-top: calc(var(--header-h) + 30px);
+    padding-bottom: 64px;
+  }
+
+  .hero-title {
+    margin-top: 18px;
+    font-size: clamp(2.9rem, min(5.2vw, 8.4svh), 5.8rem);
+  }
+
+  .hero-lead {
+    margin-top: 22px;
+  }
+
+  .hero-actions {
+    margin-top: 24px;
+  }
+
+  .hero-stats {
+    margin-top: 26px;
+  }
+}
+
 @media (min-width: 1600px) and (max-height: 1000px) {
   .scroll-cue {
     display: none;
@@ -8455,13 +8896,16 @@ html.is-slide-change .hero-inner {
 /* Fallout 4-style affinity notifications. */
 .egg-toasts {
   position: fixed;
-  left: clamp(12px, 3vw, 28px);
-  bottom: clamp(12px, 3vw, 28px);
+  left: calc(var(--frame-left) + clamp(12px, 3vw, 28px));
+  bottom: calc(var(--frame-bottom) + clamp(12px, 3vw, 28px));
   z-index: 260;
   display: flex;
   flex-direction: column;
   gap: 10px;
-  width: min(380px, calc(100vw - 24px));
+  width: min(
+    380px,
+    calc(100vw - var(--frame-left) - var(--frame-right) - 24px)
+  );
   pointer-events: none;
 }
 
@@ -8772,4 +9216,711 @@ html.is-slide-change .hero-inner {
 
 :root[data-motion="reduced"] .egg-toast-caret {
   opacity: 1;
+}
+/* ---------------------- 27. RobCo terminal frame ------------------------ */
+/* Once the boot POST is done, the viewport sits inside a molded RobCo
+   terminal. The --frame-* tokens reserve the bezel in the page flow, so the
+   shell is pure furniture: fixed, decorative, and pointer-transparent. */
+
+.robco-frame {
+  --robco-metal-1: #23281f;
+  --robco-metal-2: #12160f;
+  --robco-metal-3: #080b07;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+.robco-frame__rail {
+  position: absolute;
+  display: flex;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.012) 0 1px,
+      transparent 1px 3px
+    ),
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.055),
+      transparent 16%,
+      transparent 78%,
+      rgba(0, 0, 0, 0.5)
+    ),
+    linear-gradient(
+      180deg,
+      var(--robco-metal-1),
+      var(--robco-metal-2) 55%,
+      var(--robco-metal-3)
+    );
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.045),
+    inset 0 0 22px rgba(0, 0, 0, 0.6);
+}
+
+.robco-frame__rail--top {
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--frame-top);
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 0 clamp(16px, 2.4vw, 32px);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.9);
+  box-shadow:
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 2px 12px rgba(0, 0, 0, 0.5);
+}
+
+.robco-frame__rail--left,
+.robco-frame__rail--right {
+  top: 0;
+  bottom: 0;
+  width: var(--frame-left);
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.012) 0 1px,
+      transparent 1px 3px
+    ),
+    linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.055),
+      transparent 28%,
+      transparent 76%,
+      rgba(0, 0, 0, 0.5)
+    ),
+    linear-gradient(
+      90deg,
+      var(--robco-metal-1),
+      var(--robco-metal-2) 60%,
+      var(--robco-metal-3)
+    );
+}
+
+.robco-frame__rail--left {
+  left: 0;
+  border-right: 1px solid rgba(0, 0, 0, 0.92);
+  box-shadow:
+    inset -1px 0 0 rgba(255, 255, 255, 0.05),
+    2px 0 10px rgba(0, 0, 0, 0.55);
+}
+
+.robco-frame__rail--right {
+  right: 0;
+  border-left: 1px solid rgba(0, 0, 0, 0.92);
+  box-shadow:
+    inset 1px 0 0 rgba(255, 255, 255, 0.05),
+    -2px 0 10px rgba(0, 0, 0, 0.55);
+}
+
+/* The glass and its curved inner lip sit over the page, never over the
+   bezel hardware. */
+.robco-frame__glass {
+  position: absolute;
+  inset: var(--frame-top) var(--frame-right) var(--frame-bottom)
+    var(--frame-left);
+  z-index: 1;
+  border-radius: var(--frame-radius);
+  overflow: hidden;
+  background:
+    linear-gradient(114deg, rgba(255, 255, 255, 0.045), transparent 24%),
+    radial-gradient(
+      76% 44% at 50% 0%,
+      rgba(255, 255, 255, 0.035),
+      transparent 64%
+    );
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.92),
+    0 0 0 3px rgba(255, 255, 255, 0.03),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.62),
+    inset 0 0 40px rgba(0, 0, 0, 0.34),
+    inset 0 0 130px rgba(0, 0, 0, 0.2),
+    0 0 26px rgb(var(--accent-rgb) / 0.12);
+}
+
+.robco-frame__glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(
+      48% 20% at 22% 0%,
+      rgba(255, 255, 255, 0.08),
+      transparent 72%
+    ),
+    linear-gradient(
+      108deg,
+      transparent 42%,
+      rgba(255, 255, 255, 0.028) 60%,
+      transparent 76%
+    );
+  opacity: 0.75;
+}
+
+.robco-frame__glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgba(185, 224, 190, 0.06);
+}
+
+/* Etched model text and the live rail gauge. */
+.robco-frame__etch {
+  overflow: hidden;
+  font-size: 6.8px;
+  letter-spacing: 0.22em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: rgba(188, 212, 188, 0.34);
+}
+
+.robco-frame__top-meta {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  font-size: 6.5px;
+  letter-spacing: 0.18em;
+  white-space: nowrap;
+  color: rgba(188, 212, 188, 0.26);
+}
+
+.robco-frame__pip {
+  width: 4px;
+  height: 4px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 6px var(--accent);
+  opacity: 0.8;
+}
+
+.robco-frame__gauge {
+  position: absolute;
+  top: calc(var(--frame-top) + var(--frame-radius) + 20px);
+  bottom: calc(var(--frame-bottom) + var(--frame-radius) + 18px);
+  left: 50%;
+  width: clamp(3px, 0.4vw, 5px);
+  transform: translateX(-50%);
+  border-radius: 2px;
+  background: #040805;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.05),
+    inset 0 0 4px #000;
+  overflow: hidden;
+}
+
+.robco-frame__gauge::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: repeating-linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.62) 0 1px,
+    transparent 1px 7px
+  );
+  opacity: 0.55;
+}
+
+.robco-frame__gauge-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(180deg, var(--accent-bright), var(--accent-dim));
+  box-shadow: 0 0 8px rgb(var(--accent-rgb) / 0.55);
+  transform: scaleY(0);
+  transform-origin: 50% 0;
+}
+
+/* The chin carries the maker's mark, moulded vents and hardware lights. */
+.robco-frame__chin {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(12px, 2.4vw, 30px);
+  height: var(--frame-bottom);
+  padding: 0 clamp(16px, 2.6vw, 34px) 0 clamp(20px, 3vw, 40px);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.012) 0 1px,
+      transparent 1px 3px
+    ),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.06), transparent 14%),
+    linear-gradient(180deg, #23281f 0%, #171b13 34%, #0c100b 72%, #070a07);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    inset 0 16px 28px rgba(0, 0, 0, 0.5),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.9);
+}
+
+.robco-frame__chin::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 10%;
+  left: 10%;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(var(--accent-rgb) / 0.42),
+    transparent
+  );
+  opacity: 0.55;
+}
+
+.robco-frame__maker {
+  display: grid;
+  flex: none;
+  gap: 3px;
+  min-width: 0;
+}
+
+.robco-frame__logo {
+  font-size: clamp(11px, 1.1vw, 15px);
+  line-height: 1;
+  letter-spacing: 0.32em;
+  color: #b6c7b0;
+  text-shadow:
+    0 1px 0 rgba(0, 0, 0, 0.9),
+    0 0 12px rgba(0, 0, 0, 0.4);
+}
+
+.robco-frame__model {
+  font-size: 6.5px;
+  letter-spacing: 0.2em;
+  white-space: nowrap;
+  color: rgba(174, 198, 170, 0.42);
+}
+
+.robco-frame__vent {
+  flex: 1 1 auto;
+  max-width: 340px;
+  height: 10px;
+  margin-inline: auto;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.55);
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.55) 0 2px,
+    rgba(255, 255, 255, 0.05) 2px 3px,
+    transparent 3px 7px
+  );
+  opacity: 0.8;
+}
+
+.robco-frame__controls {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: clamp(7px, 1.2vw, 13px);
+}
+
+.robco-frame__readout {
+  font-size: 6.5px;
+  letter-spacing: 0.16em;
+  white-space: nowrap;
+  color: rgba(174, 198, 170, 0.36);
+}
+
+.robco-frame__leds {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding-inline: 4px;
+}
+
+.robco-frame__led {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #0a120b;
+  box-shadow:
+    inset 0 0 2px #000,
+    0 0 0 1px rgba(255, 255, 255, 0.04);
+}
+
+.robco-frame__led.is-power {
+  background: var(--accent);
+  box-shadow:
+    0 0 6px var(--accent),
+    0 0 12px rgb(var(--accent-rgb) / 0.6);
+}
+
+.robco-frame__led.is-link {
+  background: var(--amber);
+  box-shadow: 0 0 5px rgba(255, 200, 87, 0.5);
+  animation: robcoLed 3.6s steps(1) infinite;
+}
+
+.robco-frame__power {
+  position: relative;
+  width: clamp(18px, 1.7vw, 24px);
+  height: clamp(18px, 1.7vw, 24px);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      circle at 36% 30%,
+      rgba(255, 255, 255, 0.08),
+      transparent 44%
+    ),
+    radial-gradient(circle at 50% 55%, #242a1f, #0a0d08 72%);
+  box-shadow:
+    inset 0 0 0 2px rgba(0, 0, 0, 0.55),
+    0 1px 2px rgba(0, 0, 0, 0.7);
+}
+
+.robco-frame__power::before {
+  content: "";
+  position: absolute;
+  top: 21%;
+  left: 50%;
+  width: 1px;
+  height: 32%;
+  background: rgba(185, 216, 186, 0.5);
+  transform: translateX(-50%);
+}
+
+.robco-frame__screw {
+  position: absolute;
+  z-index: 3;
+  width: clamp(5px, 0.55vw, 8px);
+  height: clamp(5px, 0.55vw, 8px);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 34% 28%,
+    #87927f,
+    #485143 34%,
+    #23281f 62%,
+    #080b07
+  );
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.5),
+    0 1px 2px rgba(0, 0, 0, 0.8);
+}
+
+.robco-frame__screw::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 14%;
+  left: 14%;
+  height: 1px;
+  background: rgba(0, 0, 0, 0.62);
+  transform: translateY(-50%) rotate(-28deg);
+}
+
+.robco-frame__screw--tl {
+  top: calc(var(--frame-top) / 2 - 4px);
+  left: calc(var(--frame-left) / 2 - 4px);
+}
+
+.robco-frame__screw--tr {
+  top: calc(var(--frame-top) / 2 - 4px);
+  right: calc(var(--frame-right) / 2 - 4px);
+}
+
+.robco-frame__screw--bl {
+  bottom: calc(var(--frame-bottom) / 2 - 4px);
+  left: calc(var(--frame-left) / 2 - 4px);
+}
+
+.robco-frame__screw--br {
+  right: calc(var(--frame-right) / 2 - 4px);
+  bottom: calc(var(--frame-bottom) / 2 - 4px);
+}
+
+@keyframes robcoLed {
+  0%,
+  46%,
+  100% {
+    opacity: 1;
+  }
+  48%,
+  57% {
+    opacity: 0.32;
+  }
+}
+
+/* Narrow terminals drop the decorative readouts before they crowd the chin. */
+@media (max-width: 760px) {
+  .robco-frame__top-meta,
+  .robco-frame__readout {
+    display: none;
+  }
+
+  .robco-frame__etch {
+    font-size: 6.2px;
+    letter-spacing: 0.16em;
+  }
+
+  .robco-frame__vent {
+    max-width: 120px;
+  }
+
+  .robco-frame__model {
+    font-size: 6px;
+    letter-spacing: 0.14em;
+  }
+
+  .robco-frame__chin {
+    gap: 10px;
+    padding-inline: 18px 14px;
+  }
+}
+
+@media (max-width: 520px) {
+  .robco-frame__vent,
+  .robco-frame__model {
+    display: none;
+  }
+
+  .robco-frame__logo {
+    font-size: 11px;
+    letter-spacing: 0.24em;
+  }
+}
+
+@media (max-height: 560px) {
+  :root {
+    --frame-top: 18px;
+    --frame-bottom: 42px;
+  }
+
+  .robco-frame__model,
+  .robco-frame__readout,
+  .robco-frame__vent {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .robco-frame__led.is-link {
+    animation: none;
+  }
+}
+
+:root[data-motion="reduced"] .robco-frame__led.is-link {
+  animation: none;
+}
+
+/* ------------------------- 28. Pip-Boy pointer --------------------------- */
+/* Site-wide phosphor arrow. It is a separate layer from the V.A.T.S. HUD,
+   so this pointer steps aside whenever the overlay is open. */
+
+.pip-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 2147483000;
+  width: 0;
+  height: 0;
+  color: var(--accent-bright);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.pip-cursor.is-active {
+  opacity: 1;
+}
+
+.pip-cursor__arrow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 18px;
+  height: 24px;
+  max-width: none;
+  overflow: visible;
+  transform-origin: 0 0;
+  filter:
+    drop-shadow(0 0 1px rgba(2, 8, 4, 0.95))
+    drop-shadow(0 0 4px rgb(var(--accent-rgb) / 0.55));
+  transition:
+    transform 0.12s var(--ease),
+    filter 0.16s var(--ease);
+}
+
+.pip-cursor__arrow-body {
+  fill: var(--accent-ink);
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+  transition: fill 0.16s var(--ease);
+}
+
+.pip-cursor__arrow-line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 0.7;
+  opacity: 0.5;
+}
+
+.pip-cursor.is-interactive .pip-cursor__arrow {
+  filter:
+    drop-shadow(0 0 1px rgba(2, 8, 4, 0.95))
+    drop-shadow(0 0 6px rgb(var(--accent-rgb) / 0.8));
+  transform: scale(1.06);
+}
+
+.pip-cursor.is-interactive .pip-cursor__arrow-body {
+  fill: rgb(var(--accent-rgb) / 0.2);
+}
+
+.pip-cursor.is-pressed .pip-cursor__arrow {
+  transform: scale(0.9);
+}
+
+.pip-cursor__reticle {
+  position: absolute;
+  top: -3px;
+  left: -3px;
+  width: 22px;
+  height: 28px;
+  opacity: 0;
+  transform: scale(0.82);
+  transform-origin: 0 0;
+  filter: drop-shadow(0 0 3px rgb(var(--accent-rgb) / 0.55));
+  transition:
+    opacity 0.14s var(--ease),
+    transform 0.18s var(--ease);
+}
+
+.pip-cursor.is-interactive .pip-cursor__reticle {
+  opacity: 0.95;
+  transform: scale(1);
+}
+
+.pip-cursor.is-pressed .pip-cursor__reticle {
+  transform: scale(0.94);
+}
+
+.pip-cursor__corner {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-style: solid;
+  border-color: currentColor;
+  border-width: 0;
+}
+
+.pip-cursor__corner:nth-child(1) {
+  top: 0;
+  left: 0;
+  border-top-width: 1px;
+  border-left-width: 1px;
+}
+
+.pip-cursor__corner:nth-child(2) {
+  top: 0;
+  right: 0;
+  border-top-width: 1px;
+  border-right-width: 1px;
+}
+
+.pip-cursor__corner:nth-child(3) {
+  right: 0;
+  bottom: 0;
+  border-right-width: 1px;
+  border-bottom-width: 1px;
+}
+
+.pip-cursor__corner:nth-child(4) {
+  bottom: 0;
+  left: 0;
+  border-bottom-width: 1px;
+  border-left-width: 1px;
+}
+
+.pip-cursor__label {
+  position: absolute;
+  top: 18px;
+  left: 24px;
+  padding: 3px 5px 2px;
+  border: 1px solid rgb(var(--accent-rgb) / 0.55);
+  background: rgb(var(--accent-ink-rgb) / 0.92);
+  box-shadow: 0 0 8px rgb(var(--accent-rgb) / 0.18);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  line-height: 1;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(-2px);
+  transition:
+    opacity 0.14s var(--ease),
+    transform 0.16s var(--ease);
+}
+
+.pip-cursor.is-interactive .pip-cursor__label {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.pip-cursor.is-flipped-x .pip-cursor__label {
+  right: 24px;
+  left: auto;
+}
+
+.pip-cursor.is-flipped-y .pip-cursor__label {
+  top: auto;
+  bottom: 18px;
+}
+
+.pip-cursor__pulse {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 24px;
+  height: 24px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.4);
+  pointer-events: none;
+}
+
+/* Only hide the native pointer while the Pip-Boy pointer is actually
+   tracking. The V.A.T.S. overlay owns the native pointer, so the two
+   systems never fight over it. */
+@media (hover: hover) and (pointer: fine) {
+  html.has-pip-cursor,
+  html.has-pip-cursor * {
+    cursor: none !important;
+  }
+}
+
+/* Leave the native pointer alone on touch, in reduced motion, and while a
+   modal, V.A.T.S., the boot sequence or the mobile nav owns the screen. */
+@media (hover: none), (pointer: coarse) {
+  .pip-cursor {
+    display: none;
+  }
+}
+
+:root[data-motion="reduced"] .pip-cursor,
+html.is-booting .pip-cursor,
+body.is-vats .pip-cursor,
+body.is-modal-open .pip-cursor,
+body.is-locked .pip-cursor {
+  display: none;
 }

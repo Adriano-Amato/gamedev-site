@@ -2,7 +2,7 @@
 
 A one-page portfolio for **Adriano Amato**, a game developer based in Ascea, Campania (Italy). Built with **React 19**, **TypeScript**, and **Vite**.
 
-The page includes a RobCo boot sequence that replays on every load — a Termlink password crack that starts on the first key or click — a Pip-Boy terminal-themed hero with a live system bar, an operator card with segmented engine meters, HP/RAD/AP readouts and a career-route map with stop dossiers, nine filterable work entries in 16:9 media frames, keyboard-accessible case-study dialogs with optional screenshot reels and source excerpts, a V.A.T.S. targeting overlay that puts body-part reticles on every project and opens its dossier, scroll-spy navigation, a terminal-style devlog, a S.P.E.C.I.A.L. sheet in the resident file, a persisted master sound switch with synthesized UI cues plus recorded Termlink, V.A.T.S. and Geiger cues, a radio panel with three local broadcasts, an OPTIONS tab for separate UI/radio volume, phosphor theme, CRT intensity and reduced effects, a copy-to-clipboard contact action, and a hidden Vault-Tec morale archive with Fallout-style notifications.
+The page includes a RobCo boot sequence that replays on every load — a Termlink password crack that starts on the first key or click — inside a fixed RobCo terminal bezel, a Pip-Boy terminal-themed hero with a live system bar, an operator card with segmented engine meters, HP/RAD/AP readouts and a career-route map with stop dossiers, nine filterable work entries in 16:9 media frames, keyboard-accessible case-study dialogs with optional screenshot reels and source excerpts, a V.A.T.S. targeting overlay that puts body-part reticles on every project and opens its dossier, scroll-spy navigation, a terminal-style devlog, a S.P.E.C.I.A.L. sheet in the resident file, a persisted master sound switch with synthesized UI cues plus recorded Termlink, V.A.T.S. and Geiger cues, a radio panel with three local broadcasts, an OPTIONS tab for separate UI/radio volume, phosphor theme, CRT intensity, a site-wide Pip-Boy pointer and reduced effects, a relay-backed contact form, and a hidden Vault-Tec morale archive with Fallout-style notifications.
 
 ![Portfolio social preview](public/assets/img/og-card.png)
 
@@ -19,7 +19,7 @@ The page includes a RobCo boot sequence that replays on every load — a Termlin
 | Build/dev server | Vite 8 |
 | Styling | Hand-written CSS in `public/assets/css/styles.css` |
 | Audio | Web Audio API plus bundled MP3 cues |
-| Persistence | `localStorage` for sound, audio levels, phosphor theme, CRT intensity and motion preferences |
+| Persistence | `localStorage` for sound, audio levels, phosphor theme, CRT intensity, motion and Pip-Boy pointer preferences |
 
 The only runtime dependencies are React and React DOM. There is no CSS framework, state library, router, or analytics script.
 
@@ -45,6 +45,26 @@ Open <http://localhost:5173>. The Vite dev server supports hot module replacemen
 
 `index.html` is the Vite entry document and holds metadata, font links, the pre-paint preference and boot-state inline scripts, a static `<noscript>` overview, and the mount node. The interactive page itself is rendered by `src/main.tsx` and `src/App.tsx`.
 
+### Contact relay
+
+The contact form is provider-agnostic. It posts JSON to `VITE_CONTACT_ENDPOINT` and adds `VITE_CONTACT_ACCESS_KEY` when one is present. The destination inbox is configured in the provider's dashboard, so it is absent from the current source and client bundle.
+
+> **History caveat:** the address was published earlier in this repository and its git history, so removing the current references does not erase the old commits or any build deployed before this change. Treat it as already public. If that matters, rewrite the repository history (for example with `git filter-repo`) and redeploy; changing the form endpoint does not require keeping the old address anywhere in the project.
+
+```bash
+cp .env.example .env.local   # Windows: copy .env.example .env.local
+```
+
+| Provider | `VITE_CONTACT_ENDPOINT` | `VITE_CONTACT_ACCESS_KEY` |
+| --- | --- | --- |
+| Web3Forms | `https://api.web3forms.com/submit` | The form's access key. |
+| Formspree | `https://formspree.io/f/<form-id>` | Leave empty. |
+| Custom worker | Your worker URL | Optional shared token, if the worker expects one. |
+
+Both values are compiled into the bundle at build time. The access key is public by design and only identifies the form; it is not an inbox address. Restart `npm run dev` after changing `.env.local`. Without an endpoint, the form validates normally and shows an offline message instead of pretending to send; the dev build names the missing variable. The form also includes a honeypot and Web3Forms' `botcheck` trap, plus a 15-second timeout and a rate-limit message for `429` responses.
+
+On GitHub Pages, add the same names as **repository variables** under **Settings → Secrets and variables → Actions → Variables**. The deploy workflow forwards them to `npm run build`. On Netlify, Vercel or Cloudflare Pages, add them to the project's build environment.
+
 ---
 
 ## What is on the page
@@ -55,7 +75,7 @@ Open <http://localhost:5173>. The Vite dev server supports hot module replacemen
 | Work | Nine entries with 16:9 covers, stage numbers, type badges, tags, dates, and a type filter. The toolbar also hosts V.A.T.S., a targeting overlay that opens any project's dossier. |
 | About | Bio, operator portrait card, career log, and grouped loadout. |
 | Devlog | Seven technical notes adapted from the Tower of Color, BBall Shootout and Clumsy Spaceships READMEs, presented in a terminal-style log. |
-| Contact | Email, copy-email button, location/availability, GitHub and LinkedIn. |
+| Contact | Relay-backed requisition form, location/availability, GitHub and LinkedIn. |
 
 ### Work entries
 
@@ -94,7 +114,7 @@ Content lives in typed data modules, not in the markup. Layout components read f
 | `src/data/projects.ts` | The nine work entries: card copy, cover, gallery, dossier text, facts, highlights, tags, links, code notes and V.A.T.S. metadata. |
 | `src/data/about.ts` | Bio, career log, loadout groups and S.P.E.C.I.A.L. values. |
 | `src/data/devlog.ts` | The seven devlog entries and their paragraph segments. |
-| `src/data/site.ts` | Contact email, navigation items, radio stations and the scroll-spy section list. |
+| `src/data/site.ts` | Navigation items, radio stations and the scroll-spy section list. |
 | `src/data/careerRoute.ts` | The five map stops: place, role, organization, period, note, pin coordinates and related case studies. |
 | `index.html` | Title, description, Open Graph/Twitter metadata, canonical URL, theme color and JSON-LD `Person`. |
 | `src/types.ts` | Shared interfaces for projects, devlog entries, radio stations and the career route. |
@@ -109,7 +129,7 @@ Layout and behavior are split by section:
 | `src/components/PlayerCard.tsx` | Pip-Boy tabs, inventory, career data, devlog links, radio and options panels, and the Geiger proximity meter. |
 | `src/components/CareerMap.tsx` | Career-route map, numbered stop pins, stop dossier and case-study links. |
 | `src/components/RadioPanel.tsx` | Station list, tuning transition and radio playback state. |
-| `src/components/OptionsPanel.tsx` | OPTIONS sheet: audio levels, phosphor theme, CRT intensity, motion preference and reset. |
+| `src/components/OptionsPanel.tsx` | OPTIONS sheet: audio levels, phosphor theme, CRT intensity, Pip-Boy pointer, motion preference and reset. |
 | `src/components/Work.tsx` | Filter toolbar, V.A.T.S. toggle and the project grid. |
 | `src/components/ProjectCard.tsx` | One work card, including its V.A.T.S. target layer. |
 | `src/components/CaseStudyDialog.tsx` | Native `<dialog>` dossier, gallery preview, code notes and focus restoration. |
@@ -118,13 +138,15 @@ Layout and behavior are split by section:
 | `src/components/EggIcons.tsx` | Shared thumbs-up/thumbs-down icon for notifications and the survey. |
 | `src/components/About.tsx` | Resident file, portrait card, career log and loadout. |
 | `src/components/Devlog.tsx` | Terminal-style `<details>` log and quick-link targets. |
-| `src/components/Contact.tsx` | Contact panel and copy-email action. |
+| `src/components/Contact.tsx` | Contact panel, validated form, submit states and success receipt. |
 | `src/components/BootOverlay.tsx` | Termlink password-cracking boot sequence. |
+| `src/components/PipCursor.tsx` | Site-wide Pip-Boy pointer that steps aside for text entry, dialogs, V.A.T.S. and reduced motion. |
+| `src/components/TerminalFrame.tsx` | Fixed decorative RobCo bezel and scroll gauge. |
 | `src/components/HeroCanvas.tsx` | Animated particle field with reduced-motion fallback. |
 | `src/components/VatsOverlay.tsx` | V.A.T.S. HUD, veil and exit control. |
 | `src/lib/audio.ts` | Web Audio sound layer, persisted master switch and UI volume. |
 | `src/lib/hooks.ts` | Scroll spy, reveal-on-scroll, preference, reduced-motion, sound-state and theme hooks. |
-| `src/lib/preferences.ts` | Persisted UI/radio volume, CRT intensity and motion preferences, applied to the document root. |
+| `src/lib/preferences.ts` | Persisted UI/radio volume, CRT intensity, motion and Pip-Boy pointer preferences, applied to the document root. |
 | `src/lib/theme.ts` | Phosphor theme store shared by the header toggle and OPTIONS tab. |
 | `src/lib/easterEggs.ts` | Morale-archive event bus, discovered-program state and cross-tab sync. |
 
@@ -225,7 +247,7 @@ Snippets are rendered as React text nodes, so angle brackets and quotes in code 
 
 Both repositories also contain third-party packages (the A* Pathfinding Project, LeanTween, Google Play Games). Only project-owned scripts are quoted, and the page credits the A* package rather than presenting the search algorithm as original work. The Clumsy Spaceships dialog labels `EnemyAI` as the A* prototype; `Movement`, `EnemyMove` and `Death` are the controllers used by the playable build. No studio code is quoted.
 
-The contact address used by the “Ask me about it” button comes from `CONTACT_EMAIL` in `src/data/site.ts`.
+The “Ask me about it” button closes a dossier and hands its title to the contact form as a removable `RE:` reference. The destination inbox is configured in the form relay's dashboard, not in this repository; see [Contact relay](#contact-relay).
 
 ### Visual design
 
@@ -247,13 +269,13 @@ Design tokens are at the top of `public/assets/css/styles.css`:
 
 The theme is a Pip-Boy terminal: near-black green surfaces, phosphor-green primary actions, amber telemetry and caution stripes, all set in Share Tech Mono. Buttons and tags use clipped corners, panels use corner brackets, and the hero keeps a perspective grid floor behind the particle field. A fixed `.crt` overlay adds scanlines, a vignette and a slow rolling beam; project covers are filtered to green phosphor and return to full colour on hover. A fixed system bar and a two-pixel scroll progress line complete the in-game framing.
 
-Deeper terminal details sit in section 21 of the stylesheet: the boot sequence (`.boot`, `.hack-*`), HP/RAD/AP vitals (`.vitals`), the S.P.E.C.I.A.L. sheet (`.special`), and the stencilled Vault-Tec labels (`.vault-tag`, `.contact-form`). V.A.T.S. styling is section 22: the amber targeting palette, dim veil, HUD, reticles, target tags and their reduced-motion fallbacks. The boot class is set by the inline script in `<head>` and the overlay is rendered by `BootOverlay.tsx`; it replays on every full page load (including reloads) unless reduced motion is requested. The first keypress or click starts the password crack with sound; if nobody interacts, the sequence starts silently after 2.2 seconds. Any later key or click skips to the end, and the sequence dismisses itself after the password is accepted.
+Deeper terminal details sit in section 21 of the stylesheet: the boot sequence (`.boot`, `.hack-*`), HP/RAD/AP vitals (`.vitals`), the S.P.E.C.I.A.L. sheet (`.special`), and the stencilled Vault-Tec labels (`.vault-tag`, `.comms-*`). V.A.T.S. styling is section 22: the amber targeting palette, dim veil, HUD, reticles, target tags and their reduced-motion fallbacks. The fixed RobCo bezel is section 27 and the site-wide Pip-Boy pointer is section 28. The boot class is set by the inline script in `<head>` and the overlay is rendered by `BootOverlay.tsx`; it replays on every full page load (including reloads) unless reduced motion is requested. The first keypress or click starts the password crack with sound; if nobody interacts, the sequence starts silently after 2.2 seconds. Any later key or click skips to the end, and the sequence dismisses itself after the password is accepted.
 
 The sound layer is gesture-gated. A persisted **master SFX switch** in the header (also bound to `M`) controls all audio. It starts enabled, but the AudioContext is only created from a real gesture, so nothing autoplays on load. Hover, click and Pip-Boy tab changes get short synthesized blips; pointer proximity to the RAD meter drives a Geiger counter whose clicks get denser as you approach it, sampled from `assets/audio/geiger-counter-clicking.mp3`; the Termlink boot plays a recorded success cue when the password is accepted, but only if the sequence was started by a gesture; V.A.T.S. adds enter, lock, hit and exit cues from `fallout-vats.mp3`, `fallout-vats-lock.mp3` and `VATS-Selected.mp3`; and the RADIO tab adds a synthesized hiss and mains hum under a broadcast whenever the radio switch is on (off by default). Muting stops any running radio, clip or ambient layer and is remembered in `localStorage` (`aa-sound-enabled`). The OPTIONS tab's UI volume scales synthesized and recorded cues below that switch; radio volume has its own level. The cue recordings live in `public/assets/audio/`; the remaining cues are synthesized in `src/lib/audio.ts`.
 
 The page is an unofficial fan tribute to the *Fallout* series and is not affiliated with Bethesda Softworks. That note is repeated in the footer.
 
-The palette is intentionally dark-only. Share Tech Mono loads from Google Fonts with system fallbacks, so an offline or blocked request degrades gracefully. To remove the third-party request entirely, download the font and replace the Google Fonts `<link>` in `index.html` with a local `@font-face` rule. The CRT animations and the boot sequence are disabled automatically under `prefers-reduced-motion` or when the OPTIONS tab's **Reduce motion** switch is on. When JavaScript is unavailable, the static `<noscript>` block in `index.html` still exposes the name, role, selected projects, email, and social links.
+The palette is intentionally dark-only. Share Tech Mono loads from Google Fonts with system fallbacks, so an offline or blocked request degrades gracefully. To remove the third-party request entirely, download the font and replace the Google Fonts `<link>` in `index.html` with a local `@font-face` rule. The CRT animations and the boot sequence are disabled automatically under `prefers-reduced-motion` or when the OPTIONS tab's **Reduce motion** switch is on. When JavaScript is unavailable, the static `<noscript>` block in `index.html` still exposes the name, role, selected projects, and social links; it points to GitHub and LinkedIn instead of publishing an address.
 
 ### Terminal preferences
 
@@ -265,9 +287,10 @@ The OPTIONS tab on the operator card collects the display and audio settings:
 | Radio volume | 50% | `aa-radio-volume` | Scales the broadcast, tuning sweep and synthesized static/hum. 50% reproduces the original 0.25 broadcast and 0.3 sweep levels. |
 | Phosphor theme | Green | `aa-phosphor-theme` | Applies P1 green, P3 amber or P4 blue. The header theme control and the OPTIONS tab share the same store. |
 | CRT intensity | 100% | `aa-crt-intensity` | Sets `--crt-strength`; the fixed `.crt` overlay fades with it and is hidden at 0%. |
-| Reduce motion | Off | `aa-reduced-motion` | Sets `data-motion="reduced"` on `<html>`, pausing particles, flicker, the rolling beam, V.A.T.S. animation and the boot replay. The OS `prefers-reduced-motion` setting still applies when this is off. |
+| Pip-Boy pointer | On | `aa-pip-cursor` | Swaps the native pointer for a phosphor arrow on fine-pointer devices. Text fields keep the I-beam; touch screens and Reduce motion keep the native pointer. |
+| Reduce motion | Off | `aa-reduced-motion` | Sets `data-motion="reduced"` on `<html>`, pausing particles, flicker, the rolling beam, V.A.T.S. animation and the boot replay, and restoring the native pointer. The OS `prefers-reduced-motion` setting still applies when this is off. |
 
-The inline script in `<head>` applies the saved theme, CRT strength and motion flag before first paint; volumes are read when the sound layer and radio mount. Every control persists immediately. **Reset preferences** clears the five keys above and restores the defaults, but deliberately leaves the header SFX master mute (`aa-sound-enabled`) untouched, so resetting does not turn sound back on.
+The inline script in `<head>` applies the saved theme, CRT strength and motion flag before first paint; volumes are read when the sound layer and radio mount. Every control persists immediately. **Reset preferences** clears the six keys above and restores the defaults, but deliberately leaves the header SFX master mute (`aa-sound-enabled`) untouched, so resetting does not turn sound back on.
 
 ### Artwork and project media
 
@@ -301,8 +324,8 @@ The site is a static Vite build and deploys anywhere that serves the contents of
 A workflow at `.github/workflows/deploy.yml` builds the site and publishes `dist/` whenever `main` is pushed.
 
 1. Push the repository to `Adriano-Amato/gamedev-site`.
-2. Open **Settings → Pages**.
-3. Set **Source** to *GitHub Actions*.
+2. Open **Settings → Pages** and set **Source** to *GitHub Actions*.
+3. Under **Settings → Secrets and variables → Actions → Variables**, add `VITE_CONTACT_ENDPOINT` and, if the provider needs one, `VITE_CONTACT_ACCESS_KEY`.
 4. Push to `main` (or run the workflow manually) and wait for the deployment URL.
 
 The Vite `base` is `./`, so the build also works from a project subpath such as `https://adriano-amato.github.io/gamedev-site/`.
@@ -314,8 +337,7 @@ Create a new project from the repository and use:
 - **Build command:** `npm run build`
 - **Output / publish directory:** `dist`
 - **Node version:** 20.19+ or 22.12+
-
-No environment variables are required.
+- **Environment:** `VITE_CONTACT_ENDPOINT` (required for the contact form) and `VITE_CONTACT_ACCESS_KEY` (only for providers that use one).
 
 ### Manual preview
 
@@ -376,10 +398,12 @@ gamedev-site/
     │   ├── HeroCanvas.tsx
     │   ├── Marquee.tsx
     │   ├── OptionsPanel.tsx
+    │   ├── PipCursor.tsx
     │   ├── PlayerCard.tsx
     │   ├── ProjectCard.tsx
     │   ├── RadioPanel.tsx
     │   ├── ScrollProgress.tsx
+    │   ├── TerminalFrame.tsx
     │   ├── VatsOverlay.tsx
     │   ├── VatsReticle.tsx
     │   └── Work.tsx
@@ -391,6 +415,7 @@ gamedev-site/
     │   └── site.ts
     └── lib/
         ├── audio.ts
+        ├── contact.ts
         ├── dom.ts
         ├── easterEggs.ts
         ├── hooks.ts
@@ -410,15 +435,16 @@ gamedev-site/
 - Project filters expose `aria-pressed` and announce the result count through a live region.
 - V.A.T.S. is keyboard-operable: `V` enters or leaves, `Esc` exits, and Tab reaches every visible target plus the HUD Exit button. While it is open the rest of the page is `inert`, the toolbar toggle reports `aria-pressed`, the target count is announced politely, and focus returns to the toggle or the originating card link.
 - V.A.T.S. reticles, labels and percentages are decorative; the target buttons carry the same information in their accessible names, and `prefers-reduced-motion` or the in-page Reduce motion switch removes the reticle, flash and HUD animations.
-- The fixed scroll-progress line and HUD corner brackets are decorative and `aria-hidden`.
+- The site-wide Pip-Boy pointer is decorative and only replaces the native pointer on fine-pointer devices with the preference on. It steps aside for text entry, dialogs, V.A.T.S., the boot sequence, the mobile nav and reduced motion; the native cursor returns whenever it is hidden.
+- The fixed RobCo bezel, scroll gauge and scroll-progress line are decorative and `aria-hidden`.
 - Code notes are labelled `role="region"` scroll areas with a visible focus ring, and snippets are rendered as text so markup in code cannot break the page.
 - Mobile navigation exposes `aria-expanded`, closes on link selection and Escape, and locks background scrolling while open.
 - The OS `prefers-reduced-motion` setting or the in-page Reduce motion switch disables reveals, smooth scrolling, the boot sequence, and the animated hero canvas, painting a static starfield instead.
 - The boot overlay is `aria-hidden`; the first key or click starts the Termlink crack, any later key or click skips it, and it is skipped entirely when scripts are blocked (React renders nothing).
-- The OPTIONS tab uses native range inputs with labels and value text, a `role="switch"` button with `aria-checked`, and a polite status region. **Reset preferences** announces the restored defaults, and every change saves immediately.
+- The OPTIONS tab uses native range inputs with labels and value text, `role="switch"` buttons with `aria-checked` for the Pip-Boy pointer and Reduce motion, and a polite status region. **Reset preferences** announces the restored defaults, and every change saves immediately.
 - The morale archive is a native `<dialog>` with focus trapping and restoration; its comeback notifications are announced through a polite live region, and their dismiss timers pause while the pointer or keyboard focus is inside them. Reduced-motion preferences skip the decryption animation and smooth scroll.
 - The master SFX switch exposes `aria-pressed` and a visible on/off state, is keyboard reachable, and can be toggled with `M`. Its preference is persisted; audio never starts without a gesture, and muting stops the radio, bundled clips and synthesized ambience. The OPTIONS tab's UI volume scales cues separately from radio volume.
-- No cookies, analytics, or tracking scripts. Preferences (sound, UI/radio volume, theme, CRT intensity and motion) and easter-egg discoveries are stored in `localStorage`; nothing is sent anywhere.
+- No cookies, analytics, or tracking scripts. Preferences (sound, UI/radio volume, theme, CRT intensity, motion and the Pip-Boy pointer) and easter-egg discoveries are stored in `localStorage`. The only outbound request is a contact message, sent to the configured relay when the visitor submits the form.
 
 The layout uses modern CSS (custom properties, `clamp()`, `svh`), the native `<dialog>` API, and `IntersectionObserver`; evergreen browsers are required for the full experience. The React conversion was smoke-tested at 1440 px in Chromium-based Edge, covering boot dismissal, filtering, the V.A.T.S. handoff, dialog open/close and focus restoration, Pip-Boy tab switching, the OPTIONS controls and reset, the morale archive and its hidden triggers, and scroll-spy updates. The original vanilla-JS layout was tested at 320, 390, 820, 1024, 1440, and 1920 px widths.
 
@@ -443,7 +469,7 @@ These are the open items that still need input from Adriano. Nothing below is si
 - [ ] **Personal socials** — only GitHub and LinkedIn are confirmed. No itch.io, Bluesky, X, or personal site is linked.
 - [ ] **Domain** — GitHub Pages URL is the assumed canonical. Update metadata and `og-card.png` if a custom domain is added.
 - [ ] **Notes dates** — the seven notes are undated adaptations, not a historical devlog.
-- [ ] **Contact form** — the site uses `mailto:` and clipboard copy only. Add a form service if an in-page form is wanted.
+- [x] **Contact form** — an in-page requisition form posts to a provider-agnostic relay (Web3Forms, Formspree, or a custom worker). The destination address stays in the provider dashboard; the client bundle only carries the endpoint and an optional public key. The live site needs `VITE_CONTACT_ENDPOINT` set in the build environment.
 - [ ] **Analytics/privacy** — none included.
 
 The page intentionally avoids numbers it cannot support: there are no download counts, award claims, or team sizes.
