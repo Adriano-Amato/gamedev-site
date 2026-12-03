@@ -2,7 +2,7 @@
 
 A one-page portfolio for **Adriano Amato**, a game developer based in Ascea, Campania (Italy). Built with **React 19**, **TypeScript**, and **Vite**.
 
-The page includes a RobCo boot sequence that replays on every load, a Pip-Boy terminal-themed hero with a live system bar, an operator card with segmented engine meters, HP/RAD/AP readouts and a career-route map with stop dossiers, nine filterable work entries in 16:9 media frames, keyboard-accessible case-study dialogs with optional screenshot reels and source excerpts, a V.A.T.S. targeting overlay that puts body-part reticles on every project and opens its dossier, a V.A.T.S.-only target cursor that snaps brackets around the hovered card, scroll-spy navigation, a terminal-style devlog, a S.P.E.C.I.A.L. sheet in the resident file, a persisted master sound switch with synthesized UI cues plus recorded V.A.T.S. and Geiger cues, a radio panel with three local broadcasts, an OPTIONS tab for separate UI/radio volume, phosphor theme, CRT intensity, a V.A.T.S.-only target cursor and reduced effects, a copy-to-clipboard contact action, and a hidden Vault-Tec morale archive with Fallout-style notifications.
+The page includes a RobCo boot sequence that replays on every load, a Pip-Boy terminal-themed hero with a live system bar, an operator card with segmented engine meters, HP/RAD/AP readouts and a career-route map with stop dossiers, nine filterable work entries in 16:9 media frames, keyboard-accessible case-study dialogs with optional screenshot reels and source excerpts, a V.A.T.S. targeting overlay that puts body-part reticles on every project and opens its dossier, a V.A.T.S.-only target cursor that snaps brackets around the hovered card, scroll-spy navigation, a terminal-style devlog, a S.P.E.C.I.A.L. sheet in the resident file, a persisted master sound switch with synthesized UI cues plus recorded V.A.T.S. and Geiger cues, a radio panel with three local broadcasts, an OPTIONS tab for separate UI/radio volume, phosphor theme, CRT intensity, a V.A.T.S.-only target cursor and reduced effects, a relay-backed contact form, and a hidden Vault-Tec morale archive with Fallout-style notifications.
 
 ![Portfolio social preview](public/assets/img/og-card.png)
 
@@ -45,6 +45,26 @@ Open <http://localhost:5173>. The Vite dev server supports hot module replacemen
 
 `index.html` is the Vite entry document and holds metadata, font links, the pre-paint preference and boot-state inline scripts, a static `<noscript>` overview, and the mount node. The interactive page itself is rendered by `src/main.tsx` and `src/App.tsx`.
 
+### Contact relay
+
+The contact form is provider-agnostic. It posts JSON to `VITE_CONTACT_ENDPOINT` and adds `VITE_CONTACT_ACCESS_KEY` when one is present. The destination inbox is configured in the provider's dashboard, so it is absent from the current source and client bundle.
+
+> **History caveat:** the address was published earlier in this repository and its git history, so removing the current references does not erase the old commits or any build deployed before this change. Treat it as already public. If that matters, rewrite the repository history (for example with `git filter-repo`) and redeploy; changing the form endpoint does not require keeping the old address anywhere in the project.
+
+```bash
+cp .env.example .env.local   # Windows: copy .env.example .env.local
+```
+
+| Provider | `VITE_CONTACT_ENDPOINT` | `VITE_CONTACT_ACCESS_KEY` |
+| --- | --- | --- |
+| Web3Forms | `https://api.web3forms.com/submit` | The form's access key. |
+| Formspree | `https://formspree.io/f/<form-id>` | Leave empty. |
+| Custom worker | Your worker URL | Optional shared token, if the worker expects one. |
+
+Both values are compiled into the bundle at build time. The access key is public by design and only identifies the form; it is not an inbox address. Restart `npm run dev` after changing `.env.local`. Without an endpoint, the form validates normally and shows an offline message instead of pretending to send; the dev build names the missing variable. The form also includes a honeypot and Web3Forms' `botcheck` trap, plus a 15-second timeout and a rate-limit message for `429` responses.
+
+On GitHub Pages, add the same names as **repository variables** under **Settings → Secrets and variables → Actions → Variables**. The deploy workflow forwards them to `npm run build`. On Netlify, Vercel or Cloudflare Pages, add them to the project's build environment.
+
 ---
 
 ## What is on the page
@@ -55,7 +75,7 @@ Open <http://localhost:5173>. The Vite dev server supports hot module replacemen
 | Work | Nine entries with 16:9 covers, stage numbers, type badges, tags, dates, and a type filter. The toolbar also hosts V.A.T.S., a targeting overlay that opens any project's dossier. |
 | About | Bio, operator portrait card, career log, and grouped loadout. |
 | Devlog | Seven technical notes adapted from the Tower of Color, BBall Shootout and Clumsy Spaceships READMEs, presented in a terminal-style log. |
-| Contact | Email, copy-email button, location/availability, GitHub and LinkedIn. |
+| Contact | Relay-backed requisition form, location/availability, GitHub and LinkedIn. |
 
 ### Work entries
 
@@ -94,7 +114,7 @@ Content lives in typed data modules, not in the markup. Layout components read f
 | `src/data/projects.ts` | The nine work entries: card copy, cover, gallery, dossier text, facts, highlights, tags, links, code notes and V.A.T.S. metadata. |
 | `src/data/about.ts` | Bio, career log, loadout groups and S.P.E.C.I.A.L. values. |
 | `src/data/devlog.ts` | The seven devlog entries and their paragraph segments. |
-| `src/data/site.ts` | Contact email, navigation items, radio stations and the scroll-spy section list. |
+| `src/data/site.ts` | Navigation items, radio stations and the scroll-spy section list. |
 | `src/data/careerRoute.ts` | The five map stops: place, role, organization, period, note, pin coordinates and related case studies. |
 | `index.html` | Title, description, Open Graph/Twitter metadata, canonical URL, theme color and JSON-LD `Person`. |
 | `src/types.ts` | Shared interfaces for projects, devlog entries, radio stations and the career route. |
@@ -118,7 +138,7 @@ Layout and behavior are split by section:
 | `src/components/EggIcons.tsx` | Shared thumbs-up/thumbs-down icon for notifications and the survey. |
 | `src/components/About.tsx` | Resident file, portrait card, career log and loadout. |
 | `src/components/Devlog.tsx` | Terminal-style `<details>` log and quick-link targets. |
-| `src/components/Contact.tsx` | Contact panel and copy-email action. |
+| `src/components/Contact.tsx` | Contact panel, validated form, submit states and success receipt. |
 | `src/components/BootOverlay.tsx` | RobCo boot sequence. |
 | `src/components/HeroCanvas.tsx` | Animated particle field with reduced-motion fallback. |
 | `src/components/VatsOverlay.tsx` | V.A.T.S. HUD, veil and exit control. |
@@ -227,7 +247,7 @@ Snippets are rendered as React text nodes, so angle brackets and quotes in code 
 
 Both repositories also contain third-party packages (the A* Pathfinding Project, LeanTween, Google Play Games). Only project-owned scripts are quoted, and the page credits the A* package rather than presenting the search algorithm as original work. The Clumsy Spaceships dialog labels `EnemyAI` as the A* prototype; `Movement`, `EnemyMove` and `Death` are the controllers used by the playable build. No studio code is quoted.
 
-The contact address used by the “Ask me about it” button comes from `CONTACT_EMAIL` in `src/data/site.ts`.
+The “Ask me about it” button closes a dossier and hands its title to the contact form as a removable `RE:` reference. The destination inbox is configured in the form relay's dashboard, not in this repository; see [Contact relay](#contact-relay).
 
 ### Visual design
 
@@ -255,7 +275,7 @@ The sound layer is gesture-gated. A persisted **master SFX switch** in the heade
 
 The page is an unofficial fan tribute to the *Fallout* series and is not affiliated with Bethesda Softworks. That note is repeated in the footer.
 
-The palette is intentionally dark-only. Share Tech Mono loads from Google Fonts with system fallbacks, so an offline or blocked request degrades gracefully. To remove the third-party request entirely, download the font and replace the Google Fonts `<link>` in `index.html` with a local `@font-face` rule. The CRT animations and the boot sequence are disabled automatically under `prefers-reduced-motion` or when the OPTIONS tab's **Reduce motion** switch is on. When JavaScript is unavailable, the static `<noscript>` block in `index.html` still exposes the name, role, selected projects, email, and social links.
+The palette is intentionally dark-only. Share Tech Mono loads from Google Fonts with system fallbacks, so an offline or blocked request degrades gracefully. To remove the third-party request entirely, download the font and replace the Google Fonts `<link>` in `index.html` with a local `@font-face` rule. The CRT animations and the boot sequence are disabled automatically under `prefers-reduced-motion` or when the OPTIONS tab's **Reduce motion** switch is on. When JavaScript is unavailable, the static `<noscript>` block in `index.html` still exposes the name, role, selected projects, and social links; it points to GitHub and LinkedIn instead of publishing an address.
 
 ### Terminal preferences
 
@@ -304,8 +324,8 @@ The site is a static Vite build and deploys anywhere that serves the contents of
 A workflow at `.github/workflows/deploy.yml` builds the site and publishes `dist/` whenever `main` is pushed.
 
 1. Push the repository to `Adriano-Amato/gamedev-site`.
-2. Open **Settings → Pages**.
-3. Set **Source** to *GitHub Actions*.
+2. Open **Settings → Pages** and set **Source** to *GitHub Actions*.
+3. Under **Settings → Secrets and variables → Actions → Variables**, add `VITE_CONTACT_ENDPOINT` and, if the provider needs one, `VITE_CONTACT_ACCESS_KEY`.
 4. Push to `main` (or run the workflow manually) and wait for the deployment URL.
 
 The Vite `base` is `./`, so the build also works from a project subpath such as `https://adriano-amato.github.io/gamedev-site/`.
@@ -317,8 +337,7 @@ Create a new project from the repository and use:
 - **Build command:** `npm run build`
 - **Output / publish directory:** `dist`
 - **Node version:** 20.19+ or 22.12+
-
-No environment variables are required.
+- **Environment:** `VITE_CONTACT_ENDPOINT` (required for the contact form) and `VITE_CONTACT_ACCESS_KEY` (only for providers that use one).
 
 ### Manual preview
 
@@ -424,7 +443,7 @@ gamedev-site/
 - The OPTIONS tab uses native range inputs with labels and value text, `role="switch"` buttons with `aria-checked` for the V.A.T.S. cursor and Reduce motion, and a polite status region. **Reset preferences** announces the restored defaults, and every change saves immediately.
 - The morale archive is a native `<dialog>` with focus trapping and restoration; its comeback notifications are announced through a polite live region, and their dismiss timers pause while the pointer or keyboard focus is inside them. Reduced-motion preferences skip the decryption animation and smooth scroll.
 - The master SFX switch exposes `aria-pressed` and a visible on/off state, is keyboard reachable, and can be toggled with `M`. Its preference is persisted; audio never starts without a gesture, and muting stops the radio, bundled clips and synthesized ambience. The OPTIONS tab's UI volume scales cues separately from radio volume.
-- No cookies, analytics, or tracking scripts. Preferences (sound, UI/radio volume, theme, CRT intensity, motion and the V.A.T.S. target cursor) and easter-egg discoveries are stored in `localStorage`; nothing is sent anywhere.
+- No cookies, analytics, or tracking scripts. Preferences (sound, UI/radio volume, theme, CRT intensity, motion and the V.A.T.S. target cursor) and easter-egg discoveries are stored in `localStorage`. The only outbound request is a contact message, sent to the configured relay when the visitor submits the form.
 
 The layout uses modern CSS (custom properties, `clamp()`, `svh`), the native `<dialog>` API, and `IntersectionObserver`; evergreen browsers are required for the full experience. The React conversion was smoke-tested at 1440 px in Chromium-based Edge, covering boot dismissal, filtering, the V.A.T.S. handoff, dialog open/close and focus restoration, Pip-Boy tab switching, the OPTIONS controls and reset, the morale archive and its hidden triggers, and scroll-spy updates. The original vanilla-JS layout was tested at 320, 390, 820, 1024, 1440, and 1920 px widths.
 
@@ -449,7 +468,7 @@ These are the open items that still need input from Adriano. Nothing below is si
 - [ ] **Personal socials** — only GitHub and LinkedIn are confirmed. No itch.io, Bluesky, X, or personal site is linked.
 - [ ] **Domain** — GitHub Pages URL is the assumed canonical. Update metadata and `og-card.png` if a custom domain is added.
 - [ ] **Notes dates** — the seven notes are undated adaptations, not a historical devlog.
-- [ ] **Contact form** — the site uses `mailto:` and clipboard copy only. Add a form service if an in-page form is wanted.
+- [x] **Contact form** — an in-page requisition form posts to a provider-agnostic relay (Web3Forms, Formspree, or a custom worker). The destination address stays in the provider dashboard; the client bundle only carries the endpoint and an optional public key. The live site needs `VITE_CONTACT_ENDPOINT` set in the build environment.
 - [ ] **Analytics/privacy** — none included.
 
 The page intentionally avoids numbers it cannot support: there are no download counts, award claims, or team sizes.

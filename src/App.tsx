@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { FilterId, Project } from "./types";
+import type { ContactRequest, FilterId, Project } from "./types";
 import { projects as allProjects } from "./data/projects";
 import { sectionIds } from "./data/site";
 import { sound } from "./lib/audio";
@@ -18,8 +18,10 @@ import { Footer } from "./components/Footer";
 import { Header } from "./components/Header";
 import { Hero } from "./components/Hero";
 import { Marquee } from "./components/Marquee";
+import { PipCursor } from "./components/PipCursor";
 import { ScrollProgress } from "./components/ScrollProgress";
 import { TargetCursor } from "./components/TargetCursor";
+import { TerminalFrame } from "./components/TerminalFrame";
 import { VatsOverlay } from "./components/VatsOverlay";
 import { Work } from "./components/Work";
 
@@ -142,6 +144,9 @@ export function App() {
   const [caseStudy, setCaseStudy] = useState<CaseStudyState | null>(null);
   const [devlogRequest, setDevlogRequest] =
     useState<DevlogOpenRequest | null>(null);
+  const [contactRequest, setContactRequest] = useState<ContactRequest | null>(
+    null,
+  );
 
   const [vatsActive, setVatsActive] = useState(false);
   const [vatsStatus, setVatsStatus] = useState("");
@@ -207,6 +212,16 @@ export function App() {
       id: logId,
       token: (current?.token ?? 0) + 1,
     }));
+  }, []);
+
+  const askAboutProject = useCallback((projectTitle: string) => {
+    setContactRequest({ project: projectTitle, token: Date.now() });
+    window.requestAnimationFrame(() => {
+      document.getElementById("contact")?.scrollIntoView({
+        behavior: prefersReducedMotion() ? "auto" : "smooth",
+        block: "start",
+      });
+    });
   }, []);
 
   const nudgeSound = useCallback(() => {
@@ -439,8 +454,10 @@ export function App() {
         Skip to content
       </a>
       <BootOverlay />
+      <TerminalFrame />
       <div className="crt" aria-hidden="true">
         <span className="crt-sweep" />
+        <span className="crt-noise" />
       </div>
       <ScrollProgress />
 
@@ -467,13 +484,14 @@ export function App() {
         />
         <About />
         <Devlog openRequest={devlogRequest} />
-        <Contact />
+        <Contact request={contactRequest} />
       </main>
 
       <Footer />
 
       <EasterEggs />
 
+      <PipCursor vatsActive={vatsActive} />
       <TargetCursor vatsActive={vatsActive} />
 
       {vatsActive ? (
@@ -489,6 +507,7 @@ export function App() {
         project={caseStudy?.project ?? null}
         trigger={caseStudy?.trigger ?? null}
         onClose={closeProject}
+        onAskAboutProject={askAboutProject}
       />
     </>
   );

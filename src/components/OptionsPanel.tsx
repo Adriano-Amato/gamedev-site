@@ -34,8 +34,14 @@ const sliderStyle = (value: number) =>
   ({ "--pip-value": `${value}%` }) as CSSProperties;
 
 export function OptionsPanel({ hidden }: OptionsPanelProps) {
-  const { uiVolume, radioVolume, crtIntensity, reducedMotion, targetCursor } =
-    usePreferences();
+  const {
+    uiVolume,
+    radioVolume,
+    crtIntensity,
+    reducedMotion,
+    pipCursor,
+    targetCursor,
+  } = usePreferences();
   const { theme, setTheme } = usePhosphorTheme();
   const soundEnabled = useSoundEnabled();
   const [status, setStatus] = useState("Preferences save automatically.");
@@ -46,6 +52,7 @@ export function OptionsPanel({ hidden }: OptionsPanelProps) {
     radioVolume === DEFAULT_PREFERENCES.radioVolume &&
     crtIntensity === DEFAULT_PREFERENCES.crtIntensity &&
     reducedMotion === DEFAULT_PREFERENCES.reducedMotion &&
+    pipCursor === DEFAULT_PREFERENCES.pipCursor &&
     targetCursor === DEFAULT_PREFERENCES.targetCursor;
 
   const handleReset = () => {
@@ -202,6 +209,36 @@ export function OptionsPanel({ hidden }: OptionsPanelProps) {
           className="pip-option-switch pip-option-switch--cursor"
           type="button"
           role="switch"
+          aria-checked={pipCursor}
+          aria-labelledby="pip-options-pip-cursor-label"
+          aria-describedby="pip-options-pip-cursor-hint"
+          onClick={() => setPreferences({ pipCursor: !pipCursor })}
+        >
+          <span className="pip-option-switch-main">
+            <span
+              className="pip-option-switch-label"
+              id="pip-options-pip-cursor-label"
+            >
+              Pip-Boy pointer
+            </span>
+            <span
+              className="pip-option-switch-hint"
+              id="pip-options-pip-cursor-hint"
+            >
+              Swaps the native pointer for a phosphor arrow across the
+              terminal. Text fields keep the I-beam; touch screens and Reduce
+              motion keep the native pointer.
+            </span>
+          </span>
+          <span className="pip-option-switch-state mono" aria-hidden="true">
+            {pipCursor ? "on" : "off"}
+          </span>
+        </button>
+
+        <button
+          className="pip-option-switch pip-option-switch--cursor"
+          type="button"
+          role="switch"
           aria-checked={targetCursor}
           aria-labelledby="pip-options-cursor-label"
           aria-describedby="pip-options-cursor-hint"
@@ -221,8 +258,8 @@ export function OptionsPanel({ hidden }: OptionsPanelProps) {
               id="pip-options-cursor-hint"
             >
               Replaces the pointer with target brackets while V.A.T.S. is
-              open. The normal pointer stays everywhere else, including touch
-              screens and when Reduce motion is on.
+              open. Outside V.A.T.S., the site-wide Pip-Boy pointer takes over
+              when enabled.
             </span>
           </span>
           <span className="pip-option-switch-state mono" aria-hidden="true">
@@ -264,8 +301,8 @@ export function OptionsPanel({ hidden }: OptionsPanelProps) {
               id="pip-options-motion-hint"
             >
               Pauses particles, flicker, the rolling beam, V.A.T.S. animation
-              and the boot replay. The OS reduced-motion setting still applies
-              when this is off.
+              and the boot replay, and restores the native pointer. The OS
+              reduced-motion setting still applies when this is off.
             </span>
           </span>
           <span className="pip-option-switch-state mono" aria-hidden="true">

@@ -2,6 +2,11 @@ export type FilterId = "all" | "studio" | "personal" | "university";
 export type ProjectCategory = Exclude<FilterId, "all">;
 export type ProjectSize = "lg" | "sm" | "wide";
 
+export interface ContactRequest {
+  project: string;
+  token: number;
+}
+
 export interface VatsPart {
   label: string;
   chance: number;

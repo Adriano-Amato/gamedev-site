@@ -9,6 +9,7 @@ export interface SitePreferences {
   radioVolume: number;
   crtIntensity: number;
   reducedMotion: boolean;
+  pipCursor: boolean;
   targetCursor: boolean;
 }
 
@@ -17,6 +18,7 @@ export const DEFAULT_PREFERENCES: SitePreferences = {
   radioVolume: 50,
   crtIntensity: 100,
   reducedMotion: false,
+  pipCursor: true,
   targetCursor: true,
 };
 
@@ -25,6 +27,7 @@ const STORAGE_KEYS = {
   radioVolume: "aa-radio-volume",
   crtIntensity: "aa-crt-intensity",
   reducedMotion: "aa-reduced-motion",
+  pipCursor: "aa-pip-cursor",
   targetCursor: "aa-target-cursor",
 } as const;
 
@@ -62,6 +65,7 @@ const normalize = (preferences: SitePreferences): SitePreferences => ({
   radioVolume: Math.round(clamp(preferences.radioVolume, 0, 100)),
   crtIntensity: Math.round(clamp(preferences.crtIntensity, 0, 100)),
   reducedMotion: Boolean(preferences.reducedMotion),
+  pipCursor: Boolean(preferences.pipCursor),
   targetCursor: Boolean(preferences.targetCursor),
 });
 
@@ -77,6 +81,7 @@ const loadPreferences = (): SitePreferences =>
       "reducedMotion",
       DEFAULT_PREFERENCES.reducedMotion,
     ),
+    pipCursor: readBoolean("pipCursor", DEFAULT_PREFERENCES.pipCursor),
     targetCursor: readBoolean(
       "targetCursor",
       DEFAULT_PREFERENCES.targetCursor,
@@ -88,6 +93,7 @@ const equal = (a: SitePreferences, b: SitePreferences): boolean =>
   a.radioVolume === b.radioVolume &&
   a.crtIntensity === b.crtIntensity &&
   a.reducedMotion === b.reducedMotion &&
+  a.pipCursor === b.pipCursor &&
   a.targetCursor === b.targetCursor;
 
 const persist = (preferences: SitePreferences) => {
@@ -107,6 +113,10 @@ const persist = (preferences: SitePreferences) => {
     window.localStorage.setItem(
       STORAGE_KEYS.reducedMotion,
       preferences.reducedMotion ? "1" : "0",
+    );
+    window.localStorage.setItem(
+      STORAGE_KEYS.pipCursor,
+      preferences.pipCursor ? "1" : "0",
     );
     window.localStorage.setItem(
       STORAGE_KEYS.targetCursor,
