@@ -1,7 +1,5 @@
 import type { RadioStation } from "../types";
 
-export const CONTACT_EMAIL = "adrianoamato23@proton.me";
-
 export const navItems = [
   { id: "work", index: "01", label: "Work" },
   { id: "about", index: "02", label: "About" },
