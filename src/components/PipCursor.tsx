@@ -53,12 +53,18 @@ const isTextEntry = (target: EventTarget | null): boolean => {
   return type === "" || TEXT_INPUT_TYPES.has(type);
 };
 
-const isBlocked = () =>
-  document.documentElement.classList.contains("is-booting") ||
-  document.body.classList.contains("is-modal-open") ||
-  document.body.classList.contains("is-locked") ||
-  document.body.classList.contains("is-vats") ||
-  Boolean(document.querySelector("dialog[open]"));
+const CASE_DIALOG_SELECTOR = "dialog.case-dialog[open]";
+const OTHER_DIALOG_SELECTOR = "dialog[open]:not(.case-dialog)";
+
+const isBlocked = () => {
+  if (document.documentElement.classList.contains("is-booting")) return true;
+  if (document.body.classList.contains("is-vats")) return true;
+  if (document.body.classList.contains("is-locked")) return true;
+
+  /* The project dossier keeps the Pip-Boy pointer. Every other modal,
+     including the morale archive, takes the native pointer back. */
+  return Boolean(document.querySelector(OTHER_DIALOG_SELECTOR));
+};
 
 const setNativeCursorHidden = (hidden: boolean) => {
   document.documentElement.classList.toggle("has-pip-cursor", hidden);
@@ -128,8 +134,24 @@ export function PipCursor({ vatsActive }: PipCursorProps) {
     return () => query.removeEventListener("change", update);
   }, []);
 
+  /* The native project dialog sits in the browser's top layer, so a pointer
+     portaled to <body> would be painted underneath it. Host the arrow inside
+     the open dossier instead; every other dialog keeps the native pointer. */
   useEffect(() => {
-    setHost(document.body);
+    const resolveHost = () => {
+      const dialog = document.querySelector<HTMLElement>(CASE_DIALOG_SELECTOR);
+      const otherDialog = document.querySelector(OTHER_DIALOG_SELECTOR);
+      setHost(dialog && !otherDialog ? dialog : document.body);
+    };
+
+    resolveHost();
+    const observer = new MutationObserver(resolveHost);
+    observer.observe(document.body, {
+      attributes: true,
+      attributeFilter: ["open"],
+      subtree: true,
+    });
+    return () => observer.disconnect();
   }, []);
 
   /* Remember the pointer while the cursor is disabled so it can reappear

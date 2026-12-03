@@ -267,7 +267,7 @@ Design tokens are at the top of `public/assets/css/styles.css`:
 }
 ```
 
-The theme is a Pip-Boy terminal: near-black green surfaces, phosphor-green primary actions, amber telemetry and caution stripes, all set in Share Tech Mono. Buttons and tags use clipped corners, panels use corner brackets, and the hero keeps a perspective grid floor behind the particle field. A fixed `.crt` overlay adds scanlines, a vignette and a slow rolling beam; project covers are filtered to green phosphor and return to full colour on hover. A fixed system bar and a two-pixel scroll progress line complete the in-game framing.
+The theme is a Pip-Boy terminal: near-black green surfaces, phosphor-green primary actions, amber telemetry and caution stripes, all set in Share Tech Mono. Buttons and tags use clipped corners, panels use corner brackets, and the hero keeps a perspective grid floor behind the particle field. A fixed `.crt` overlay, tuned to the [Vault66](https://vault66.dev/?preset=fallout) **fallout** preset, adds 2px phosphor scanlines, a 12-second coloured sweep, a 40px edge bloom, a 0.3 vignette with 0.6 curved-glass shading and 0.2 RF noise; project covers are filtered to green phosphor and return to full colour on hover. A fixed system bar and a two-pixel scroll progress line complete the in-game framing.
 
 Deeper terminal details sit in section 21 of the stylesheet: the boot sequence (`.boot`, `.hack-*`), HP/RAD/AP vitals (`.vitals`), the S.P.E.C.I.A.L. sheet (`.special`), and the stencilled Vault-Tec labels (`.vault-tag`, `.comms-*`). V.A.T.S. styling is section 22: the amber targeting palette, dim veil, HUD, reticles, target tags and their reduced-motion fallbacks. The fixed RobCo bezel is section 27 and the site-wide Pip-Boy pointer is section 28. The boot class is set by the inline script in `<head>` and the overlay is rendered by `BootOverlay.tsx`; it replays on every full page load (including reloads) unless reduced motion is requested. The first keypress or click starts the password crack with sound; if nobody interacts, the sequence starts silently after 2.2 seconds. Any later key or click skips to the end, and the sequence dismisses itself after the password is accepted.
 
@@ -286,7 +286,7 @@ The OPTIONS tab on the operator card collects the display and audio settings:
 | UI volume | 100% | `aa-ui-volume` | Scales synthesized blips, recorded V.A.T.S./Geiger clips and the boot cue. The header SFX switch remains the global mute. |
 | Radio volume | 50% | `aa-radio-volume` | Scales the broadcast, tuning sweep and synthesized static/hum. 50% reproduces the original 0.25 broadcast and 0.3 sweep levels. |
 | Phosphor theme | Green | `aa-phosphor-theme` | Applies P1 green, P3 amber or P4 blue. The header theme control and the OPTIONS tab share the same store. |
-| CRT intensity | 100% | `aa-crt-intensity` | Sets `--crt-strength`; the fixed `.crt` overlay fades with it and is hidden at 0%. |
+| CRT intensity | 40% | `aa-crt-intensity` | Sets `--crt-strength`; the fixed `.crt` overlay fades with it and is hidden at 0%. |
 | Pip-Boy pointer | On | `aa-pip-cursor` | Swaps the native pointer for a phosphor arrow on fine-pointer devices. Text fields keep the I-beam; touch screens and Reduce motion keep the native pointer. |
 | Reduce motion | Off | `aa-reduced-motion` | Sets `data-motion="reduced"` on `<html>`, pausing particles, flicker, the rolling beam, V.A.T.S. animation and the boot replay, and restoring the native pointer. The OS `prefers-reduced-motion` setting still applies when this is off. |
 
