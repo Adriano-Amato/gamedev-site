@@ -68,7 +68,9 @@
   --cut: 11px;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --shadow-card: 0 30px 80px -35px rgba(0, 0, 0, 0.92);
-  --crt-strength: 1;
+  --crt-strength: 0.4;
+  /* CRT phosphor for the Vault66 "fallout" glass preset. */
+  --crt-rgb: 91 179 135;
 }
 
 /* P1 green is the default. P3 amber and P4 blue keep the same HUD,
@@ -87,6 +89,7 @@
   --glass-1: #3a260d;
   --glass-2: #2b1b07;
   --glass-3: #120a04;
+  --crt-rgb: 255 200 100;
 }
 
 :root[data-theme="blue"] {
@@ -103,6 +106,7 @@
   --glass-1: #0d2a3a;
   --glass-2: #071e2b;
   --glass-3: #041018;
+  --crt-rgb: 100 200 255;
 }
 
 /* ============================================================
@@ -4076,7 +4080,9 @@ html:not(.js) .theme-toggle {
 /* --------------------- 20. Fallout / Pip-Boy theme ---------------------- */
 /* A phosphor-green terminal shell over the existing HUD layout. */
 
-/* CRT glass: scanlines, RF noise, vignette, edge bloom and a rolling beam. */
+/* CRT glass tuned to the Vault66 "fallout" preset: 2px green scanlines,
+   6px colored sweep, 40px edge glow, 0.3 vignette, 0.6 curvature,
+   1.5s flicker and 0.2 RF noise. */
 .crt {
   position: fixed;
   inset: var(--frame-top) var(--frame-right) var(--frame-bottom)
@@ -4093,103 +4099,140 @@ html:not(.js) .theme-toggle {
   display: none;
 }
 
+/* Scanlines: 2px phosphor lines every 5px, screened over the picture. */
 .crt::before {
   content: "";
   position: absolute;
   inset: 0;
+  z-index: 4;
   background: repeating-linear-gradient(
     180deg,
-    rgba(0, 0, 0, 0.22) 0,
-    rgba(0, 0, 0, 0.22) 1px,
-    transparent 1px,
-    transparent 3px
+    rgb(var(--crt-rgb) / 0.25) 0,
+    rgb(var(--crt-rgb) / 0.25) 2px,
+    transparent 2px,
+    transparent 5px
   );
-  opacity: 0.5;
+  mix-blend-mode: screen;
 }
 
+/* Vignette + curved glass + edge bloom, with a gentle 0.05 flicker. */
 .crt::after {
   content: "";
   position: absolute;
   inset: 0;
+  z-index: 3;
   background:
-    radial-gradient(115% 92% at 50% 48%, transparent 54%, rgba(0, 0, 0, 0.58) 100%),
-    radial-gradient(70% 55% at 50% 50%, rgb(var(--accent-rgb) / 0.035), transparent 72%);
-  box-shadow: inset 0 0 clamp(28px, 3.6vw, 58px) rgb(var(--accent-rgb) / 0.18);
-  animation: crtFlicker 6s steps(2, end) infinite;
+    radial-gradient(ellipse at center, transparent 60%, rgb(0 0 0 / 0.3) 100%),
+    radial-gradient(
+      ellipse 100% 100% at 50% 50%,
+      transparent 0%,
+      transparent 42%,
+      rgb(0 0 0 / 0.21) 72%,
+      rgb(0 0 0 / 0.54) 100%
+    ),
+    radial-gradient(
+      ellipse 75% 75% at 30% 25%,
+      rgb(255 255 255 / 0.05) 0%,
+      transparent 55%
+    );
+  box-shadow: inset 0 0 40px rgb(var(--crt-rgb) / 0.5);
+  animation: crtFlicker 1.5s linear infinite;
 }
 
+/* Colored refresh beam: 6px tall, blurred, 12s per pass. */
 .crt-sweep {
   position: absolute;
-  top: -18%;
+  top: -30%;
   left: 0;
   right: 0;
-  height: 14%;
-  background:
-    linear-gradient(
-      180deg,
-      transparent 0%,
-      rgb(var(--accent-rgb) / 0.05) 38%,
-      rgb(var(--accent-bright-rgb) / 0.12) 50%,
-      rgb(var(--accent-rgb) / 0.05) 62%,
-      transparent 100%
-    ),
-    linear-gradient(180deg, transparent, rgb(var(--accent-rgb) / 0.03), transparent);
+  z-index: 5;
+  height: 6px;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgb(var(--crt-rgb) / 0.5) 50%,
+    transparent 100%
+  );
+  filter: blur(8px);
   mix-blend-mode: screen;
-  animation: crtSweep 10s linear infinite;
+  animation: crtSweep 12s linear infinite;
 }
 
-/* RF noise: a tiled grey grain tinted by the active phosphor. */
+/* RF noise: tiled static at 0.2, refreshed in four steps. */
 .crt-noise {
   position: absolute;
-  top: -5%;
-  left: -5%;
-  width: 110%;
-  height: 110%;
-  background-color: rgb(var(--accent-rgb));
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0.33,0.33,0.33,0,0,0.33,0.33,0.33,0,0,0.33,0.33,0.33,0,0,0,0,0,0,1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  top: -50%;
+  left: -50%;
+  z-index: 2;
+  width: 200%;
+  height: 200%;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='turbulence' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   background-size: 180px 180px;
-  background-blend-mode: multiply;
+  background-repeat: repeat;
   mix-blend-mode: screen;
-  opacity: 0.13;
-  animation: crtNoise 0.45s steps(1, end) infinite;
+  opacity: 0.2;
+  animation: crtNoise 0.5s steps(4) infinite;
   will-change: transform;
 }
 
 @keyframes crtFlicker {
   0%,
   100% {
-    opacity: 0.86;
+    opacity: 1;
   }
-  47% {
-    opacity: 0.79;
+  10% {
+    opacity: 0.9735;
   }
-  49% {
-    opacity: 0.93;
+  20% {
+    opacity: 0.9935;
   }
-  52% {
-    opacity: 0.81;
+  30% {
+    opacity: 0.96;
+  }
+  40% {
+    opacity: 0.9835;
+  }
+  50% {
+    opacity: 0.9665;
+  }
+  60% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 0.95;
+  }
+  80% {
+    opacity: 0.9865;
+  }
+  90% {
+    opacity: 1;
   }
 }
 
 @keyframes crtSweep {
+  from {
+    top: -30%;
+  }
   to {
-    transform: translateY(850%);
+    top: 130%;
   }
 }
 
 @keyframes crtNoise {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0);
+  0% {
+    transform: translate(0);
   }
   25% {
-    transform: translate3d(-2%, 1.5%, 0);
+    transform: translate(-3%, 2%);
   }
   50% {
-    transform: translate3d(1.5%, -2%, 0);
+    transform: translate(2%, -3%);
   }
   75% {
-    transform: translate3d(-1%, -1%, 0);
+    transform: translate(-2%, -2%);
+  }
+  100% {
+    transform: translate(0);
   }
 }
 
@@ -9953,10 +9996,25 @@ html.is-booting .target-cursor {
   html.has-pip-cursor * {
     cursor: none !important;
   }
+
+  /* Native scrollbars are UA controls, so they ignore cursor: none and
+     paint the system arrow over the Pip-Boy arrow. Hide them while the
+     custom pointer is live; wheel, trackpad and keyboard scrolling still
+     work. They return as soon as the native pointer does (custom pointer
+     off, text entry, V.A.T.S., reduced motion or a modal). */
+  html.has-pip-cursor * {
+    scrollbar-width: none;
+  }
+
+  html.has-pip-cursor *::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 /* Leave the native pointer alone on touch, in reduced motion, and while a
-   modal, V.A.T.S., the boot sequence or the mobile nav owns the screen. */
+   modal, V.A.T.S., the boot sequence or the mobile nav owns the screen.
+   The project dossier is the exception: its pointer is portaled inside the
+   dialog so it can be painted above the native top-layer modal. */
 @media (hover: none), (pointer: coarse) {
   .pip-cursor {
     display: none;
@@ -9966,7 +10024,7 @@ html.is-booting .target-cursor {
 :root[data-motion="reduced"] .pip-cursor,
 html.is-booting .pip-cursor,
 body.is-vats .pip-cursor,
-body.is-modal-open .pip-cursor,
+body.is-modal-open > .pip-cursor,
 body.is-locked .pip-cursor {
   display: none;
 }

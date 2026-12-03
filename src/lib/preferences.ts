@@ -16,7 +16,7 @@ export interface SitePreferences {
 export const DEFAULT_PREFERENCES: SitePreferences = {
   uiVolume: 100,
   radioVolume: 50,
-  crtIntensity: 100,
+  crtIntensity: 40,
   reducedMotion: false,
   pipCursor: true,
   targetCursor: true,
