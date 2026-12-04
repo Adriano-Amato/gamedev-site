@@ -6466,28 +6466,92 @@ html.is-slide-change .hero-inner {
 
 .vital--rad .vital-head dd {
   color: var(--amber);
+  color: color-mix(
+    in oklab,
+    var(--amber),
+    var(--accent) calc(var(--rad-mix, 0) * 100%)
+  );
 }
 
-.vital--rad .vital-fill {
-  background: var(--amber);
-  box-shadow: 0 0 10px rgba(255, 200, 87, 0.4);
-  animation: radTick 5s steps(1) infinite;
+/* RAD bar: a horizontal adaptation of the Slosh Gauge. RadGauge.tsx paints the
+   level and surface angle; the styles keep the liquid inside the existing
+   vital track. */
+.rad-gauge {
+  position: relative;
+  background:
+    linear-gradient(90deg, rgba(255, 200, 87, 0.07), transparent 58%),
+    #061008;
+  box-shadow: inset 0 0 4px rgba(0, 0, 0, 0.55);
+}
+
+.rad-gauge__liquid {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    #ffe6a6 0%,
+    var(--amber) 48%,
+    #c98f2a 100%
+  );
+  clip-path: polygon(0 0, 14% 0, 14% 100%, 0 100%);
+  box-shadow: inset 0 0 6px rgba(255, 230, 166, 0.36);
+  will-change: clip-path;
+}
+
+/* Theme phosphor layer. RadGauge.tsx raises --rad-mix toward 1 as the tank
+   fills, so the amber liquid turns green (or the active phosphor) up top. */
+.rad-gauge__liquid::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    var(--accent) 0%,
+    var(--accent) 58%,
+    var(--accent-dim) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgb(var(--accent-bright-rgb) / 0.85),
+    inset 0 0 6px rgb(var(--accent-bright-rgb) / 0.4);
+  opacity: var(--rad-mix, 0);
+}
+
+.rad-gauge__surface {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 14%;
+  width: 1px;
+  background: #fff3c9;
+  box-shadow: 0 0 5px rgba(255, 230, 166, 0.85);
+  transform-origin: 50% 50%;
+  pointer-events: none;
+  will-change: left, transform;
+}
+
+.rad-gauge__surface::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--accent-bright);
+  box-shadow: 0 0 5px rgb(var(--accent-bright-rgb) / 0.8);
+  opacity: var(--rad-mix, 0);
+}
+
+.rad-gauge::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.16),
+    transparent 55%
+  );
+  pointer-events: none;
 }
 
 .vital--ap .vital-fill {
   background: linear-gradient(90deg, var(--accent-dim), var(--accent));
-}
-
-@keyframes radTick {
-  0%,
-  88%,
-  92%,
-  100% {
-    opacity: 1;
-  }
-  90% {
-    opacity: 0.55;
-  }
 }
 
 /* S.P.E.C.I.A.L. sheet in the resident file. */
@@ -6691,18 +6755,10 @@ html.is-slide-change .hero-inner {
   .boot {
     display: none !important;
   }
-
-  .vital--rad .vital-fill {
-    animation: none;
-  }
 }
 
 :root[data-motion="reduced"] .boot {
   display: none !important;
-}
-
-:root[data-motion="reduced"] .vital--rad .vital-fill {
-  animation: none;
 }
 
 /* ---------------------- 22. V.A.T.S. targeting mode --------------------- */

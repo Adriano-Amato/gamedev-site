@@ -14,6 +14,7 @@ import { openEasterEggTerminal } from "../lib/easterEggs";
 import { useDiscoveredEggs } from "../lib/hooks";
 import { CareerMap } from "./CareerMap";
 import { OptionsPanel } from "./OptionsPanel";
+import { RadGauge, type RadGaugeHandle } from "./RadGauge";
 import { RadioPanel } from "./RadioPanel";
 
 interface PlayerCardProps {
@@ -32,6 +33,22 @@ const pipTabs: Array<{ id: PipTabId; label: string; panelId: string }> = [
   { id: "radio", label: "RADIO", panelId: "pip-panel-radio" },
   { id: "options", label: "OPTIONS", panelId: "pip-panel-options" },
 ];
+
+/* The gauge reacts across the card, while the Geiger clicks only start when
+   the pointer is right next to the RAD bar. Both are measured from the bar's
+   edge, not its centre, so the horizontal strip has a natural hit zone. */
+const RAD_GAUGE_RADIUS = 240;
+const GEIGER_RADIUS = 80;
+
+const distanceToRect = (
+  rect: DOMRect,
+  x: number,
+  y: number,
+): number => {
+  const dx = Math.max(rect.left - x, 0, x - rect.right);
+  const dy = Math.max(rect.top - y, 0, y - rect.bottom);
+  return Math.hypot(dx, dy);
+};
 
 const skills = [
   { name: "Unity / C#", value: "92%", label: "primary" },
@@ -201,6 +218,7 @@ export function PlayerCard({
   const [activeTab, setActiveTab] = useState<PipTabId>("stat");
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const radMeterRef = useRef<HTMLDivElement>(null);
+  const radGaugeRef = useRef<RadGaugeHandle>(null);
   const discoveredEggs = useDiscoveredEggs();
   const discoveredEggCount = easterEggs.filter((egg) =>
     discoveredEggs.has(egg.id),
@@ -208,6 +226,7 @@ export function PlayerCard({
 
   const activateTab = (tabId: PipTabId, moveFocus = false) => {
     sound.geigerStop();
+    radGaugeRef.current?.setProximity(0);
     setActiveTab(tabId);
 
     if (moveFocus) {
@@ -243,9 +262,10 @@ export function PlayerCard({
     activateTab(pipTabs[nextIndex].id, true);
   };
 
-  /* Geiger counter: the closer the pointer to the RAD meter, the faster the
-     clicks. It rests after a couple of seconds without movement, and stops
-     while scrolling, during the boot, or with a dialog open. */
+  /* Geiger counter: the gauge rises as the pointer nears the RAD bar, while
+     the clicks only start when it is right next to it. Audio rests after a
+     couple of seconds without movement. Both stop while scrolling, during the
+     boot, or with a dialog open. */
   useEffect(() => {
     const radMeter = radMeterRef.current;
     if (!radMeter) return;
@@ -253,48 +273,45 @@ export function PlayerCard({
     let lastMove = 0;
     let holdTimer = 0;
 
+    const resetGauge = () => radGaugeRef.current?.setProximity(0);
+
     const measure = (event: PointerEvent) => {
       if (event.pointerType === "touch") return;
-
-      if (!sound.isEnabled()) {
-        sound.geigerStop();
-        return;
-      }
 
       if (
         document.documentElement.classList.contains("is-booting") ||
         document.body.classList.contains("is-modal-open")
       ) {
         sound.geigerStop();
+        resetGauge();
         return;
       }
 
       const rect = radMeter.getBoundingClientRect();
       if (!rect.width || !rect.height) {
         sound.geigerStop();
+        resetGauge();
         return;
       }
 
-      const centerX = rect.left + rect.width / 2;
-      const centerY = rect.top + rect.height / 2;
-      const distance = Math.hypot(
-        event.clientX - centerX,
-        event.clientY - centerY,
-      );
-      const radius = Math.min(
-        400,
-        Math.max(
-          190,
-          Math.min(window.innerWidth, window.innerHeight) * 0.42,
-        ),
-      );
+      const distance = distanceToRect(rect, event.clientX, event.clientY);
+      const gaugeIntensity =
+        distance >= RAD_GAUGE_RADIUS
+          ? 0
+          : Math.pow(1 - distance / RAD_GAUGE_RADIUS, 1.35);
+      radGaugeRef.current?.setProximity(gaugeIntensity);
 
-      if (distance >= radius) {
+      if (!sound.isEnabled()) {
         sound.geigerStop();
         return;
       }
 
-      const intensity = Math.pow(1 - distance / radius, 1.35);
+      if (distance >= GEIGER_RADIUS) {
+        sound.geigerStop();
+        return;
+      }
+
+      const intensity = Math.pow(1 - distance / GEIGER_RADIUS, 1.35);
       sound.geiger(intensity);
 
       lastMove = performance.now();
@@ -307,12 +324,24 @@ export function PlayerCard({
     const onPointerDown = (event: PointerEvent) => {
       if (event.pointerType !== "touch") measure(event);
     };
-    const onScroll = () => sound.geigerStop();
-    const onPointerOut = (event: PointerEvent) => {
-      if (!event.relatedTarget) sound.geigerStop();
+    const onScroll = () => {
+      sound.geigerStop();
+      resetGauge();
     };
-    const onBlur = () => sound.geigerStop();
-    const onPageHide = () => sound.geigerStop();
+    const onPointerOut = (event: PointerEvent) => {
+      if (!event.relatedTarget) {
+        sound.geigerStop();
+        resetGauge();
+      }
+    };
+    const onBlur = () => {
+      sound.geigerStop();
+      resetGauge();
+    };
+    const onPageHide = () => {
+      sound.geigerStop();
+      resetGauge();
+    };
 
     window.addEventListener("pointermove", measure, { passive: true });
     window.addEventListener("pointerdown", onPointerDown, { passive: true });
@@ -324,6 +353,7 @@ export function PlayerCard({
     return () => {
       window.clearTimeout(holdTimer);
       sound.geigerStop();
+      resetGauge();
       window.removeEventListener("pointermove", measure);
       window.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("scroll", onScroll);
@@ -446,16 +476,7 @@ export function PlayerCard({
             </span>
           </div>
           <div className="vital vital--rad" ref={radMeterRef} data-rad-meter>
-            <div className="vital-head mono">
-              <dt>RAD</dt>
-              <dd>014</dd>
-            </div>
-            <span className="vital-track" aria-hidden="true">
-              <span
-                className="vital-fill"
-                style={{ "--value": "14%" } as CSSProperties}
-              />
-            </span>
+            <RadGauge ref={radGaugeRef} />
           </div>
           <div className="vital vital--ap">
             <div className="vital-head mono">
