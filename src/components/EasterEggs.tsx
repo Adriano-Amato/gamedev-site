@@ -3,17 +3,15 @@ import {
   useEffect,
   useRef,
   useState,
-  type FocusEvent,
 } from "react";
 import type { EasterEgg } from "../data/easterEggs";
 import { sound } from "../lib/audio";
-import { isTypingTarget } from "../lib/dom";
+import { isTypingTarget, prefersReducedMotion } from "../lib/dom";
 import {
   easterEggById,
   markEggDiscovered,
   subscribeEggEvents,
 } from "../lib/easterEggs";
-import { useDecryptedText } from "../lib/hooks";
 import { EasterEggTerminal } from "./EasterEggTerminal";
 import { ThumbIcon } from "./EggIcons";
 
@@ -21,6 +19,9 @@ interface ToastItem {
   key: number;
   egg: EasterEgg;
 }
+
+/* Keep in sync with the eggToastOut animation in styles.css. */
+const TOAST_EXIT_MS = 380;
 
 const KONAMI_CODE = [
   "ArrowUp",
@@ -74,9 +75,16 @@ export function EasterEggs() {
     const key = toastKeyRef.current;
 
     setToasts((current) => [
-      ...current.filter((toast) => toast.egg.id !== id).slice(-2),
+      ...current.filter((toast) => toast.egg.id !== id).slice(-1),
       { key, egg },
     ]);
+  }, []);
+
+  /* Warm the holotape artwork after mount so the first recovered program
+     does not appear as a label floating on nothing. */
+  useEffect(() => {
+    const tape = new Image();
+    tape.src = "assets/img/holotape.png";
   }, []);
 
   useEffect(
@@ -172,98 +180,100 @@ interface EggToastProps {
 }
 
 function EggToast({ toastKey, egg, onDismiss }: EggToastProps) {
-  const decrypted = useDecryptedText(egg.quote, 24);
   const duration = egg.kind === "reaction" ? 4800 : 7600;
-  const typing = decrypted !== egg.quote;
   const [hovered, setHovered] = useState(false);
-  const [focused, setFocused] = useState(false);
-  const paused = hovered || focused;
+  const [leaving, setLeaving] = useState(false);
+  const paused = hovered;
 
   useEffect(() => {
-    if (paused) return;
+    if (paused || leaving) return;
 
-    const timer = window.setTimeout(() => onDismiss(toastKey), duration);
+    const timer = window.setTimeout(() => setLeaving(true), duration);
     return () => window.clearTimeout(timer);
-  }, [duration, onDismiss, paused, toastKey]);
+  }, [duration, leaving, paused]);
 
-  const handleBlur = (event: FocusEvent<HTMLElement>) => {
-    if (
-      !event.currentTarget.contains(event.relatedTarget as Node | null)
-    ) {
-      setFocused(false);
-    }
-  };
+  /* Let the tape drop out of frame before the toast unmounts. */
+  useEffect(() => {
+    if (!leaving) return;
+
+    const timer = window.setTimeout(
+      () => onDismiss(toastKey),
+      prefersReducedMotion() ? 0 : TOAST_EXIT_MS,
+    );
+    return () => window.clearTimeout(timer);
+  }, [leaving, onDismiss, toastKey]);
 
   return (
     <article
       className={`egg-toast egg-toast--${egg.kind}${
         egg.tone ? ` egg-toast--${egg.tone}` : ""
-      }`}
+      }${leaving ? " is-leaving" : ""}`}
       onPointerEnter={() => setHovered(true)}
       onPointerLeave={() => setHovered(false)}
-      onFocus={() => setFocused(true)}
-      onBlur={handleBlur}
     >
-      <div className="egg-toast-head">
-        <span className="egg-toast-label mono">
-          {egg.kind === "reaction"
-            ? "Morale register"
-            : "Holotape recovered"}
-        </span>
-        <button
-          className="egg-toast-close"
-          type="button"
-          aria-label={`Dismiss ${egg.code.toLowerCase()} message`}
-          onClick={() => onDismiss(toastKey)}
-        >
-          <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-            <path
-              d="m4 4 8 8M12 4l-8 8"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-            />
-          </svg>
-        </button>
-      </div>
-
-      <p className="sr-only">
-        {egg.quote} — {egg.speaker}, {egg.source}.
-      </p>
-
-      <p className="egg-toast-quote" aria-hidden="true">
-        {egg.kind === "reaction" ? (
-          <span className="egg-toast-reaction">
-            <ThumbIcon down={egg.tone === "disliked"} />
-            <span>{decrypted}</span>
-          </span>
-        ) : (
-          <>
-            <span className="egg-toast-mark" aria-hidden="true">
-              “
+      <div className="egg-toast-labels">
+        <div className="egg-toast-tape egg-toast-tape--title">
+          <div className="egg-toast-head">
+            <span className="egg-toast-label mono">
+              {egg.kind === "reaction"
+                ? "Morale register"
+                : "Holotape recovered"}
             </span>
-            {decrypted}
-            {typing ? (
-              <span className="egg-toast-caret" aria-hidden="true" />
-            ) : (
-              <span className="egg-toast-mark" aria-hidden="true">
-                ”
+            <button
+              className="egg-toast-close"
+              type="button"
+              aria-label={`Dismiss ${egg.code.toLowerCase()} message`}
+              onClick={() => setLeaving(true)}
+            >
+              <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                <path
+                  d="m4 4 8 8M12 4l-8 8"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </button>
+          </div>
+
+          <p className="egg-toast-title mono" aria-hidden="true">
+            {egg.code}
+          </p>
+        </div>
+
+        <div className="egg-toast-tape egg-toast-tape--body">
+          <p className="sr-only">
+            {egg.code} — {egg.quote} — {egg.speaker}, {egg.source}.
+          </p>
+
+          <p className="egg-toast-quote" aria-hidden="true">
+            {egg.kind === "reaction" ? (
+              <span className="egg-toast-reaction">
+                <ThumbIcon down={egg.tone === "disliked"} />
+                <span>{egg.quote}</span>
               </span>
+            ) : (
+              <>
+                <span className="egg-toast-mark" aria-hidden="true">
+                  “
+                </span>
+                {egg.quote}
+                <span className="egg-toast-mark" aria-hidden="true">
+                  ”
+                </span>
+              </>
             )}
-          </>
-        )}
-        {egg.kind === "reaction" && typing ? (
-          <span className="egg-toast-caret" aria-hidden="true" />
-        ) : null}
-      </p>
+          </p>
 
-      <p className="egg-toast-foot mono">
-        <span>{egg.speaker}</span>
-        <span>{egg.source}</span>
-      </p>
+          <p className="egg-toast-foot mono" aria-hidden="true">
+            <span>{egg.speaker}</span>
+            <span>{egg.source}</span>
+          </p>
 
-      {egg.note ? <p className="egg-toast-note">{egg.note}</p> : null}
+          {egg.note ? <p className="egg-toast-note">{egg.note}</p> : null}
+        </div>
+      </div>
     </article>
   );
 }
