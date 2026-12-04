@@ -8946,71 +8946,197 @@ html.is-slide-change .hero-inner {
   flex-direction: column;
   gap: 10px;
   width: min(
-    380px,
+    360px,
     calc(100vw - var(--frame-left) - var(--frame-right) - 24px)
   );
   pointer-events: none;
 }
 
+/* Recovered programs arrive as a holotape. The quote and attribution are
+   printed on masking tape pressed over the orange front. */
 .egg-toast {
+  --egg-toast-shift: calc(100% + 48px);
   position: relative;
-  padding: 12px 14px;
-  border: 1px solid var(--line-strong);
-  background:
-    linear-gradient(180deg, rgb(var(--accent-rgb) / 0.055), transparent 70%),
-    var(--surface-2);
-  box-shadow:
-    0 22px 55px -22px rgba(0, 0, 0, 0.92),
-    inset 0 0 30px rgb(var(--accent-rgb) / 0.04);
+  width: 100%;
+  aspect-ratio: 640 / 617;
+  background: url("../img/holotape.png") center / 100% 100% no-repeat;
+  filter: drop-shadow(0 24px 32px rgba(0, 0, 0, 0.55));
   pointer-events: auto;
-  overflow: hidden;
-  animation: eggToastIn 0.3s var(--ease) both;
+  animation: eggToastIn 0.48s var(--ease) both;
 }
 
-.egg-toast::before {
+/* Slide the tape back out of frame before it unmounts. */
+.egg-toast.is-leaving {
+  pointer-events: none;
+  animation: eggToastOut 0.38s cubic-bezier(0.45, 0, 0.85, 0.35) both;
+}
+
+/* Two pieces of masking tape are pressed over the orange front: a white
+   title strip and a beige strip for the recovered program's text. */
+.egg-toast-labels {
+  position: absolute;
+  inset: 31% 22% 6.5% 8%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.egg-toast-tape {
+  position: relative;
+  pointer-events: auto;
+  filter: drop-shadow(0 2px 3px rgba(35, 18, 2, 0.32));
+}
+
+.egg-toast-tape::before {
   content: "";
   position: absolute;
-  inset: 0 0 auto;
-  height: 1px;
-  background: linear-gradient(90deg, var(--accent), transparent 75%);
-  opacity: 0.75;
+  inset: 0;
+  background:
+    linear-gradient(
+      105deg,
+      transparent 16%,
+      rgba(255, 255, 255, 0.28) 34%,
+      transparent 52%
+    ),
+    linear-gradient(
+      78deg,
+      transparent 56%,
+      rgba(120, 90, 40, 0.07) 68%,
+      transparent 82%
+    );
+  pointer-events: none;
+  z-index: -1;
 }
 
-.egg-toast--disliked::before {
-  background: linear-gradient(90deg, var(--pink), transparent 75%);
+.egg-toast-tape--title {
+  padding: 8px 11px 9px;
+  color: #3a2410;
+  background:
+    linear-gradient(180deg, #fffefb 0 5px, transparent 5px),
+    linear-gradient(
+      180deg,
+      transparent 5px,
+      rgba(120, 90, 40, 0.08) 6px,
+      transparent 8px
+    ),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.55), transparent 58%),
+    repeating-linear-gradient(
+      0deg,
+      rgba(90, 60, 25, 0.03) 0 1px,
+      transparent 1px 3px
+    ),
+    rgba(246, 239, 223, 0.95);
+  clip-path: polygon(
+    1.2% 0%,
+    99.1% 0%,
+    98.4% 8%,
+    99.6% 16%,
+    98.6% 25%,
+    99.8% 34%,
+    98.5% 43%,
+    99.5% 52%,
+    98.7% 61%,
+    99.7% 70%,
+    98.4% 79%,
+    99.6% 88%,
+    98.8% 100%,
+    1.1% 100%,
+    1.8% 90%,
+    0.6% 81%,
+    1.6% 72%,
+    0.4% 63%,
+    1.5% 54%,
+    0.5% 45%,
+    1.7% 36%,
+    0.6% 27%,
+    1.4% 18%,
+    0.5% 9%,
+    1.2% 3%
+  );
+  transform: rotate(-1.1deg);
+}
+
+.egg-toast-tape--body {
+  padding: 10px 12px 11px;
+  color: #33210f;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.3), transparent 45%),
+    repeating-linear-gradient(
+      0deg,
+      rgba(90, 60, 25, 0.035) 0 1px,
+      transparent 1px 3px
+    ),
+    rgba(240, 228, 200, 0.92);
+  clip-path: polygon(
+    0.8% 0%,
+    99.4% 0%,
+    98.6% 7%,
+    99.8% 15%,
+    98.5% 24%,
+    99.7% 33%,
+    98.8% 42%,
+    99.6% 51%,
+    98.4% 60%,
+    99.8% 69%,
+    98.6% 78%,
+    99.5% 87%,
+    98.7% 100%,
+    1.3% 100%,
+    0.5% 91%,
+    1.7% 82%,
+    0.6% 73%,
+    1.5% 64%,
+    0.4% 55%,
+    1.6% 46%,
+    0.7% 37%,
+    1.8% 28%,
+    0.5% 19%,
+    1.4% 10%,
+    0.9% 3%
+  );
+  transform: rotate(0.8deg);
 }
 
 .egg-toast-head {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 6px;
+  gap: 8px;
+  margin-bottom: 1px;
 }
 
 .egg-toast-label {
+  padding-top: 2px;
   font-size: 7px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--accent);
+  color: #9a5b18;
+}
+
+.egg-toast--reaction .egg-toast-label {
+  color: #5c741f;
 }
 
 .egg-toast--disliked .egg-toast-label {
-  color: var(--pink);
+  color: #a83f27;
 }
 
 .egg-toast-close {
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
+  width: 24px;
+  height: 24px;
+  margin: -2px -2px 0 0;
   border: 1px solid transparent;
   background: none;
-  color: var(--muted-2);
+  color: #7a5a34;
   cursor: pointer;
   transition:
     color 0.2s var(--ease),
-    border-color 0.2s var(--ease);
+    border-color 0.2s var(--ease),
+    background-color 0.2s var(--ease);
 }
 
 .egg-toast-close svg {
@@ -9020,36 +9146,50 @@ html.is-slide-change .hero-inner {
 
 .egg-toast-close:hover,
 .egg-toast-close:focus-visible {
-  border-color: var(--line-strong);
-  color: var(--text);
+  border-color: rgba(74, 45, 16, 0.35);
+  background: rgba(120, 82, 34, 0.12);
+  color: #2f1d0c;
+}
+
+.egg-toast-close:focus-visible {
+  outline: 2px solid #4a2c10;
+  outline-offset: 1px;
+}
+
+.egg-toast-title {
+  font-size: 0.98rem;
+  line-height: 1.1;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #4a2c10;
 }
 
 .egg-toast-quote {
   min-height: 1.3em;
-  font-size: 0.9rem;
-  line-height: 1.45;
-  color: var(--text);
+  font-size: 0.78rem;
+  line-height: 1.38;
+  color: #33210f;
   text-wrap: pretty;
 }
 
 .egg-toast--reaction .egg-toast-quote {
-  font-size: 0.98rem;
+  font-size: 0.82rem;
 }
 
 .egg-toast-mark {
-  color: var(--accent);
-  opacity: 0.7;
+  color: #a86a2a;
+  opacity: 0.85;
 }
 
 .egg-toast-reaction {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  color: var(--accent-bright);
+  gap: 7px;
+  color: #5c741f;
 }
 
 .egg-toast--disliked .egg-toast-reaction {
-  color: #ffd2c7;
+  color: #a83f27;
 }
 
 .egg-toast-caret {
@@ -9062,38 +9202,58 @@ html.is-slide-change .hero-inner {
   animation: eggCaret 0.8s steps(1) infinite;
 }
 
+.egg-toast .egg-toast-caret {
+  background: #4a2c10;
+}
+
 .egg-toast--disliked .egg-toast-caret {
-  background: var(--pink);
+  background: #a83f27;
 }
 
 .egg-toast-foot {
   display: flex;
   justify-content: space-between;
-  gap: 10px;
-  margin-top: 8px;
-  padding-top: 6px;
-  border-top: 1px dashed var(--line);
-  font-size: 6.8px;
-  letter-spacing: 0.08em;
+  gap: 8px;
+  margin-top: 6px;
+  padding-top: 5px;
+  border-top: 1px dashed rgba(74, 45, 16, 0.3);
+  font-size: 6.4px;
+  letter-spacing: 0.07em;
   text-transform: uppercase;
-  color: var(--muted-2);
+  color: #7a5a34;
 }
 
 .egg-toast-note {
-  margin-top: 6px;
-  font-size: 0.74rem;
-  line-height: 1.45;
-  color: var(--muted);
+  margin-top: 5px;
+  font-size: 0.68rem;
+  line-height: 1.4;
+  color: #5e452a;
 }
 
 @keyframes eggToastIn {
-  from {
+  0% {
     opacity: 0;
-    transform: translateY(10px) scale(0.98);
+    transform: translateY(var(--egg-toast-shift)) scale(0.97);
   }
-  to {
+  55% {
+    opacity: 1;
+    transform: translateY(-5px) scale(1);
+  }
+  78% {
+    transform: translateY(2px) scale(1);
+  }
+  100% {
     opacity: 1;
     transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes eggToastOut {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(calc(100% + var(--frame-bottom) + 40px));
   }
 }
 
@@ -9216,8 +9376,9 @@ html.is-slide-change .hero-inner {
   .egg-toasts {
     left: 12px;
     right: 12px;
-    bottom: 12px;
+    bottom: calc(var(--frame-bottom) + 12px);
     width: auto;
+    max-width: 360px;
   }
 }
 
@@ -9230,10 +9391,62 @@ html.is-slide-change .hero-inner {
     grid-column: 1 / -1;
     font-size: 7px;
   }
+}
+
+/* Very narrow phones: shrink the printed label so the quote, attribution
+   and note still fit inside the tape. */
+@media (max-width: 360px) {
+  .egg-toast-labels {
+    inset: 30.5% 21.5% 6% 7.2%;
+    gap: 6px;
+  }
+
+  .egg-toast-tape--title {
+    padding: 7px 9px 8px;
+  }
+
+  .egg-toast-tape--body {
+    padding: 8px 9px 9px;
+  }
+
+  .egg-toast-head {
+    margin-bottom: 0;
+  }
+
+  .egg-toast-close {
+    margin: -1px -1px 0 0;
+  }
+
+  .egg-toast-title {
+    font-size: 0.86rem;
+  }
+
+  .egg-toast-quote {
+    font-size: 0.7rem;
+    line-height: 1.3;
+  }
+
+  .egg-toast--reaction .egg-toast-quote {
+    font-size: 0.74rem;
+  }
 
   .egg-toast-foot {
-    flex-direction: column;
-    gap: 2px;
+    margin-top: 4px;
+    padding-top: 3px;
+    font-size: 6px;
+  }
+
+  .egg-toast-note {
+    margin-top: 3px;
+    font-size: 0.62rem;
+    line-height: 1.3;
+  }
+}
+
+/* Two holotapes only fit on taller viewports; the newest one always shows. */
+@media (max-height: 780px) {
+  .egg-toast:nth-last-child(n + 2) {
+    display: none;
   }
 }
 
