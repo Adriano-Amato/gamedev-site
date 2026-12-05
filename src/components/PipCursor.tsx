@@ -160,11 +160,10 @@ export function PipCursor({ vatsActive }: PipCursorProps) {
   useEffect(() => {
     const remember = (event: PointerEvent) => {
       if (event.pointerType && event.pointerType !== "mouse") return;
-      lastPointerRef.current = {
-        x: event.clientX,
-        y: event.clientY,
-        seen: true,
-      };
+      const last = lastPointerRef.current;
+      last.x = event.clientX;
+      last.y = event.clientY;
+      last.seen = true;
     };
 
     window.addEventListener("pointermove", remember, { passive: true });
@@ -187,6 +186,9 @@ export function PipCursor({ vatsActive }: PipCursorProps) {
 
     let wasBlocked = isBlocked();
     let hoverElement: Element | null = null;
+    let moveFrame = 0;
+    let scrollFrame = 0;
+    let pendingMove: PointerEvent | null = null;
 
     const place = () => {
       root.style.transform = `translate3d(${pointer.x}px, ${pointer.y}px, 0)`;
@@ -236,20 +238,32 @@ export function PipCursor({ vatsActive }: PipCursorProps) {
       );
     };
 
+    /* Pointer moves can arrive far faster than the screen refreshes. Store
+       the latest position and do the hit-testing and DOM writes once per
+       frame so the arrow stays in sync instead of queueing work. */
+    const flushMove = () => {
+      moveFrame = 0;
+      const event = pendingMove;
+      pendingMove = null;
+      if (!event) return;
+
+      place();
+      refresh(event.target instanceof Element ? event.target : null);
+    };
+
     const onPointerMove = (event: PointerEvent) => {
       if (event.pointerType && event.pointerType !== "mouse") return;
 
       pointer.x = event.clientX;
       pointer.y = event.clientY;
       pointer.overWindow = true;
-      lastPointerRef.current = {
-        x: pointer.x,
-        y: pointer.y,
-        seen: true,
-      };
+      const last = lastPointerRef.current;
+      last.x = pointer.x;
+      last.y = pointer.y;
+      last.seen = true;
 
-      place();
-      refresh(event.target instanceof Element ? event.target : null);
+      pendingMove = event;
+      if (!moveFrame) moveFrame = window.requestAnimationFrame(flushMove);
     };
 
     const onPointerDown = (event: PointerEvent) => {
@@ -258,11 +272,16 @@ export function PipCursor({ vatsActive }: PipCursorProps) {
       pointer.x = event.clientX;
       pointer.y = event.clientY;
       pointer.overWindow = true;
-      lastPointerRef.current = {
-        x: pointer.x,
-        y: pointer.y,
-        seen: true,
-      };
+      const last = lastPointerRef.current;
+      last.x = pointer.x;
+      last.y = pointer.y;
+      last.seen = true;
+
+      pendingMove = null;
+      if (moveFrame) {
+        window.cancelAnimationFrame(moveFrame);
+        moveFrame = 0;
+      }
 
       place();
       refresh(event.target instanceof Element ? event.target : null);
@@ -279,6 +298,11 @@ export function PipCursor({ vatsActive }: PipCursorProps) {
     const onLeave = () => {
       pointer.overWindow = false;
       pointer.inside = false;
+      pendingMove = null;
+      if (moveFrame) {
+        window.cancelAnimationFrame(moveFrame);
+        moveFrame = 0;
+      }
       setNativeCursorHidden(false);
       root.classList.remove("is-active", "is-interactive", "is-pressed");
       hoverElement = null;
@@ -286,8 +310,11 @@ export function PipCursor({ vatsActive }: PipCursorProps) {
     };
 
     const onScroll = () => {
-      if (!pointer.overWindow) return;
-      refresh(document.elementFromPoint(pointer.x, pointer.y));
+      if (!pointer.overWindow || scrollFrame) return;
+      scrollFrame = window.requestAnimationFrame(() => {
+        scrollFrame = 0;
+        refresh(document.elementFromPoint(pointer.x, pointer.y));
+      });
     };
 
     /* The boot overlay and dialogs take the cursor back. Watch the body and
@@ -299,6 +326,11 @@ export function PipCursor({ vatsActive }: PipCursorProps) {
 
       if (wasBlocked) {
         pointer.inside = false;
+        pendingMove = null;
+        if (moveFrame) {
+          window.cancelAnimationFrame(moveFrame);
+          moveFrame = 0;
+        }
         setNativeCursorHidden(false);
         root.classList.remove("is-active", "is-interactive", "is-pressed");
         hoverElement = null;
@@ -341,6 +373,8 @@ export function PipCursor({ vatsActive }: PipCursorProps) {
 
     return () => {
       observer.disconnect();
+      if (moveFrame) window.cancelAnimationFrame(moveFrame);
+      if (scrollFrame) window.cancelAnimationFrame(scrollFrame);
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("pointerup", onPointerUp);

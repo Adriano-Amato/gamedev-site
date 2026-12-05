@@ -272,12 +272,31 @@ export function PlayerCard({
 
     let lastMove = 0;
     let holdTimer = 0;
+    let moveFrame = 0;
+    let pendingMove: PointerEvent | null = null;
 
     const resetGauge = () => radGaugeRef.current?.setProximity(0);
 
-    const measure = (event: PointerEvent) => {
-      if (event.pointerType === "touch") return;
+    /* Reuse one timeout instead of clearing and recreating it on every
+       pointer move. */
+    const scheduleGeigerStop = () => {
+      lastMove = performance.now();
+      if (holdTimer) return;
 
+      const check = () => {
+        const idle = performance.now() - lastMove;
+        if (idle >= 2400) {
+          holdTimer = 0;
+          sound.geigerStop();
+        } else {
+          holdTimer = window.setTimeout(check, 2400 - idle);
+        }
+      };
+
+      holdTimer = window.setTimeout(check, 2400);
+    };
+
+    const measureNow = (event: PointerEvent) => {
       if (
         document.documentElement.classList.contains("is-booting") ||
         document.body.classList.contains("is-modal-open")
@@ -313,12 +332,22 @@ export function PlayerCard({
 
       const intensity = Math.pow(1 - distance / GEIGER_RADIUS, 1.35);
       sound.geiger(intensity);
+      scheduleGeigerStop();
+    };
 
-      lastMove = performance.now();
-      window.clearTimeout(holdTimer);
-      holdTimer = window.setTimeout(() => {
-        if (performance.now() - lastMove >= 2400) sound.geigerStop();
-      }, 2400);
+    /* Coalesce high-frequency mouse input into one measurement per frame. */
+    const measure = (event: PointerEvent) => {
+      if (event.pointerType === "touch") return;
+
+      pendingMove = event;
+      if (moveFrame) return;
+
+      moveFrame = window.requestAnimationFrame(() => {
+        moveFrame = 0;
+        const next = pendingMove;
+        pendingMove = null;
+        if (next) measureNow(next);
+      });
     };
 
     const onPointerDown = (event: PointerEvent) => {
@@ -351,6 +380,8 @@ export function PlayerCard({
     window.addEventListener("pagehide", onPageHide);
 
     return () => {
+      if (moveFrame) window.cancelAnimationFrame(moveFrame);
+      pendingMove = null;
       window.clearTimeout(holdTimer);
       sound.geigerStop();
       resetGauge();

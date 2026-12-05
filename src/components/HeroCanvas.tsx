@@ -22,10 +22,10 @@ const readPalette = () => {
     styles.getPropertyValue(token).trim().replace(/\s+/g, ",");
 
   return [
-    `rgba(${channel("--text-rgb")},`,
-    `rgba(${channel("--accent-rgb")},`,
-    "rgba(255,200,87,",
-    `rgba(${channel("--accent-bright-rgb")},`,
+    `rgb(${channel("--text-rgb")})`,
+    `rgb(${channel("--accent-rgb")})`,
+    "rgb(255,200,87)",
+    `rgb(${channel("--accent-bright-rgb")})`,
   ];
 };
 
@@ -50,6 +50,7 @@ export function HeroCanvas() {
     let frameId: number | null = null;
     let lastTime = 0;
     let visible = true;
+    let booting = document.documentElement.classList.contains("is-booting");
     let pointerX = 0;
     let pointerY = 0;
     let targetX = 0;
@@ -59,8 +60,8 @@ export function HeroCanvas() {
 
     const buildParticles = () => {
       const count = Math.min(
-        118,
-        Math.max(26, Math.round((width * height) / 14000)),
+        96,
+        Math.max(24, Math.round((width * height) / 16000)),
       );
       particles = Array.from({ length: count }, () => {
         const depth = random(0.3, 1);
@@ -82,16 +83,18 @@ export function HeroCanvas() {
     const paintStatic = () => {
       context.clearRect(0, 0, width, height);
       particles.forEach((particle) => {
-        context.fillStyle = `${particle.color}${particle.alpha.toFixed(3)})`;
+        context.globalAlpha = particle.alpha;
+        context.fillStyle = particle.color;
         context.fillRect(particle.x, particle.y, particle.size, particle.size);
       });
+      context.globalAlpha = 1;
     };
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
       width = rect.width;
       height = rect.height;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       context.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -123,9 +126,8 @@ export function HeroCanvas() {
         const twinkle =
           0.68 +
           Math.sin((time / 950) * particle.twinkle + particle.phase) * 0.32;
-        context.fillStyle = `${particle.color}${(
-          particle.alpha * twinkle
-        ).toFixed(3)})`;
+        context.globalAlpha = Math.min(1, particle.alpha * twinkle);
+        context.fillStyle = particle.color;
         context.fillRect(
           particle.x + pointerX * 14 * particle.depth,
           particle.y + pointerY * 10 * particle.depth,
@@ -133,12 +135,13 @@ export function HeroCanvas() {
           particle.size,
         );
       });
+      context.globalAlpha = 1;
 
       frameId = window.requestAnimationFrame(frame);
     };
 
     const start = () => {
-      if (frameId !== null || reduced) return;
+      if (frameId !== null || reduced || booting) return;
       lastTime = performance.now();
       frameId = window.requestAnimationFrame(frame);
     };
@@ -150,7 +153,7 @@ export function HeroCanvas() {
     };
 
     const onPointerMove = (event: PointerEvent) => {
-      if (event.pointerType === "touch") return;
+      if (event.pointerType === "touch" || !visible || document.hidden) return;
       targetX = (event.clientX / window.innerWidth - 0.5) * 2;
       targetY = (event.clientY / window.innerHeight - 0.5) * 2;
     };
@@ -172,6 +175,17 @@ export function HeroCanvas() {
       stop();
       if (reduced) paintStatic();
       else start();
+    };
+
+    const onBootChange = () => {
+      const next = document.documentElement.classList.contains("is-booting");
+      if (next === booting) return;
+      booting = next;
+      if (booting) {
+        stop();
+      } else if (visible && !document.hidden) {
+        start();
+      }
     };
 
     const onThemeChange = () => {
@@ -198,6 +212,12 @@ export function HeroCanvas() {
       : null;
     observer?.observe(hero as Element);
 
+    const bootObserver = new MutationObserver(onBootChange);
+    bootObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
+
     document.addEventListener("visibilitychange", onVisibilityChange);
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     window.addEventListener("resize", onResize);
@@ -210,6 +230,7 @@ export function HeroCanvas() {
     return () => {
       stop();
       observer?.disconnect();
+      bootObserver.disconnect();
       window.clearTimeout(resizeTimer);
       document.removeEventListener("visibilitychange", onVisibilityChange);
       window.removeEventListener("pointermove", onPointerMove);
