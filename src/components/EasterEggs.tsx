@@ -84,7 +84,7 @@ export function EasterEggs() {
      does not appear as a label floating on nothing. */
   useEffect(() => {
     const tape = new Image();
-    tape.src = "assets/img/holotape.png";
+    tape.src = "assets/img/holotape.webp";
   }, []);
 
   useEffect(

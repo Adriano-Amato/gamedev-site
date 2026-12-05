@@ -503,15 +503,16 @@ code {
   white-space: nowrap;
 }
 
+/* Nearly opaque on purpose: a backdrop blur over scrolling content forces the
+   browser to re-blur the page every frame, which is a common source of scroll
+   jank on integrated GPUs. */
 .site-header.is-scrolled {
-  background: rgba(5, 15, 8, 0.86);
+  background: rgba(5, 15, 8, 0.97);
   border-bottom-color: var(--line);
-  backdrop-filter: blur(16px) saturate(1.15);
-  -webkit-backdrop-filter: blur(16px) saturate(1.15);
 }
 
 .site-header.is-scrolled .system-bar {
-  background: rgba(4, 8, 5, 0.68);
+  background: rgba(4, 8, 5, 0.92);
 }
 
 .header-inner {
@@ -3497,9 +3498,7 @@ html:not(.js) .theme-toggle {
   }
 
   .site-header {
-    background: rgba(5, 15, 8, 0.78);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    background: rgba(5, 15, 8, 0.96);
   }
 
   .site-nav {
@@ -3994,7 +3993,7 @@ html:not(.js) .theme-toggle {
 /* Colored refresh beam: 6px tall, blurred, 12s per pass. */
 .crt-sweep {
   position: absolute;
-  top: -30%;
+  top: 0;
   left: 0;
   right: 0;
   z-index: 5;
@@ -4007,21 +4006,21 @@ html:not(.js) .theme-toggle {
   );
   filter: blur(8px);
   mix-blend-mode: screen;
+  transform: translate3d(0, -30vh, 0);
+  will-change: transform;
   animation: crtSweep 12s linear infinite;
 }
 
-/* RF noise: tiled static at 0.2, refreshed in four steps. */
+/* RF noise: tiled static at 0.2, refreshed in four steps. The layer only
+   needs enough overscan to cover its small drift, and plain opacity avoids
+   re-blending the whole viewport on every step. */
 .crt-noise {
   position: absolute;
-  top: -50%;
-  left: -50%;
+  inset: -10%;
   z-index: 2;
-  width: 200%;
-  height: 200%;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='turbulence' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   background-size: 180px 180px;
   background-repeat: repeat;
-  mix-blend-mode: screen;
   opacity: 0.2;
   animation: crtNoise 0.5s steps(4) infinite;
   will-change: transform;
@@ -4063,10 +4062,10 @@ html:not(.js) .theme-toggle {
 
 @keyframes crtSweep {
   from {
-    top: -30%;
+    transform: translate3d(0, -30vh, 0);
   }
   to {
-    top: 130%;
+    transform: translate3d(0, 130vh, 0);
   }
 }
 
@@ -9015,7 +9014,7 @@ html.is-slide-change .hero-inner {
   position: relative;
   width: 100%;
   aspect-ratio: 640 / 617;
-  background: url("../img/holotape.png") center / 100% 100% no-repeat;
+  background: url("../img/holotape.webp") center / 100% 100% no-repeat;
   filter: drop-shadow(0 24px 32px rgba(0, 0, 0, 0.55));
   pointer-events: auto;
   animation: eggToastIn 0.48s var(--ease) both;

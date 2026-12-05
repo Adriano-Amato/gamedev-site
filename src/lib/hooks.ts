@@ -227,10 +227,25 @@ export function useScrolled(threshold = 12): boolean {
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    const update = () => setScrolled(window.scrollY > threshold);
+    let frame = 0;
+
+    const update = () => {
+      frame = 0;
+      const next = window.scrollY > threshold;
+      setScrolled((current) => (current === next ? current : next));
+    };
+
+    const requestUpdate = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(update);
+    };
+
     update();
-    window.addEventListener("scroll", update, { passive: true });
-    return () => window.removeEventListener("scroll", update);
+    window.addEventListener("scroll", requestUpdate, { passive: true });
+    return () => {
+      if (frame) window.cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", requestUpdate);
+    };
   }, [threshold]);
 
   return scrolled;
