@@ -34,6 +34,22 @@ const pipTabs: Array<{ id: PipTabId; label: string; panelId: string }> = [
   { id: "options", label: "OPTIONS", panelId: "pip-panel-options" },
 ];
 
+/* The gauge reacts across the card, while the Geiger clicks only start when
+   the pointer is right next to the RAD bar. Both are measured from the bar's
+   edge, not its centre, so the horizontal strip has a natural hit zone. */
+const RAD_GAUGE_RADIUS = 240;
+const GEIGER_RADIUS = 80;
+
+const distanceToRect = (
+  rect: DOMRect,
+  x: number,
+  y: number,
+): number => {
+  const dx = Math.max(rect.left - x, 0, x - rect.right);
+  const dy = Math.max(rect.top - y, 0, y - rect.bottom);
+  return Math.hypot(dx, dy);
+};
+
 const skills = [
   { name: "Unity / C#", value: "92%", label: "primary" },
   { name: "Unreal Engine", value: "30%", label: "starter" },
@@ -246,11 +262,10 @@ export function PlayerCard({
     activateTab(pipTabs[nextIndex].id, true);
   };
 
-  /* Geiger counter: the closer the pointer to the RAD meter, the faster the
-     clicks and the higher the RAD liquid climbs. The audio rests after a couple
-     of seconds without movement; the gauge keeps sloshing while the pointer is
-     in range. Both stop while scrolling, during the boot, or with a dialog
-     open. */
+  /* Geiger counter: the gauge rises as the pointer nears the RAD bar, while
+     the clicks only start when it is right next to it. Audio rests after a
+     couple of seconds without movement. Both stop while scrolling, during the
+     boot, or with a dialog open. */
   useEffect(() => {
     const radMeter = radMeterRef.current;
     if (!radMeter) return;
@@ -279,36 +294,24 @@ export function PlayerCard({
         return;
       }
 
-      const centerX = rect.left + rect.width / 2;
-      const centerY = rect.top + rect.height / 2;
-      const distance = Math.hypot(
-        event.clientX - centerX,
-        event.clientY - centerY,
-      );
-      const radius = Math.min(
-        400,
-        Math.max(
-          190,
-          Math.min(window.innerWidth, window.innerHeight) * 0.42,
-        ),
-      );
-
-      const intensity =
-        distance >= radius
+      const distance = distanceToRect(rect, event.clientX, event.clientY);
+      const gaugeIntensity =
+        distance >= RAD_GAUGE_RADIUS
           ? 0
-          : Math.pow(1 - distance / radius, 1.35);
-      radGaugeRef.current?.setProximity(intensity);
+          : Math.pow(1 - distance / RAD_GAUGE_RADIUS, 1.35);
+      radGaugeRef.current?.setProximity(gaugeIntensity);
 
       if (!sound.isEnabled()) {
         sound.geigerStop();
         return;
       }
 
-      if (distance >= radius) {
+      if (distance >= GEIGER_RADIUS) {
         sound.geigerStop();
         return;
       }
 
+      const intensity = Math.pow(1 - distance / GEIGER_RADIUS, 1.35);
       sound.geiger(intensity);
 
       lastMove = performance.now();
